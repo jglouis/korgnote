@@ -220,7 +220,9 @@ cp androidApp/build/outputs/apk/release/androidApp-release.apk "$apk"
 sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 apksigner=$(ls -d "$sdk"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)
 [[ -n $apksigner ]] || { restore; die "apksigner not found under $sdk/build-tools, to check the APK's key."; }
-cert=$("$apksigner" verify --print-certs "$apk" 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+# apksigner 37 names the signer by its scheme, "V2 Signer:", where it said "Signer #1". Whatever it
+# lists must be the one key: two digests are not equal to the one expected.
+cert=$("$apksigner" verify --print-certs "$apk" 2>/dev/null | sed -n 's/^.*Signer[^:]*:\{0,1\} *certificate SHA-256 digest: //p' | sort -u)
 if [[ $cert != "$expected_cert" ]]; then
   restore
   die "the APK is signed with ${cert:-no} key, not the release key $expected_cert."
