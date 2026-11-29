@@ -30,6 +30,16 @@
     <string name="cal_change_deadline">Change deadline…</string>
     <string name="cal_change_date">Change date…</string>
     <string name="cal_overdue">Overdue</string>
+    <!-- Under the overdue entries: %1$d older entries folded, more than %2$d days late. A tap lists them. -->
+    <plurals name="cal_overdue_older_show">
+        <item quantity="one">%1$d more, over %2$d days late</item>
+        <item quantity="other">%1$d more, over %2$d days late</item>
+    </plurals>
+    <!-- The same row once they are listed: a tap folds them again. -->
+    <plurals name="cal_overdue_older_hide">
+        <item quantity="one">Hide the %1$d over %2$d days late</item>
+        <item quantity="other">Hide the %1$d over %2$d days late</item>
+    </plurals>
     <string name="cal_still_reading">Still reading your notes…</string>
     <string name="cal_nothing_planned">Nothing planned</string>
     <!-- Time clocked, Org's CLOCK lines: the agenda's report under the days, and a block on the hour grid. -->

@@ -295,6 +295,29 @@ fun AgendaIndex.agendaList(from: LocalDate, days: Int, today: LocalDate, showDon
 }
 
 /**
+ * How many days late an overdue entry may be and still be listed in the open: older ones are folded
+ * under one row, so a long backlog does not stand between the agenda and today.
+ */
+const val OVERDUE_RECENT_DAYS = 7
+
+/**
+ * How many days late an entry carried over to [today] is, by the date it says it was due or
+ * scheduled for; 0 for an entry that is not carried over.
+ */
+fun AgendaOccurrence.daysLate(today: LocalDate): Int = when {
+    !isCarriedOver -> 0
+    daysUntilDeadline != null -> -daysUntilDeadline!!
+    else -> entry.stamp.start.daysUntil(today)
+}
+
+/**
+ * The overdue section split in two: what is at most [OVERDUE_RECENT_DAYS] days late, listed, and the
+ * older backlog, folded until asked for. Each keeps the section's order.
+ */
+fun List<AgendaOccurrence>.splitOverdue(today: LocalDate): Pair<List<AgendaOccurrence>, List<AgendaOccurrence>> =
+    partition { it.daysLate(today) <= OVERDUE_RECENT_DAYS }
+
+/**
  * The hour a grid of [dates] opens scrolled to: an hour before now on today, or the day's start, but
  * never below the first timed entry on screen: an early meeting scrolled out of sight is a meeting
  * missed. Clocked time from a stretch begun the day before starts no earlier for it.

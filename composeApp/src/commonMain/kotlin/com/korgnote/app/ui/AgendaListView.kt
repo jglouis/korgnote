@@ -18,6 +18,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,6 +31,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,12 +55,15 @@ import korgnote.composeapp.generated.resources.cal_filter_by
 import korgnote.composeapp.generated.resources.cal_nothing_planned
 import korgnote.composeapp.generated.resources.cal_still_reading
 import korgnote.composeapp.generated.resources.cal_overdue
+import korgnote.composeapp.generated.resources.cal_overdue_older_hide
+import korgnote.composeapp.generated.resources.cal_overdue_older_show
 import korgnote.composeapp.generated.resources.cal_today
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // --- Agenda list -------------------------------------------------------------------------------
@@ -87,6 +93,8 @@ fun AgendaListView(
     val last = from.plus(AGENDA_LIST_DAYS - 1, DateTimeUnit.DAY)
     val report = remember(agenda, from, now) { agenda.clocks.report(from, last, now) }
     val keywordColors = rememberKeywordColors(agenda)
+    // Folded each time the agenda is opened: the backlog is there when asked for, not in the way.
+    var showOlderOverdue by rememberSaveable { mutableStateOf(false) }
     // The notes come in after the list is first drawn, and a list keeps its first item where it is: the
     // TODOs row and what is overdue, arriving above today, would start out of sight. Until the list
     // is scrolled by hand, it stays at its top.
@@ -134,14 +142,23 @@ fun AgendaListView(
             // Room for a time only on a day that has one: a column of nothing but icons would push
             // every title a third of the way across.
             val leading = if (section.occurrences.any { it.timeLabel() != null }) 88.dp else 24.dp
+            // A backlog of weeks would stand between the top and today: what is more than a week late
+            // is folded under one row, and a tap lists it.
+            val (listed, folded) = if (section.date == null) section.occurrences.splitOverdue(today) else section.occurrences to emptyList()
             // The time as well: a stamp repeating by the hour lands on one day several times.
-            items(section.occurrences, key = { "${section.date}-${it.entry.file}-${it.entry.stamp.range.first}-${it.date}-${it.time}" }) {
+            val rows = if (showOlderOverdue) listed + folded else listed
+            items(rows, key = { "${section.date}-${it.entry.file}-${it.entry.stamp.range.first}-${it.date}-${it.time}" }) {
                 AgendaRow(
                     it, today, leading, keywordColors.of(it.entry),
                     onKeyword = onFilterChange?.let { change -> { keyword: String -> change(filter.toggleKeyword(keyword)) } },
                     onTag = onFilterChange?.let { change -> { tag: String -> change(filter.toggleTag(tag)) } },
                     onOpen = { onOpen(it) },
                 )
+            }
+            if (folded.isNotEmpty()) {
+                item(key = "overdue-older") {
+                    OlderOverdueRow(folded.size, shown = showOlderOverdue) { showOlderOverdue = !showOlderOverdue }
+                }
             }
         }
         if (report.isNotEmpty()) {
@@ -217,6 +234,34 @@ internal fun ClockReport(report: List<ClockedTotal>, from: LocalDate, to: LocalD
             )
             Text(clockDuration(report.sumOf { it.minutes }), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
+    }
+}
+
+/**
+ * The row under the overdue entries that folds those more than a week late: how many there are,
+ * and a tap to list them, or to fold them again.
+ */
+@Composable
+private fun OlderOverdueRow(count: Int, shown: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggle)
+            .padding(vertical = 10.dp, horizontal = 4.dp)
+            .testTag("overdueOlder"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            pluralStringResource(if (shown) Res.plurals.cal_overdue_older_hide else Res.plurals.cal_overdue_older_show, count, count, OVERDUE_RECENT_DAYS),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f).padding(start = 11.dp),
+        )
+        Icon(
+            if (shown) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+        )
     }
 }
 
