@@ -1,0 +1,1 @@
+* Agenda: what is over a week overdue is folded under one row, so today is no longer pages down. A tap lists it.

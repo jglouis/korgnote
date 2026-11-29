@@ -2,20 +2,10 @@ package com.korgnote.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
@@ -25,44 +15,20 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.tooling.preview.Preview
-import com.korgnote.common.org.agenda.AgendaFilter
-import com.korgnote.common.org.agenda.AgendaIndex
-import com.korgnote.common.org.agenda.AgendaOccurrence
-import com.korgnote.common.org.agenda.ClockedTotal
-import com.korgnote.common.org.agenda.report
-import korgnote.composeapp.generated.resources.Res
-import korgnote.composeapp.generated.resources.cal_clocked_period
-import korgnote.composeapp.generated.resources.cal_clocked_report
-import korgnote.composeapp.generated.resources.cal_clocked_total
-import korgnote.composeapp.generated.resources.cal_filter_by
-import korgnote.composeapp.generated.resources.cal_nothing_planned
-import korgnote.composeapp.generated.resources.cal_still_reading
-import korgnote.composeapp.generated.resources.cal_overdue
-import korgnote.composeapp.generated.resources.cal_overdue_older_hide
-import korgnote.composeapp.generated.resources.cal_overdue_older_show
-import korgnote.composeapp.generated.resources.cal_today
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.LocalDateTime
+import com.korgnote.common.org.agenda.*
+import korgnote.composeapp.generated.resources.*
+import kotlinx.datetime.*
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -146,19 +112,23 @@ fun AgendaListView(
             // is folded under one row, and a tap lists it.
             val (listed, folded) = if (section.date == null) section.occurrences.splitOverdue(today) else section.occurrences to emptyList()
             // The time as well: a stamp repeating by the hour lands on one day several times.
-            val rows = if (showOlderOverdue) listed + folded else listed
-            items(rows, key = { "${section.date}-${it.entry.file}-${it.entry.stamp.range.first}-${it.date}-${it.time}" }) {
-                AgendaRow(
-                    it, today, leading, keywordColors.of(it.entry),
-                    onKeyword = onFilterChange?.let { change -> { keyword: String -> change(filter.toggleKeyword(keyword)) } },
-                    onTag = onFilterChange?.let { change -> { tag: String -> change(filter.toggleTag(tag)) } },
-                    onOpen = { onOpen(it) },
-                )
-            }
+            fun rows(occurrences: List<AgendaOccurrence>) =
+                items(occurrences, key = { "${section.date}-${it.entry.file}-${it.entry.stamp.range.first}-${it.date}-${it.time}" }) {
+                    AgendaRow(
+                        it, today, leading, keywordColors.of(it.entry),
+                        onKeyword = onFilterChange?.let { change -> { keyword: String -> change(filter.toggleKeyword(keyword)) } },
+                        onTag = onFilterChange?.let { change -> { tag: String -> change(filter.toggleTag(tag)) } },
+                        onOpen = { onOpen(it) },
+                    )
+                }
+            rows(listed)
             if (folded.isNotEmpty()) {
+                // Above what it folds, so it stays where it was tapped: under them, folding a long
+                // backlog took away the rows the list was scrolled to, and left it days past today.
                 item(key = "overdue-older") {
                     OlderOverdueRow(folded.size, shown = showOlderOverdue) { showOlderOverdue = !showOlderOverdue }
                 }
+                if (showOlderOverdue) rows(folded)
             }
         }
         if (report.isNotEmpty()) {
@@ -238,8 +208,8 @@ internal fun ClockReport(report: List<ClockedTotal>, from: LocalDate, to: LocalD
 }
 
 /**
- * The row under the overdue entries that folds those more than a week late: how many there are,
- * and a tap to list them, or to fold them again.
+ * The row under the recent overdue entries that folds those more than a week late: how many there
+ * are, and a tap to list them under it, or to fold them again.
  */
 @Composable
 private fun OlderOverdueRow(count: Int, shown: Boolean, onToggle: () -> Unit) {

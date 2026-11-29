@@ -5,6 +5,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -100,5 +104,40 @@ class AgendaOlderOverdueTest {
         }
         assertEquals(true, shown("Call the plumber"))
         onNodeWithTag("overdueOlder").assertDoesNotExist()
+    }
+
+    /**
+     * The row is above what it folds. Under it, folding a backlog longer than the screen took away
+     * the rows the list was scrolled to, and left it days past today.
+     */
+    @Test
+    fun foldingALongBacklogLeavesTheListWhereItWas() = runComposeUiTest {
+        val notes = buildString {
+            append("* TODO Call the plumber\nSCHEDULED: <2026-09-21 Mon>\n")
+            for (i in 1..40) append("* TODO Old chore $i\nSCHEDULED: <2026-06-${(i % 28 + 1).toString().padStart(2, '0')}>\n")
+            for (day in 23..30) for (i in 1..5) append("* Coming $day-$i <2026-09-$day>\n")
+        }
+        setContent {
+            MaterialTheme {
+                CalendarScreen(
+                    Modifier.size(390.dp, 800.dp),
+                    agenda = AgendaIndex.of(mapOf("chores.org" to notes), AgendaOptions(today = today)),
+                    initialMode = CalendarMode.Agenda,
+                    now = now,
+                )
+            }
+        }
+        onNodeWithTag("overdueOlder").performClick()
+        // The row has not moved, and the backlog is under it: its last entry is a scroll away.
+        assertEquals(true, shown("Call the plumber"))
+        onNodeWithTag("overdueOlder").assertIsDisplayed()
+        onNodeWithTag("agendaList").performScrollToNode(hasText("Old chore 40", substring = true))
+        onNodeWithTag("agendaList").performScrollToNode(hasTestTag("overdueOlder"))
+
+        onNodeWithTag("overdueOlder").performClick()
+        onNodeWithTag("overdueOlder").assertIsDisplayed()
+        onNodeWithText("40 more, over 7 days late").assertIsDisplayed()
+        assertEquals(true, shown("Coming 23-1"))
+        assertEquals(false, shown("Coming 28-1"))
     }
 }
