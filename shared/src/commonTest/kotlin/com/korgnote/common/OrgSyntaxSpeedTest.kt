@@ -9,44 +9,50 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
  * A note can hold any line, and the patterns that read headings, list items and timestamps meet
  * every one of them, in the index in the background and on the screen as it is drawn. Each of these
  * lines once took them from seconds to minutes, and with it the screen or the agenda; now each is
- * one pass along the line. The limit is generous: what is tested is that the time is not quadratic.
+ * one pass along the line.
+ *
+ * What is tested is that the time is not quadratic, and no clock on the wall can say that alone: a
+ * CI runner that was linking another module took 8 s over what takes 0.2 s here. So a line is timed
+ * against an eighth of itself, on the same machine in the same moment. One pass costs 8 times the
+ * eighth, a quadratic one 64 times.
  */
 class OrgSyntaxSpeedTest {
 
-    private fun inTime(what: String, block: () -> Unit) {
-        val start = TimeSource.Monotonic.markNow()
-        block()
-        val took = start.elapsedNow()
-        assertTrue(took < 3.seconds, "$what took $took")
+    private fun inLinearTime(what: String, size: Int, work: (size: Int) -> Unit) {
+        // The best of three: a pause of the machine lengthens a run, and nothing shortens one.
+        fun best(n: Int) = (1..3).minOf { TimeSource.Monotonic.markNow().also { work(n) }.elapsedNow() }
+        val eighth = best(size / 8)
+        val whole = best(size)
+        // Under the floor the clock measures its own noise, and nothing quadratic was ever that fast.
+        assertTrue(whole < 50.milliseconds || whole < eighth * 24, "$what took $whole, and an eighth of it $eighth")
     }
 
     @Test
     fun aDescriptionTermAfterALongRunOfSpaces() {
-        val spaces = " ".repeat(20_000)
-        inTime("a list item with a long run of spaces") { assertNull(OrgSyntax.descriptionTerm.find("x$spaces" + "x")) }
-        inTime("the same, starting with spaces, as the editor reads it") { assertNull(OrgSyntax.descriptionTerm.find(" [ ]$spaces" + "x")) }
-        inTime("a term after the spaces") { assertNotNull(OrgSyntax.descriptionTerm.find("$spaces term :: description")) }
+        inLinearTime("a list item with a long run of spaces", 20_000) { assertNull(OrgSyntax.descriptionTerm.find("x${" ".repeat(it)}x")) }
+        inLinearTime("the same, starting with spaces, as the editor reads it", 20_000) { assertNull(OrgSyntax.descriptionTerm.find(" [ ]${" ".repeat(it)}x")) }
+        inLinearTime("a term after the spaces", 20_000) { assertNotNull(OrgSyntax.descriptionTerm.find("${" ".repeat(it)} term :: description")) }
     }
 
     @Test
     fun tagsAfterALongRunOfSpaces() {
-        val spaces = " ".repeat(40_000)
-        inTime("a heading with a long run of spaces") { assertNull(OrgSyntax.tags.find("Title$spaces" + "x")) }
-        inTime("tags after the spaces") { assertEquals(":a:b:", OrgSyntax.tags.find("Title$spaces:a:b:")?.groupValues?.get(1)) }
+        inLinearTime("a heading with a long run of spaces", 40_000) { assertNull(OrgSyntax.tags.find("Title${" ".repeat(it)}x")) }
+        inLinearTime("tags after the spaces", 40_000) { assertEquals(":a:b:", OrgSyntax.tags.find("Title${" ".repeat(it)}:a:b:")?.groupValues?.get(1)) }
     }
 
     @Test
     fun aLineOfStampsThatNeverClose() {
-        val line = "<2024-01-01 ".repeat(20_000)
-        inTime("a line of open stamps") { assertNull(OrgSyntax.timestamp.find(line)) }
-        inTime("the same, one closed at the end") { assertEquals("<2024-01-01 Mon>", OrgSyntax.timestamp.findAll("$line<2024-01-01 Mon>").single().value) }
+        inLinearTime("a line of open stamps", 20_000) { assertNull(OrgSyntax.timestamp.find("<2024-01-01 ".repeat(it))) }
+        inLinearTime("the same, one closed at the end", 20_000) {
+            assertEquals("<2024-01-01 Mon>", OrgSyntax.timestamp.findAll("${"<2024-01-01 ".repeat(it)}<2024-01-01 Mon>").single().value)
+        }
     }
 
     /**
@@ -56,7 +62,7 @@ class OrgSyntaxSpeedTest {
      */
     @Test
     fun aLineOfBracketsIsHighlightedInOnePassAndWhatIsFarIntoItIsFound() {
-        inTime("a line of open brackets") { orgSpans("${"[<a ".repeat(20_000)}\n") }
+        inLinearTime("a line of open brackets", 20_000) { orgSpans("${"[<a ".repeat(it)}\n") }
         val filler = "word ".repeat(3_000)
         val line = "$filler[[https://example.com][a link]] $filler<2026-09-25 Fri> *bold* [2/5]"
         val found = orgSpans("$line\n").map { it.kind to line.substring(it.range.first, it.range.last + 1) }
