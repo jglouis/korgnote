@@ -118,7 +118,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.korgnote.app"
-            packageVersion = "1.9.2"
+            packageVersion = "1.10.0"
         }
     }
 }
