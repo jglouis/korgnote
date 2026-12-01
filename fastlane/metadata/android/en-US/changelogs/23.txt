@@ -1,0 +1,2 @@
+* Settings → Org Mode settings: default TODO keywords, what done records, deadline warning days, and no deadline warning for scheduled entries.
+* A repeating task reopens in its own TODO sequence, as in Org; one without a keyword stays without.

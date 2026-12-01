@@ -32,7 +32,7 @@
     <string name="settings_extra_header">Extra header lines, such as #+TODO:</string>
     <string name="settings_header_note">Each new note and daily also gets its own :ID:, #+TITLE:, #+DATE: and your tags.</string>
 
-    <string name="settings_org">Org configuration</string>
+    <string name="settings_org">Org Mode settings</string>
     <string name="settings_org_subtitle">Org Mode specifics configuration</string>
     <string name="settings_org_about">About: %1$s</string>
     <string name="settings_org_variable">In Emacs:</string>

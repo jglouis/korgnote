@@ -64,7 +64,7 @@ just not worth the effort.
 - **Per-heading logging.** The `:LOGGING:` property, which changes logging for one subtree, isn't
   read; the file's `#+TODO:` and `#+STARTUP:` settings are.
 - **Shared settings.** `#+SETUPFILE:`, `#+PROPERTY:` and property inheritance aren't read.
-- **Your Emacs configuration.** KorgNote can't read it. Settings → *Org defaults* holds the four
+- **Your Emacs configuration.** KorgNote can't read it. Settings → *Org Mode settings* holds the four
   variables that matter most on a phone: `org-todo-keywords`, `org-log-done`,
   `org-deadline-warning-days` and `org-agenda-skip-deadline-prewarning-if-scheduled`.
 

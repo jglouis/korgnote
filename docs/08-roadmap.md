@@ -819,7 +819,7 @@ against the built binary on every push.
 phone, and asked for `org-agenda-skip-deadline-prewarning-if-scheduled`. It is Org's own option, so
 taking it diverges from nothing; and the same holds for anything else an Emacs user sets once in their
 configuration, which no note carries and the app cannot read.
-**Landed** Settings → *Org defaults*, four settings, each named after the Org variable it mirrors, each
+**Landed** Settings → *Org Mode settings*, four settings, each named after the Org variable it mirrors, each
 starting as Org ships it and giving way to what a file says itself: `org-todo-keywords`,
 `org-log-done`, `org-deadline-warning-days`, `org-agenda-skip-deadline-prewarning-if-scheduled`
 ([07](07-calendar-agenda.md#what-emacs-would-hold-in-its-configuration)). The rule for a fifth: an Org

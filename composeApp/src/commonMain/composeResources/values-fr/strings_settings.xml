@@ -31,7 +31,7 @@
     <string name="settings_extra_header">Lignes d’en-tête en plus, comme #+TODO:</string>
     <string name="settings_header_note">Chaque nouvelle note ou note du jour reçoit aussi son propre :ID:, #+TITLE:, #+DATE: et vos étiquettes.</string>
 
-    <string name="settings_org">Configuration Org</string>
+    <string name="settings_org">Configuration Org Mode</string>
     <string name="settings_org_subtitle">Configuration spécifique à Org Mode</string>
     <string name="settings_org_about">À propos : %1$s</string>
     <string name="settings_org_variable">Dans Emacs :</string>

@@ -130,7 +130,7 @@ shows the new day's overdue items and warnings without the notes changing. No se
 
 Org reads some of what it does from the file — `#+TODO:`, `#+STARTUP:`, a `-3d` on a stamp — and the
 rest from variables set once in Emacs, which no note can carry and the app cannot read. Settings has an
-*Org defaults* section for those, and only for those: each mirrors one Org variable, starts as Org ships
+*Org Mode settings* section for those, and only for those: each mirrors one Org variable, starts as Org ships
 it, and gives way to whatever a file says for itself.
 
 | Setting (`OrgSettings`) | Org variable | Org's own | Applies to |
