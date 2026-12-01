@@ -209,8 +209,10 @@ active stamp, does what Org's `org-auto-repeat-maybe` does with its default sett
   `++1w` moves whole intervals until it is past today (past now, for `h`); `.+1d` moves one interval
   from today (from now, for `h`). The time, a `10:00-11:30` range, the repeater and the warning
   are kept.
-- **The keyword goes back** to the first keyword of the `#+TODO:` sequence the done keyword is in
-  (of the default keywords in Settings, for a note with no `#+TODO:`), or to the entry's `REPEAT_TO_STATE` property when that names a keyword.
+- **The keyword goes back** to the first keyword of the `#+TODO:` sequence the entry was in, whichever
+  done keyword closed it (of the default keywords in Settings, for a note with no `#+TODO:`), or to
+  the entry's `REPEAT_TO_STATE` property when that names a keyword. An entry that had no keyword
+  goes back to none.
 - **The completion is recorded** as Emacs records it: `:LAST_REPEAT: [stamp]` in the property drawer
   (created when there is none), and the usual `- State "DONE" from "TODO"` line, unless the file says
   `nologrepeat`; with `lognoterepeat`, a note is asked for under it.

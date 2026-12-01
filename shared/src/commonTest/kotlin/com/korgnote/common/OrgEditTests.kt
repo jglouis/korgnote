@@ -345,12 +345,22 @@ class OrgEditTests {
         )
     }
 
-    /** The first keyword of the done state's own sequence, unless the entry names another. */
+    /**
+     * The first keyword of the sequence the entry was in, whichever done keyword closed it, unless
+     * the entry names another. Checked against Org 9.8.7.
+     */
     @Test
     fun theEntryReopensInTheRightState() {
-        val sequences = "#+TODO: TODO NEXT | DONE\n#+TODO: BUY | BOUGHT\n"
-        assertTrue(done("$sequences* NEXT Milk\n<2026-10-24 Sat +1w>\n", keyword = "BOUGHT").contains("* BUY Milk"))
+        val sequences = "#+TODO: TODO NEXT | DONE\n#+TODO: BUY SHOP | BOUGHT\n"
+        assertTrue(done("$sequences* NEXT Milk\n<2026-10-24 Sat +1w>\n", keyword = "BOUGHT").contains("* TODO Milk"))
+        assertTrue(done("$sequences* SHOP Milk\n<2026-10-24 Sat +1w>\n").contains("* BUY Milk"))
+        assertTrue(done("$sequences* SHOP Milk\n<2026-10-24 Sat +1w>\n", keyword = "BOUGHT").contains("* BUY Milk"))
         assertTrue(done("$sequences* NEXT Run\n<2026-10-24 Sat +1w>\n").contains("* TODO Run"))
+        // Two sequences ending in the same word: the entry's own still decides.
+        val shared = "#+TODO: OPEN NEXT | DONE\n#+TODO: CHCK ERRN | DONE\n"
+        assertTrue(done("$shared* ERRN Probe\n<2026-10-24 Sat +1w>\n").contains("* CHCK Probe"))
+        // An entry without a keyword goes back to none.
+        assertTrue(done("$sequences* Water\n<2026-10-24 Sat +1w>\n").contains("\n* Water\n"))
         assertTrue(
             done("$sequences* TODO Run\n:PROPERTIES:\n:REPEAT_TO_STATE: NEXT\n:END:\n<2026-10-24 Sat +1w>\n")
                 .contains("* NEXT Run"),

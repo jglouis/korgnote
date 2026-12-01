@@ -338,9 +338,9 @@ private val CLOSED_STAMP = Regex("CLOSED:[ \t]*\\[[^\\]\n]*\\][ \t]*")
 
 /**
  * Org's repeated task (`org-auto-repeat-maybe`): rather than staying [done], the entry goes back to
- * the first keyword of its sequence — or its `REPEAT_TO_STATE` — and each of its repeating [stamps]
- * moves on to its next occurrence, any `CLOSED:` stamp going. What remains of the completion is
- * what the file asks for, [log]: by default, `LAST_REPEAT` in the property drawer and the state
+ * the first keyword of the sequence it was in — or its `REPEAT_TO_STATE` — and each of its repeating
+ * [stamps] moves on to its next occurrence, any `CLOSED:` stamp going. What remains of the
+ * completion is what the file asks for, [log]: by default, `LAST_REPEAT` in the property drawer and the state
  * line saying it was done; with a note under it when one is asked for.
  */
 private fun OrgDocument.repeat(
@@ -355,7 +355,7 @@ private fun OrgDocument.repeat(
 ): OrgDocument {
     val start = heading.range.first
     val logging = todoLoggingOf(text)
-    val resetTo = repeatStateOf(heading, done, keywords)
+    val resetTo = repeatStateOf(heading, previous, keywords)
     // From the last stamp up, so each replacement leaves the ranges above it where they were.
     val shifted = stamps.asReversed().fold(this) { doc, stamp ->
         doc.replace(stamp.range, nextOccurrence(text.substring(stamp.range), stamp, at))
@@ -439,17 +439,22 @@ internal fun nextOccurrence(source: String, stamp: OrgTimestamp, now: LocalDateT
 private const val MINUTES_PER_DAY = 24 * 60
 
 /**
- * The keyword a repeating entry marked [done] goes back to: its own `REPEAT_TO_STATE` when that is
- * a keyword, or else the first keyword of the `#+TODO:` sequence [done] is declared in — `TODO`
- * for `#+TODO: TODO NEXT | DONE` — as Org does unless told otherwise.
+ * The keyword a repeating entry marked done goes back to: its own `REPEAT_TO_STATE` when that is
+ * a keyword, or else the first keyword of the `#+TODO:` sequence it was in, the one that declares
+ * [previous] — `TODO` for `#+TODO: TODO NEXT | DONE` — as Org does unless told otherwise.
+ *
+ * The done keyword chosen plays no part, so an `ERRN` entry of `CHCK FAIL ERRN | KILL` closed with
+ * another sequence's `DONE` reopens as `CHCK`. A keyword two sequences declare belongs to the
+ * first, and an entry that had no keyword goes back to none: both as Org has it.
  */
-private fun OrgDocument.repeatStateOf(heading: OrgSection, done: String, keywords: OrgTodoConfig): String {
+private fun OrgDocument.repeatStateOf(heading: OrgSection, previous: String?, keywords: OrgTodoConfig): String? {
     val declared = heading.property("REPEAT_TO_STATE")
     if (declared != null && (declared in keywords.todo || declared in keywords.done)) return declared
     // A file that declares none is read with the sequences Settings names: see [OrgDefaults].
     val sequences = todoSequencesOf(metadata).ifEmpty { todoSequencesOf(OrgDefaults.settings.todoLines) }
-    val sequence = sequences.firstOrNull { done in it.done }
-    return sequence?.let { (it.todo + it.done).first() } ?: keywords.todo.firstOrNull() ?: done
+    if (previous == null) return null
+    val sequence = sequences.firstOrNull { previous in it.todo || previous in it.done }
+    return sequence?.let { (it.todo + it.done).first() } ?: keywords.todo.firstOrNull() ?: previous
 }
 
 /** Puts [note] at the top of [heading]'s log; see [changeTodoState] for where that is. */
