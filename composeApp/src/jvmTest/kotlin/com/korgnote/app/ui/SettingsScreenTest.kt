@@ -6,9 +6,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -20,6 +22,9 @@ import com.korgnote.app.data.NotesSource
 import com.korgnote.app.data.WebDavAccount
 import com.korgnote.app.files.FileLinkMapping
 import com.korgnote.app.notifications.ReminderSettings
+import com.korgnote.common.org.LogKind
+import com.korgnote.common.org.OrgDefaults
+import com.korgnote.common.org.OrgSettings
 import kotlinx.datetime.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -38,6 +43,7 @@ class SettingsScreenTest {
     @AfterTest
     fun forgetTheColours() {
         TagColors.chosen = emptyMap()
+        OrgDefaults.settings = OrgSettings()
     }
 
     private fun ComposeUiTest.show(source: NotesSource = NotesSource.Server, onChangeSource: (() -> Unit)? = null) = setContent {
@@ -115,6 +121,102 @@ class SettingsScreenTest {
         // Nothing to save any more, though what was typed stays as it was typed.
         field(hostLabel).assertTextContains("  other.local ")
         onNodeWithText("Save", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    // --- Org defaults ---
+
+    private val keywordsLabel = "Default TODO keywords"
+
+    /** An Org option's field: its name is on the line above it, so it is found by what it is called. */
+    private fun ComposeUiTest.orgField(name: String): SemanticsNodeInteraction = onNode(hasSetTextAction() and hasContentDescription(name))
+    private val warningLabel = "Days of warning before a deadline"
+    private val skipLabel = "No deadline warning for a scheduled entry"
+
+    @Test
+    fun theOrgDefaultsOpenOnWhatOrgShips() = runComposeUiTest {
+        show()
+        waitForIdle()
+        orgField(keywordsLabel).assertTextContains("")
+        orgField(warningLabel).assertTextContains("14")
+        onNodeWithText("Save", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /** What a setting stands for in Emacs is there for whoever asks, and out of the way otherwise. */
+    @Test
+    fun anOrgSettingExplainsItselfOnlyWhenAsked() = runComposeUiTest {
+        show()
+        waitForIdle()
+        onNodeWithText("org-log-done").assertDoesNotExist()
+        onNodeWithText("org-deadline-warning-days").assertDoesNotExist()
+
+        onNodeWithContentDescription("About: When an entry is done, record").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("org-log-done").assertExists()
+        onNodeWithText("A note with #+STARTUP: logdone, lognotedone or nologdone keeps its own.").assertExists()
+
+        // Another one takes its place; the same one again closes it.
+        onNodeWithContentDescription("About: $warningLabel").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("org-log-done").assertDoesNotExist()
+        onNodeWithText("org-deadline-warning-days").assertExists()
+        onNodeWithContentDescription("About: $warningLabel").performClick()
+        waitForIdle()
+        onNodeWithText("org-deadline-warning-days").assertDoesNotExist()
+
+        // Asking is not changing: there is nothing to save, and the switch beside its button is as it was.
+        onNodeWithContentDescription("About: $skipLabel").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("org-agenda-skip-deadline-prewarning-if-scheduled").assertExists()
+        onNodeWithText("Save", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theOrgDefaultsOpenOnWhatIsSaved() = runComposeUiTest {
+        repo.setOrgSettings(OrgSettings("TODO NEXT | DONE", LogKind.Time, 7, true))
+        show()
+        waitForIdle()
+        orgField(keywordsLabel).assertTextContains("TODO NEXT | DONE")
+        orgField(warningLabel).assertTextContains("7")
+    }
+
+    @Test
+    fun savingTheOrgDefaultsKeepsThemAndPutsThemInForce() = runComposeUiTest {
+        show()
+        waitForIdle()
+
+        orgField(keywordsLabel).performScrollTo().performTextReplacement("#+TODO: TODO NEXT | DONE\n")
+        onNodeWithText("The time").performScrollTo().performClick()
+        orgField(warningLabel).performScrollTo().performTextReplacement("5")
+        onNodeWithContentDescription(skipLabel).performScrollTo().performClick()
+        save()
+
+        val kept = OrgSettings("TODO NEXT | DONE", LogKind.Time, 5, true)
+        assertEquals(kept, repo.getOrgSettings())
+        assertEquals(kept, OrgDefaults.settings)
+        assertEquals(1, saves)
+    }
+
+    @Test
+    fun keywordsOrgWouldNotReadAreRefused() = runComposeUiTest {
+        show()
+        waitForIdle()
+        orgField(keywordsLabel).performScrollTo().performTextReplacement("todo | done")
+        save()
+        assertRefused("Please write the TODO keywords as after #+TODO:, in capitals, such as TODO NEXT | DONE.")
+        assertEquals(OrgSettings(), repo.getOrgSettings())
+        assertEquals(OrgSettings(), OrgDefaults.settings)
+    }
+
+    @Test
+    fun warningDaysOutOfRangeAreRefused() = runComposeUiTest {
+        show()
+        waitForIdle()
+        orgField(warningLabel).performScrollTo().performTextReplacement("400")
+        save()
+        assertRefused("Please enter how many days of warning (0-365).")
+        orgField(warningLabel).performTextReplacement("")
+        save()
+        assertRefused("Please enter how many days of warning (0-365).")
     }
 
     private fun ComposeUiTest.assertRefused(message: String) {

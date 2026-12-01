@@ -105,8 +105,8 @@ object OrgColors {
     val codeTag: Color get() = pick(0xFF116329, 0xFF7EE787)
 }
 
-/** TODO keywords used when nothing better is known: Org's own. */
-val DefaultOrgTodoConfig = DEFAULT_TODO_KEYWORDS
+/** TODO keywords used when nothing better is known: Org's own, or those Settings names. */
+val DefaultOrgTodoConfig: OrgTodoConfig get() = DEFAULT_TODO_KEYWORDS
 
 /**
  * The keywords [text] declares with `#+TODO:`, or [fallback] when it declares none.

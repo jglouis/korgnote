@@ -4,6 +4,9 @@ import com.korgnote.app.files.FileLinkMapping
 import com.korgnote.app.files.decodeFileLinkMappings
 import com.korgnote.app.files.encodeFileLinkMappings
 import com.korgnote.app.notifications.ReminderSettings
+import com.korgnote.common.org.MAX_DEADLINE_WARNING_DAYS
+import com.korgnote.common.org.OrgSettings
+import kotlinx.serialization.json.Json
 
 /**
  * The settings every platform keeps the same way: as a string under a key, in whatever it keeps
@@ -54,6 +57,10 @@ abstract class KeyValueSettings : SettingsRepository {
 
     override fun setReadingPlaces(places: List<ReadingPlace>) = write(KEY_READING_PLACES, encodeReadingPlaces(places))
 
+    override fun getOrgSettings(): OrgSettings = decodeOrgSettings(read(KEY_ORG))
+
+    override fun setOrgSettings(settings: OrgSettings) = write(KEY_ORG, encodeOrgSettings(settings))
+
     override fun getLastScreen(): LastScreen = decodeLastScreen(read(KEY_LAST_SCREEN))
 
     override fun setLastScreen(screen: LastScreen) = write(KEY_LAST_SCREEN, encodeLastScreen(screen))
@@ -69,5 +76,24 @@ abstract class KeyValueSettings : SettingsRepository {
         const val KEY_TAG_COLORS = "tag_colors"
         const val KEY_READING_PLACES = "reading_places"
         const val KEY_LAST_SCREEN = "last_screen"
+        const val KEY_ORG = "org"
     }
+}
+
+private val orgSettingsJson = Json { ignoreUnknownKeys = true }
+
+/** The Org settings as one stored string. */
+internal fun encodeOrgSettings(settings: OrgSettings): String = orgSettingsJson.encodeToString(OrgSettings.serializer(), settings)
+
+/**
+ * The stored form, or Org's own for anything missing or unreadable — and for anything Settings would
+ * not have let through, so that what is in force is always something Org could mean.
+ */
+internal fun decodeOrgSettings(stored: String?): OrgSettings {
+    val read = stored?.let { runCatching { orgSettingsJson.decodeFromString(OrgSettings.serializer(), it) }.getOrNull() }
+        ?: return OrgSettings()
+    return read.copy(
+        todoKeywords = read.todoKeywords.takeIf { OrgSettings.areTodoKeywords(it) }.orEmpty(),
+        deadlineWarningDays = read.deadlineWarningDays.takeIf { it in 0..MAX_DEADLINE_WARNING_DAYS } ?: OrgSettings().deadlineWarningDays,
+    )
 }

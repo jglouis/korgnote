@@ -35,6 +35,7 @@ import org.koin.core.qualifier.Qualifier
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import com.korgnote.app.capture.noteIndexFor
+import com.korgnote.common.org.OrgDefaults
 import com.korgnote.common.replica.DocumentStore
 import com.korgnote.common.replica.ReplicaStorage
 import com.korgnote.common.replica.SyncApi
@@ -127,9 +128,11 @@ val appModule = module {
 }
 
 fun initKoin(extraModules: List<Module> = emptyList()) {
-    startKoin {
+    val koin = startKoin {
         modules(appModule + extraModules)
-    }
+    }.koin
+    // Before anything reads a note: the app, a widget, or a sync with the app closed.
+    OrgDefaults.settings = koin.get<SettingsRepository>().getOrgSettings()
 }
 
 // Platform-specific client builder (Android adds Logging, others are minimal). Over TLS it trusts

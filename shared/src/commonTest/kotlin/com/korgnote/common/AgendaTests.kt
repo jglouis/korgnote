@@ -1,6 +1,8 @@
 package com.korgnote.common
 
 import com.korgnote.common.org.OrgPriority
+import com.korgnote.common.org.OrgSettings
+import com.korgnote.common.org.agenda.agendaOptions
 import com.korgnote.common.org.agenda.AgendaIndex
 import com.korgnote.common.org.agenda.AgendaKind
 import com.korgnote.common.org.agenda.AgendaOccurrence
@@ -34,6 +36,68 @@ class AgendaTests {
     ): List<AgendaOccurrence> = agendaEntries(mapOf("notes.org" to text)).occurrences(from, to, options)
 
     private fun List<AgendaOccurrence>.dates() = map { it.date }
+
+    // --- org-agenda-skip-deadline-prewarning-if-scheduled ---
+
+    private val skipping = options.copy(skipDeadlinePrewarningIfScheduled = true)
+
+    @Test
+    fun aScheduledEntryIsNotWarnedOfAheadOfItsDeadline() {
+        val text = "* TODO Tax return\nSCHEDULED: <2026-09-25 Fri> DEADLINE: <2026-09-30 Wed>\n"
+        val asOrgShips = occurrences(text)
+        assertEquals(7, asOrgShips.count { it.daysUntilDeadline != null && it.daysUntilDeadline != 0 }, "a warning a day, from today")
+
+        val found = occurrences(text, options = skipping)
+        assertEquals(listOf(day(25), day(30)), found.dates())
+        assertEquals(listOf(AgendaKind.Scheduled, AgendaKind.Deadline), found.map { it.entry.kind })
+        assertEquals(0, found.last().daysUntilDeadline, "the deadline is still on its day")
+    }
+
+    @Test
+    fun anEntryThatIsNotScheduledIsStillWarnedOf() {
+        val text = "* TODO Tax return\nDEADLINE: <2026-09-30 Wed>\n* TODO Other\nSCHEDULED: <2026-09-25 Fri>\n"
+        val found = occurrences(text, options = skipping).filter { it.entry.title == "Tax return" }
+        assertEquals((23..30).map { day(it) }, found.dates())
+    }
+
+    /** With `t`, Org sets the warning to none, whatever the deadline asks for itself. */
+    @Test
+    fun aWarningPeriodOfItsOwnDoesNotBringTheWarningBack() {
+        val text = "* TODO Tax return\nSCHEDULED: <2026-09-25 Fri>\nDEADLINE: <2026-09-30 Wed -3d>\n"
+        assertEquals(listOf(day(25), day(30)), occurrences(text, options = skipping).dates())
+    }
+
+    @Test
+    fun aMissedDeadlineIsStillOnTodayThoughScheduled() {
+        val text = "* TODO Tax return\nSCHEDULED: <2026-09-10 Thu> DEADLINE: <2026-09-20 Sun>\n"
+        val late = occurrences(text, options = skipping).filter { it.entry.kind == AgendaKind.Deadline && it.isCarriedOver }
+        assertEquals(listOf(today), late.dates())
+        assertEquals(-3, late.single().daysUntilDeadline)
+    }
+
+    /** An inactive `SCHEDULED` shows nowhere: without the warning the entry would be out of sight until due. */
+    @Test
+    fun anInactiveScheduledDateDoesNotCount() {
+        val text = "* TODO Tax return\nSCHEDULED: [2026-09-25 Fri] DEADLINE: <2026-09-30 Wed>\n"
+        assertEquals((23..30).map { day(it) }, occurrences(text, options = skipping).dates())
+    }
+
+    /** Scheduled is the heading's own: another heading's, in the same note, changes nothing. */
+    @Test
+    fun onlyTheHeadingsOwnScheduledDateCounts() {
+        val text = "* TODO Parent\nSCHEDULED: <2026-09-25 Fri>\n** TODO Child\nDEADLINE: <2026-09-30 Wed>\n"
+        val child = occurrences(text, options = skipping).filter { it.entry.title == "Child" }
+        assertEquals((23..30).map { day(it) }, child.dates())
+    }
+
+    @Test
+    fun theOrgSettingsAreTheAgendasOptions() {
+        val options = OrgSettings(deadlineWarningDays = 2, skipDeadlinePrewarningIfScheduled = true).agendaOptions(today)
+        assertEquals(AgendaOptions(today = today, deadlineWarningDays = 2, skipDeadlinePrewarningIfScheduled = true), options)
+        val found = occurrences("* TODO Tax return\nDEADLINE: <2026-09-30 Wed>\n", options = options)
+        assertEquals(listOf(day(28), day(29), day(30)), found.dates())
+        assertEquals(listOf(day(30)), occurrences("* TODO Tax return\nDEADLINE: <2026-09-30 Wed>\n", options = options.copy(deadlineWarningDays = 0)).dates())
+    }
 
     // --- Scheduled ---
 

@@ -32,6 +32,22 @@
     <string name="settings_extra_header">Extra header lines, such as #+TODO:</string>
     <string name="settings_header_note">Each new note and daily also gets its own :ID:, #+TITLE:, #+DATE: and your tags.</string>
 
+    <string name="settings_org">Org configuration</string>
+    <string name="settings_org_subtitle">Org Mode specifics configuration</string>
+    <string name="settings_org_about">About: %1$s</string>
+    <string name="settings_org_variable">In Emacs:</string>
+    <string name="settings_org_todo_keywords">Default TODO keywords</string>
+    <string name="settings_org_todo_keywords_hint">For a note without a #+TODO: line. One sequence a line, written as after #+TODO:, such as TODO NEXT | DONE CANCELLED. Empty for TODO | DONE. Changing it reads every note again.</string>
+    <string name="settings_org_log_done">When an entry is done, record</string>
+    <string name="settings_org_log_done_nothing">Nothing</string>
+    <string name="settings_org_log_done_time">The time</string>
+    <string name="settings_org_log_done_note">A note</string>
+    <string name="settings_org_log_done_hint">A note with #+STARTUP: logdone, lognotedone or nologdone keeps its own.</string>
+    <string name="settings_org_warning_days">Days of warning before a deadline</string>
+    <string name="settings_org_warning_days_hint">A deadline written with its own, such as -3d, keeps it.</string>
+    <string name="settings_org_skip_prewarning">No deadline warning for a scheduled entry</string>
+    <string name="settings_org_skip_prewarning_hint">The deadline still shows on its day, and once it is missed.</string>
+
     <string name="settings_tag_colours">Tag colours</string>
     <string name="settings_tag_colours_subtitle">Each tag has a colour from its name. Tap one to choose another; it is kept on this device.</string>
     <string name="settings_no_tags">No tags in the notes yet.</string>
@@ -52,6 +68,8 @@
     <string name="settings_error_minutes">Please enter how many minutes before (0-1440).</string>
     <string name="settings_error_folder">Please enter a folder inside the notes, like inbox or notes/inbox.</string>
     <string name="settings_error_daily_folder">Please enter a folder inside the notes for dailies, like daily.</string>
+    <string name="settings_error_todo_keywords">Please write the TODO keywords as after #+TODO:, in capitals, such as TODO NEXT | DONE.</string>
+    <string name="settings_error_warning_days">Please enter how many days of warning (0-365).</string>
     <string name="settings_error_file_link_both">Please give each file-link folder both its path in links and its place on this device.</string>
     <string name="settings_error_file_link_start">Please write each folder in links as the links do, starting with ~ or /.</string>
 

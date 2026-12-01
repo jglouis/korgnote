@@ -1,6 +1,9 @@
 package com.korgnote.common.org
 
+import kotlinx.serialization.Serializable
+
 /** What a state change records: a time stamp (`!`), or a note with one (`@`). */
+@Serializable
 enum class LogKind { Time, Note }
 
 /**
@@ -14,8 +17,9 @@ data class KeywordLogging(val onEnter: LogKind?, val onLeave: LogKind?)
  * How a file logs what happens to its entries: each keyword's own setting from its `#+TODO:`
  * lines, and the file's `#+STARTUP:` options — `logdone` or `lognotedone` for a `CLOSED:` stamp
  * ([done]), `logrepeat`, `lognoterepeat` or `nologrepeat` for a repeating entry ([repeat]), and
- * `logdrawer` for a `:LOGBOOK:` ([intoDrawer]). Without them, Org's defaults: nothing on done, a
- * time stamp on repeat, notes under the heading.
+ * `logdrawer` for a `:LOGBOOK:` ([intoDrawer]). Without them, Org's defaults: nothing on done
+ * unless Settings says otherwise (`org-log-done`, see [OrgSettings.logDone]), a time stamp on
+ * repeat, notes under the heading.
  */
 data class TodoLogging(
     val keywords: Map<String, KeywordLogging> = emptyMap(),
@@ -42,10 +46,25 @@ data class TodoLogging(
 /**
  * How [text] logs state changes: its `#+TODO:` keywords' settings and its `#+STARTUP:` options. A
  * line inside a block is the block's text and sets nothing, however it reads.
+ *
+ * What it does not say comes from [defaults], as it would from Emacs' own configuration: the
+ * keywords' settings when it has no `#+TODO:` line, and what done records when it has no
+ * `logdone`, `lognotedone` or `nologdone`.
  */
-fun todoLoggingOf(text: String): TodoLogging {
+fun todoLoggingOf(text: String, defaults: OrgSettings = OrgDefaults.settings): TodoLogging {
     val keywords = mutableMapOf<String, KeywordLogging>()
-    var done: LogKind? = null
+    var declared = false
+    fun declare(line: String) {
+        val words = OrgSyntax.todoKeywordsLine.find(line)?.groupValues?.get(1) ?: return
+        for (word in words.split(' ', '\t')) {
+            if (OrgSyntax.todoKeywordDeclaration.matches(word)) declared = true
+            val setting = KEYWORD_SETTING.matchEntire(word) ?: continue
+            val enter = setting.groupValues[2].toLogKind()
+            val leave = setting.groupValues[3].toLogKind()
+            if (enter != null || leave != null) keywords[setting.groupValues[1]] = KeywordLogging(enter, leave)
+        }
+    }
+    var done: LogKind? = defaults.logDone
     var repeat: LogKind? = LogKind.Time
     var intoDrawer = false
     var block: String? = null
@@ -56,14 +75,7 @@ fun todoLoggingOf(text: String): TodoLogging {
             continue
         }
         block = OrgSyntax.blockBegin.find(line)?.groupValues?.get(1)
-        OrgSyntax.todoKeywordsLine.find(line)?.let { m ->
-            for (word in m.groupValues[1].split(' ', '\t')) {
-                val setting = KEYWORD_SETTING.matchEntire(word) ?: continue
-                val enter = setting.groupValues[2].toLogKind()
-                val leave = setting.groupValues[3].toLogKind()
-                if (enter != null || leave != null) keywords[setting.groupValues[1]] = KeywordLogging(enter, leave)
-            }
-        }
+        declare(line)
         STARTUP_LINE.find(line)?.let { m ->
             for (option in m.groupValues[1].trim().split(Regex("\\s+"))) {
                 when (option.lowercase()) {
@@ -79,6 +91,8 @@ fun todoLoggingOf(text: String): TodoLogging {
             }
         }
     }
+    // Declaring none, it is read with the keywords Settings names, and logs as those say.
+    if (!declared) defaults.todoLines.forEach(::declare)
     return TodoLogging(keywords, done, repeat, intoDrawer)
 }
 

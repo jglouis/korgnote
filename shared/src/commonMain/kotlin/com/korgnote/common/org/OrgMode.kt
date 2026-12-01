@@ -265,7 +265,7 @@ fun orgHeadingOf(line: String, keywords: OrgTodoConfig): OrgHeading {
     var rest = stars?.let { unindented.substring(it.length).trim() }
     val word = rest?.let { headingKeywordRegex.find(it) }
     val todo = word?.groupValues?.get(1)?.takeIf { it in keywords.todo || it in keywords.done }
-    if (todo != null) rest = rest!!.substring(word.value.length)
+    if (todo != null) rest = rest.substring(word.value.length)
     // A heading that is only its keyword, `* TODO`, or only its stars has an empty title, as in Org.
     var title = rest ?: line.trim()
     // Trailing :tag1:tag2: are stripped from the title and kept separately
@@ -874,8 +874,14 @@ fun String.isNumeric(): Boolean = isNotEmpty() && numericCellRegex.matches(this)
 @Serializable
 data class OrgTodoConfig(val todo: Set<String>, val done: Set<String>)
 
-/** What Org assumes when a document names no workflow of its own. */
-val DEFAULT_TODO_KEYWORDS = OrgTodoConfig(todo = setOf("TODO"), done = setOf("DONE"))
+/** Org's own keywords, as `org-todo-keywords` ships. */
+val ORG_TODO_KEYWORDS = OrgTodoConfig(todo = setOf("TODO"), done = setOf("DONE"))
+
+/**
+ * What a document that names no workflow of its own is read with: [ORG_TODO_KEYWORDS], unless
+ * Settings names others (see [OrgDefaults]). Read each time, so it follows the setting.
+ */
+val DEFAULT_TODO_KEYWORDS: OrgTodoConfig get() = OrgDefaults.settings.keywords
 
 /**
  * Each `#+TODO:` line among [lines] (see [OrgSyntax.todoKeywordsLine]) as the sequence it declares,

@@ -18,6 +18,8 @@ import com.korgnote.app.data.NoteTemplateSettings
 import com.korgnote.app.capture.CaptureFiler
 import com.korgnote.app.data.SavedSearch
 import com.korgnote.app.data.ReadingPlace
+import com.korgnote.common.org.OrgDefaults
+import com.korgnote.common.org.OrgSettings
 import com.korgnote.common.org.OrgTodoConfig
 import com.korgnote.common.org.link.LinkTarget
 import com.korgnote.common.index.NoteBudgets
@@ -90,7 +92,7 @@ class NotesViewModel(
      * The wall-clock time reminders are planned from and state changes are stamped with; a parameter
      * for the same reason as [today].
      */
-    private val now: () -> LocalDateTime = {
+    now: () -> LocalDateTime = {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
     },
     /** Where [createNote] puts a note; read each time, so a change in Settings applies at once. */
@@ -98,7 +100,7 @@ class NotesViewModel(
     /** The author, daily folder and extra header new notes are written with; read each time too. */
     private val noteTemplate: () -> NoteTemplateSettings = { NoteTemplateSettings() },
     /** A new note's `:ID:`; a parameter so a test can know what it will be. */
-    private val newId: () -> String = { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() },
+    newId: () -> String = { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() },
     /** The notes pinned on this device, read once; and where a change to them is kept. */
     pinnedNotes: () -> List<String> = { emptyList() },
     savePinnedNotes: (List<String>) -> Unit = {},
@@ -449,6 +451,29 @@ class NotesViewModel(
     }
 
     private val rebuilding = Mutex()
+
+    /** The [OrgSettings] that what is shown was last worked out under. */
+    private var shownUnder = OrgDefaults.settings
+
+    /**
+     * Brings what is shown up to date with [OrgDefaults], once Settings has saved them. Other default
+     * keywords change how every note without its own reads, so the notes are read again, which a big
+     * library takes a while over; anything else only has the calendar built again.
+     */
+    fun orgSettingsChanged() {
+        val now = OrgDefaults.settings
+        val before = shownUnder
+        if (now == before) return
+        shownUnder = now
+        viewModelScope.launch {
+            if (now.keywords != before.keywords) {
+                library.forgetFacts()
+                showFromReplica()
+            } else {
+                rebuildDerived()
+            }
+        }
+    }
 
     /** A refresh put off by [refreshDerivedViewsSoon], until it runs or another replaces it. */
     private var pendingRefresh: Job? = null

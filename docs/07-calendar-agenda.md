@@ -94,7 +94,10 @@ Expansion rules, each a unit test:
   delayed.
 - **Deadline with `-Nd`** → occurrences for each day in the warning window with
   `daysUntilDeadline` counting down; default warning when unspecified is 14 days
-  (`org-deadline-warning-days`). A deadline missed and not done is carried to today, counting how
+  (`org-deadline-warning-days`, which Settings can change). With
+  `org-agenda-skip-deadline-prewarning-if-scheduled` turned on in Settings, a deadline whose heading
+  has an active `SCHEDULED` too is not warned of at all, whatever warning it gives itself — Org's
+  `t`; it is still on its own day, and on today once missed. A deadline missed and not done is carried to today, counting how
   late it is. That holds for a repeating one too: until it is marked done it shows as overdue, and
   no warning of its next repeat takes its place — its date moves on when it is done, not when it
   passes.
@@ -122,6 +125,27 @@ The index is built as of one day, but the calendar keeps its own clock, ticking 
 reads the index as of that day (`AgendaIndex.asOf(today)`). So an app left open past midnight
 shows the new day's overdue items and warnings without the notes changing. No setting exposes
 `carryOver` or `includeInactive`: both are options of the engine only.
+
+### What Emacs would hold in its configuration
+
+Org reads some of what it does from the file — `#+TODO:`, `#+STARTUP:`, a `-3d` on a stamp — and the
+rest from variables set once in Emacs, which no note can carry and the app cannot read. Settings has an
+*Org defaults* section for those, and only for those: each mirrors one Org variable, starts as Org ships
+it, and gives way to whatever a file says for itself.
+
+| Setting (`OrgSettings`) | Org variable | Org's own | Applies to |
+|---|---|---|---|
+| `todoKeywords` | `org-todo-keywords` | `TODO \| DONE` | a note with no `#+TODO:` line: how its headings read, what its keywords log, where a repeat goes back to |
+| `logDone` | `org-log-done` | nothing | a note with no `logdone`, `lognotedone` or `nologdone` in its `#+STARTUP:` |
+| `deadlineWarningDays` | `org-deadline-warning-days` | 14 | a deadline with no `-Nd` of its own |
+| `skipDeadlinePrewarningIfScheduled` | `org-agenda-skip-deadline-prewarning-if-scheduled` | off | a deadline whose heading is scheduled too |
+
+They are kept per device, as an Emacs configuration is per computer, and are in force through
+`OrgDefaults.settings`, which the app sets as it starts — before a widget draws or a sync reads a note
+with the app closed — and when Settings saves. The two about deadlines only change how entries expand, so
+the calendar is built again and nothing is read. The default keywords are part of what is known about
+every note that declares none, so changing them has every note read again (`NoteLibrary.forgetFacts`),
+and the kept index says under which keywords it was made: one made under others is not read back.
 
 ## Views
 

@@ -148,7 +148,7 @@ the splice plus the caret, so the editor and the tests do it the same way.
 package com.korgnote.common.org.complete
 
 data class CompletionContext(
-    val todoKeywords: OrgTodoConfig,   // from this document's #+TODO:, else Org's TODO and DONE
+    val todoKeywords: OrgTodoConfig,   // from this document's #+TODO:, else the default keywords
     val knownTags: List<String>,       // harvested from the whole replica, most-used first
     val filePaths: List<String>,       // for [[file:…]]
     val currentPath: String,           // the note being edited; file: links are relative to it

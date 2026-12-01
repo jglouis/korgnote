@@ -2,6 +2,8 @@ package com.korgnote.common.org.agenda
 
 import com.korgnote.common.org.OrgSyntax
 import com.korgnote.common.org.DEFAULT_TODO_KEYWORDS
+import com.korgnote.common.org.ORG_DEADLINE_WARNING_DAYS
+import com.korgnote.common.org.OrgSettings
 import com.korgnote.common.org.orgElements
 import com.korgnote.common.org.orgHeadingOf
 import com.korgnote.common.org.prioritiesOf
@@ -106,7 +108,21 @@ data class AgendaOptions(
     /** Include `CLOSED:` entries on the day they were closed. */
     val includeClosed: Boolean = false,
     /** Warning period for a deadline that does not give one — `org-deadline-warning-days`. */
-    val deadlineWarningDays: Int = 14,
+    val deadlineWarningDays: Int = ORG_DEADLINE_WARNING_DAYS,
+    /**
+     * No advance warning of a deadline whose heading is scheduled too, whatever warning period the
+     * deadline gives itself — `org-agenda-skip-deadline-prewarning-if-scheduled` set to `t`. The
+     * deadline is still on its own day, and on today once it is missed. Only a `SCHEDULED` the
+     * agenda shows counts: an inactive one would leave the entry out of sight until it is due.
+     */
+    val skipDeadlinePrewarningIfScheduled: Boolean = false,
+)
+
+/** The agenda as these settings have it, as of [today]. */
+fun OrgSettings.agendaOptions(today: LocalDate): AgendaOptions = AgendaOptions(
+    today = today,
+    deadlineWarningDays = deadlineWarningDays,
+    skipDeadlinePrewarningIfScheduled = skipDeadlinePrewarningIfScheduled,
 )
 
 // --- Finding entries ---------------------------------------------------------------------------
@@ -258,7 +274,13 @@ private val WHITESPACE_RUN = Regex("\\s{2,}")
 fun List<AgendaEntry>.occurrences(from: LocalDate, to: LocalDate, options: AgendaOptions): List<AgendaOccurrence> {
     if (to < from) return emptyList()
     val result = mutableListOf<AgendaOccurrence>()
-    for (entry in this) entry.expandInto(result, from, to, options)
+    // A heading's deadline and its scheduled date are two entries: which headings have the second.
+    val scheduled = if (!options.skipDeadlinePrewarningIfScheduled) emptySet() else
+        filter { it.kind == AgendaKind.Scheduled && it.stamp.active }.mapTo(HashSet()) { it.file to it.headingOffset }
+    for (entry in this) {
+        val warned = scheduled.isEmpty() || entry.kind != AgendaKind.Deadline || (entry.file to entry.headingOffset) !in scheduled
+        entry.expandInto(result, from, to, options, warned)
+    }
     return result.sortedWith(
         compareBy<AgendaOccurrence> { it.date }
             .thenBy { it.time != null }
@@ -269,7 +291,14 @@ fun List<AgendaEntry>.occurrences(from: LocalDate, to: LocalDate, options: Agend
     )
 }
 
-private fun AgendaEntry.expandInto(into: MutableList<AgendaOccurrence>, from: LocalDate, to: LocalDate, options: AgendaOptions) {
+private fun AgendaEntry.expandInto(
+    into: MutableList<AgendaOccurrence>,
+    from: LocalDate,
+    to: LocalDate,
+    options: AgendaOptions,
+    /** Whether a deadline is shown ahead of its day: see [AgendaOptions.skipDeadlinePrewarningIfScheduled]. */
+    warned: Boolean = true,
+) {
     val shown = when (kind) {
         AgendaKind.Closed -> options.includeClosed
         AgendaKind.Timestamp -> stamp.active || options.includeInactive
@@ -331,7 +360,7 @@ private fun AgendaEntry.expandInto(into: MutableList<AgendaOccurrence>, from: Lo
             val missed = options.carryOver && stamp.start < today
             // Advance warning for the next deadline to come — not for every repeat of it, or a daily
             // deadline would fill each day with a fortnight of copies of itself.
-            val next = if (missed) null else stamp.repeats(onOrAfter = today).firstOrNull()
+            val next = if (missed || !warned) null else stamp.repeats(onOrAfter = today).firstOrNull()
             if (next != null) {
                 val warning = stamp.delay?.takeIf { !it.firstOnly || next.index == 0 }?.by
                     ?: OrgDuration(options.deadlineWarningDays, OrgTimeUnit.DAY)

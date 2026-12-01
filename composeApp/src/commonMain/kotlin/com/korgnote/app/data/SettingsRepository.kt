@@ -2,6 +2,7 @@ package com.korgnote.app.data
 
 import com.korgnote.app.files.FileLinkMapping
 import com.korgnote.app.notifications.ReminderSettings
+import com.korgnote.common.org.OrgSettings
 
 interface SettingsRepository {
     fun getServerHost(): String
@@ -97,6 +98,16 @@ interface SettingsRepository {
     fun getReadingPlaces(): List<ReadingPlace>
 
     fun setReadingPlaces(places: List<ReadingPlace>)
+
+    /**
+     * What Emacs would hold in its own configuration, and no note can say for itself: the default
+     * TODO keywords, what done records, and how deadlines are warned of. Kept per device, as an
+     * Emacs configuration is per computer. Whoever sets them also puts them in force: see
+     * [com.korgnote.common.org.OrgDefaults].
+     */
+    fun getOrgSettings(): OrgSettings
+
+    fun setOrgSettings(settings: OrgSettings)
 
     /** The tab, and the calendar's view, the app was last left on, to open on again. */
     fun getLastScreen(): LastScreen

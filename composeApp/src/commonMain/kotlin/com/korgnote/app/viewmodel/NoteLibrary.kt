@@ -290,6 +290,22 @@ class NoteLibrary(
         conflicts = conflictsIn(all)
     }
 
+    /**
+     * Forgets what is known about every note, and every parse: all of it was read with keywords that
+     * are not the ones in force any more. The next [list] finds every note out of date, and [scan]
+     * reads them again. The texts stay: they are the notes' own, whatever they are read with.
+     */
+    suspend fun forgetFacts() = listing.withLock {
+        scanNumber++
+        scanFinished = false
+        index.load()
+        index.forgetAll()
+        // What was saved here and not yet caught up with is parsed again too, from its text.
+        for ((path, document) in toIndex.toMap()) toIndex[path] = document.text.toOrgDocument()
+        parses.clear()
+        revision++
+    }
+
     /** How many bytes of notes [scan] has to read. */
     fun bytesToScan(): Long = stale().sumOf { stamps[it]?.size ?: 0L }
 

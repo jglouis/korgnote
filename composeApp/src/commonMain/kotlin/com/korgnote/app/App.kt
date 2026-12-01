@@ -1,10 +1,8 @@
 package com.korgnote.app
 
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,39 +13,30 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
-import com.korgnote.app.data.NotesSource
-import com.korgnote.app.data.SavedSearch
-import com.korgnote.app.data.LastScreen
-import com.korgnote.app.data.SettingsRepository
-import com.korgnote.app.data.offersNotesFolder
-import com.korgnote.app.ui.CalendarActions
-import com.korgnote.app.ui.clockBarIsLive
-import com.korgnote.app.ui.*
-import com.korgnote.app.data.DevicePairing
-import org.koin.compose.getKoin
-import com.korgnote.app.capture.CaptureSignals
-import com.korgnote.app.data.PairingLinks
-import org.koin.mp.KoinPlatform
-import com.korgnote.app.viewmodel.NotesSourceChoice
-import com.korgnote.app.viewmodel.NotesViewModel
-import org.koin.core.parameter.parametersOf
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.korgnote.app.capture.CaptureSignals
+import com.korgnote.app.data.*
 import com.korgnote.app.notifications.ReminderTaps
+import com.korgnote.app.ui.*
+import com.korgnote.app.viewmodel.NotesSourceChoice
+import com.korgnote.app.viewmodel.NotesViewModel
 import com.korgnote.app.widgets.CalendarTaps
-import com.korgnote.app.widgets.CalendarTarget
 import com.korgnote.app.widgets.WidgetSyncs
-import org.koin.compose.viewmodel.koinViewModel
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.app_select_file
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import org.koin.mp.KoinPlatform
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The app: the welcome screens until it is known where the notes are, then the notes. Settings can
@@ -253,7 +242,7 @@ private fun NotesAppState.NotesShell(
                 value = vm.clockActions.currentTime()
                 // Also while the bar offers to clock back in, so that it goes when the hour is up.
                 while (clockBarIsLive(vm.clocks.running, vm.clocks.recent, value)) {
-                    delay((60 - value.second) * 1000L)
+                    delay(((60 - value.second) * 1000L).milliseconds)
                     value = vm.clockActions.currentTime()
                 }
             }
@@ -473,7 +462,10 @@ private fun NotesAppState.NotesShell(
                                             lastSynced = vm.server.lastSynced,
                                         )
                                     },
-                                    onSaved = { scope.launch { vm.server.retry() } },
+                                    onSaved = {
+                                        vm.orgSettingsChanged()
+                                        scope.launch { vm.server.retry() }
+                                    },
                                     pairing = remember { KoinPlatform.getKoin().getOrNull<DevicePairing>() },
                                     notesSource = source,
                                     onChangeNotesSource = onChangeSource.takeIf { offersNotesFolder },

@@ -813,3 +813,24 @@ the same server and needs no pairing again. The Org fixtures the server's tests 
 answer and what each left on disk, and the Kotlin server's tests were ported to `cargo test` where they apply.
 `ExternalServerSyncTest` runs the app's own sync code, two devices and the change stream included,
 against the built binary on every push.
+
+### T47 · Org defaults in Settings
+**Why** A user who gives every task both a `SCHEDULED` and a `DEADLINE` read each one twice on the
+phone, and asked for `org-agenda-skip-deadline-prewarning-if-scheduled`. It is Org's own option, so
+taking it diverges from nothing; and the same holds for anything else an Emacs user sets once in their
+configuration, which no note carries and the app cannot read.
+**Landed** Settings → *Org defaults*, four settings, each named after the Org variable it mirrors, each
+starting as Org ships it and giving way to what a file says itself: `org-todo-keywords`,
+`org-log-done`, `org-deadline-warning-days`, `org-agenda-skip-deadline-prewarning-if-scheduled`
+([07](07-calendar-agenda.md#what-emacs-would-hold-in-its-configuration)). The rule for a fifth: an Org
+variable, with no way to say it in a file, at Org's default.
+**Verified** `OrgDefaultsTest` (14), seven cases in `AgendaTests`, `OrgSettingsChangeTest` (5, through
+the view model: the notes read again under other keywords, the agenda following the deadline settings),
+five in `SettingsScreenTest`; the section drawn on the desktop runtime in both themes. On a throwaway
+Android emulator with made-up notes from a scratch server: the switch took the scheduled task's
+"Due in" row away and left the unscheduled one's; three days of warning took that one away too; with
+`TODO NEXT | DONE` a `NEXT` heading became a task in the agenda and the TODO list, while a note with its
+own `#+TODO:` kept reading `NEXT` as a word; marking it done wrote `CLOSED:` to the server's file; and
+all of it held after a cold start. Compiled for iOS and the web, and not run there.
+**Not included** The other values of the prewarning option (`pre-scheduled`, a number of days),
+`org-agenda-skip-scheduled-if-done`, `org-agenda-todo-ignore-scheduled`, `org-agenda-start-on-weekday`.

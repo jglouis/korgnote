@@ -1,5 +1,7 @@
 package com.korgnote.common.index
 
+import com.korgnote.common.org.ORG_TODO_KEYWORDS
+import com.korgnote.common.org.OrgDefaults
 import com.korgnote.common.org.edit.LastClocked
 import com.korgnote.common.org.edit.RunningClock
 import com.korgnote.common.replica.DocumentStore
@@ -104,7 +106,7 @@ class NoteIndex(
         file.read(part) { line ->
             if (first) {
                 first = false
-                current = line == HEADER
+                current = line == header()
             } else if (current) {
                 val kept = runCatching { JSON.decodeFromString(KeptNote.serializer(), line) }.getOrNull()
                 if (kept != null) found += kept.path to Indexed(kept.stamp, kept.facts.at(kept.path))
@@ -132,7 +134,7 @@ class NoteIndex(
     private suspend fun write(part: IndexPart, notes: List<Pair<String, Indexed>>) {
         file.write(
             part,
-            sequenceOf(HEADER) + notes.asSequence().map { (path, indexed) ->
+            sequenceOf(header()) + notes.asSequence().map { (path, indexed) ->
                 JSON.encodeToString(KeptNote.serializer(), KeptNote(path, indexed.stamp, indexed.facts.bare()))
             },
         )
@@ -171,6 +173,18 @@ class NoteIndex(
 
     private fun put(path: String, indexed: Indexed) {
         weight += indexed.facts.weight - (notes.put(path, indexed)?.facts?.weight ?: 0L)
+        snapshot = null
+    }
+
+    /**
+     * Forgets every note, for all of them to be scanned again: what is known of them was worked out
+     * under keywords that are not the ones in force any more. See [OrgDefaults].
+     */
+    fun forgetAll() {
+        if (notes.isEmpty()) return
+        notes.clear()
+        weight = 0L
+        changed = true
         snapshot = null
     }
 
@@ -297,6 +311,17 @@ class NoteIndex(
     private companion object {
         /** Change it with what [factsOf] finds, and every note is scanned again. */
         const val HEADER = "korgnote-index-2"
+
+        /**
+         * What a kept index starts with. The keywords Settings names for notes that declare none are
+         * part of what [factsOf] finds, so they are part of this: an index kept under others is not
+         * read, and every note is scanned again. Org's own leave it as it always was.
+         */
+        fun header(): String {
+            val keywords = OrgDefaults.settings.keywords
+            return if (keywords == ORG_TODO_KEYWORDS) HEADER
+            else "$HEADER ${keywords.todo.joinToString(" ")} | ${keywords.done.joinToString(" ")}"
+        }
 
         const val GROUP_NOTES = 8
         val PROGRESS_EVERY: Duration = 2.seconds

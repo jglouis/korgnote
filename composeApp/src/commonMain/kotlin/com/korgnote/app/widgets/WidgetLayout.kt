@@ -12,7 +12,8 @@ import com.korgnote.common.org.agenda.AgendaEntry
 import com.korgnote.common.org.agenda.AgendaIndex
 import com.korgnote.common.org.agenda.AgendaKind
 import com.korgnote.common.org.agenda.AgendaOccurrence
-import com.korgnote.common.org.agenda.AgendaOptions
+import com.korgnote.common.org.OrgDefaults
+import com.korgnote.common.org.agenda.agendaOptions
 import com.korgnote.common.org.agenda.DaySpan
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -60,7 +61,7 @@ interface WidgetWords {
 
 /** The agenda as of [today], from the entries the app last handed over. */
 fun widgetAgenda(entries: List<AgendaEntry>, today: LocalDate): AgendaIndex =
-    AgendaIndex(entries, AgendaOptions(today = today))
+    AgendaIndex(entries, OrgDefaults.settings.agendaOptions(today))
 
 /**
  * The agenda widget's list: what is overdue, then the week from today, as the app's agenda list

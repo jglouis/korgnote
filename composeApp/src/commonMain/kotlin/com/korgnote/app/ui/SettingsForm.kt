@@ -6,11 +6,17 @@ import com.korgnote.app.data.usesLocalServer
 import com.korgnote.app.files.FileLinkMapping
 import com.korgnote.app.notifications.ReminderSettings
 import com.korgnote.common.fs.NotePaths
+import com.korgnote.common.org.LogKind
+import com.korgnote.common.org.MAX_DEADLINE_WARNING_DAYS
+import com.korgnote.common.org.OrgDefaults
+import com.korgnote.common.org.OrgSettings
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.settings_error_daily_folder
 import korgnote.composeapp.generated.resources.settings_error_folder
 import korgnote.composeapp.generated.resources.settings_error_host_port
 import korgnote.composeapp.generated.resources.settings_error_minutes
+import korgnote.composeapp.generated.resources.settings_error_todo_keywords
+import korgnote.composeapp.generated.resources.settings_error_warning_days
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 
@@ -28,11 +34,16 @@ internal data class SettingsForm(
     val dailyFolder: String = "",
     val extraHeader: String = "",
     val tagColors: Map<String, Int> = emptyMap(),
+    val todoKeywords: String = "",
+    val logDone: LogKind? = null,
+    val warningDaysText: String = "",
+    val skipDeadlinePrewarningIfScheduled: Boolean = false,
 ) {
     private val port: Int? get() = portText.toIntOrNull()
     private val lead: Int? get() = leadText.toIntOrNull()
     private val folder: String get() = newNotesFolder.trim().trim('/')
     private val daily: String get() = dailyFolder.trim().trim('/')
+    private val warningDays: Int? get() = warningDaysText.toIntOrNull()
 
     /** What is the first thing wrong with it, in the order of the form; null when it can be saved. */
     fun validate(): StringResource? {
@@ -44,6 +55,8 @@ internal data class SettingsForm(
             // Checked as a note path would be, so a bad folder is refused here and not by the server.
             folder.isNotEmpty() && NotePaths.normalize("$folder/x.org") == null -> Res.string.settings_error_folder
             daily.isNotEmpty() && NotePaths.normalize("$daily/x.org") == null -> Res.string.settings_error_daily_folder
+            !OrgSettings.areTodoKeywords(todoKeywords) -> Res.string.settings_error_todo_keywords
+            warningDays.let { it == null || it !in 0..MAX_DEADLINE_WARNING_DAYS } -> Res.string.settings_error_warning_days
             else -> fileLinkMappingsError(fileLinks)
         }
     }
@@ -68,6 +81,15 @@ internal data class SettingsForm(
         repo.setNoteTemplate(NoteTemplateSettings(author.trim(), daily, extraHeader.trimEnd()))
         repo.setTagColors(tagColors)
         TagColors.chosen = tagColors
+        val org = OrgSettings(
+            todoKeywords = todoKeywords,
+            logDone = logDone,
+            deadlineWarningDays = warningDays ?: repo.getOrgSettings().deadlineWarningDays,
+            skipDeadlinePrewarningIfScheduled = skipDeadlinePrewarningIfScheduled,
+        ).tidied()
+        repo.setOrgSettings(org)
+        // In force from here on; what is already on screen is the caller's to bring up to date.
+        OrgDefaults.settings = org
         repo.setFileLinkMappings(
             fileLinks.filter { it.from.isNotBlank() }.map { FileLinkMapping(it.from.trim(), it.to.trim()) },
         )
@@ -77,6 +99,7 @@ internal data class SettingsForm(
         fun load(repo: SettingsRepository): SettingsForm {
             val reminders = repo.getReminderSettings()
             val template = repo.getNoteTemplate()
+            val org = repo.getOrgSettings()
             return SettingsForm(
                 host = repo.getServerHost(),
                 portText = repo.getServerPort().toString(),
@@ -90,6 +113,10 @@ internal data class SettingsForm(
                 dailyFolder = template.dailyFolder,
                 extraHeader = template.extraHeader,
                 tagColors = repo.getTagColors(),
+                todoKeywords = org.todoKeywords,
+                logDone = org.logDone,
+                warningDaysText = org.deadlineWarningDays.toString(),
+                skipDeadlinePrewarningIfScheduled = org.skipDeadlinePrewarningIfScheduled,
             )
         }
     }

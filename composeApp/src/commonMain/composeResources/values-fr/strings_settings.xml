@@ -31,6 +31,22 @@
     <string name="settings_extra_header">Lignes d’en-tête en plus, comme #+TODO:</string>
     <string name="settings_header_note">Chaque nouvelle note ou note du jour reçoit aussi son propre :ID:, #+TITLE:, #+DATE: et vos étiquettes.</string>
 
+    <string name="settings_org">Configuration Org</string>
+    <string name="settings_org_subtitle">Configuration spécifique à Org Mode</string>
+    <string name="settings_org_about">À propos : %1$s</string>
+    <string name="settings_org_variable">Dans Emacs :</string>
+    <string name="settings_org_todo_keywords">Mots-clés TODO par défaut</string>
+    <string name="settings_org_todo_keywords_hint">Pour une note sans ligne #+TODO:. Une séquence par ligne, écrite comme après #+TODO:, par exemple TODO NEXT | DONE CANCELLED. Vide pour TODO | DONE. Un changement fait relire toutes les notes.</string>
+    <string name="settings_org_log_done">Quand une entrée est terminée, noter</string>
+    <string name="settings_org_log_done_nothing">Rien</string>
+    <string name="settings_org_log_done_time">L’heure</string>
+    <string name="settings_org_log_done_note">Une note</string>
+    <string name="settings_org_log_done_hint">Une note avec #+STARTUP: logdone, lognotedone ou nologdone garde son propre réglage.</string>
+    <string name="settings_org_warning_days">Jours d’avertissement avant une échéance</string>
+    <string name="settings_org_warning_days_hint">Une échéance écrite avec le sien, comme -3d, le garde.</string>
+    <string name="settings_org_skip_prewarning">Pas d’avertissement d’échéance pour une entrée planifiée</string>
+    <string name="settings_org_skip_prewarning_hint">L’échéance reste affichée le jour même, et une fois dépassée.</string>
+
     <string name="settings_tag_colours">Couleurs des étiquettes</string>
     <string name="settings_tag_colours_subtitle">Chaque étiquette tire sa couleur de son nom. Touchez-en une pour en choisir une autre ; ce choix reste sur cet appareil.</string>
     <string name="settings_no_tags">Aucune étiquette dans les notes pour l’instant.</string>
@@ -51,6 +67,8 @@
     <string name="settings_error_minutes">Veuillez indiquer combien de minutes avant (0-1440).</string>
     <string name="settings_error_folder">Veuillez saisir un dossier à l’intérieur des notes, comme inbox ou notes/inbox.</string>
     <string name="settings_error_daily_folder">Veuillez saisir un dossier à l’intérieur des notes pour les notes du jour, comme daily.</string>
+    <string name="settings_error_todo_keywords">Veuillez écrire les mots-clés TODO comme après #+TODO:, en majuscules, par exemple TODO NEXT | DONE.</string>
+    <string name="settings_error_warning_days">Veuillez indiquer combien de jours d’avertissement (0-365).</string>
     <string name="settings_error_file_link_both">Veuillez indiquer pour chaque dossier de liens à la fois son chemin dans les liens et son emplacement sur cet appareil.</string>
     <string name="settings_error_file_link_start">Veuillez écrire chaque dossier comme dans les liens, en commençant par ~ ou /.</string>
 

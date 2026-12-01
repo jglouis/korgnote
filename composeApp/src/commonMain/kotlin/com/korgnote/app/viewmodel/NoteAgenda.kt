@@ -15,7 +15,8 @@ import com.korgnote.app.widgets.NoAgendaWidgets
 import com.korgnote.common.index.NoteFacts
 import com.korgnote.common.org.agenda.AgendaEntry
 import com.korgnote.common.org.agenda.AgendaIndex
-import com.korgnote.common.org.agenda.AgendaOptions
+import com.korgnote.common.org.OrgDefaults
+import com.korgnote.common.org.agenda.agendaOptions
 import com.korgnote.common.org.agenda.TodoEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +74,7 @@ class NoteAgenda(
         val paths = facts.keys.sorted()
         return AgendaIndex(
             paths.flatMap { facts.getValue(it).agenda },
-            AgendaOptions(today = today()),
+            OrgDefaults.settings.agendaOptions(today()),
             paths.flatMap { facts.getValue(it).clocked },
             paths.flatMap { facts.getValue(it).todos },
         )

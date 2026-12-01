@@ -25,6 +25,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import com.korgnote.common.org.OrgPriority
 import com.korgnote.common.org.LogKind
+import com.korgnote.common.org.OrgDefaults
 import com.korgnote.common.org.TodoLogging
 import com.korgnote.common.org.todoLoggingOf
 
@@ -328,7 +329,7 @@ private fun OrgDocument.withoutClosed(start: Int): OrgDocument {
     val line = planningLineOf(heading) ?: return this
     val source = text.substring(line.first, line.last + 1)
     val closed = CLOSED_STAMP.find(source) ?: return this
-    val rest = source.removeRange(closed.range).let { it.replace(Regex("[ \t]{2,}"), " ").trimEnd() }
+    val rest = source.removeRange(closed.range).replace(Regex("[ \t]{2,}"), " ").trimEnd()
     if (rest.isBlank()) return replace(line.first..minOf(line.last + 1, text.length - 1), "")
     return replace(line, rest.let { r -> if (source.first().isWhitespace()) r else r.trimStart() })
 }
@@ -445,7 +446,9 @@ private const val MINUTES_PER_DAY = 24 * 60
 private fun OrgDocument.repeatStateOf(heading: OrgSection, done: String, keywords: OrgTodoConfig): String {
     val declared = heading.property("REPEAT_TO_STATE")
     if (declared != null && (declared in keywords.todo || declared in keywords.done)) return declared
-    val sequence = todoSequencesOf(metadata).firstOrNull { done in it.done }
+    // A file that declares none is read with the sequences Settings names: see [OrgDefaults].
+    val sequences = todoSequencesOf(metadata).ifEmpty { todoSequencesOf(OrgDefaults.settings.todoLines) }
+    val sequence = sequences.firstOrNull { done in it.done }
     return sequence?.let { (it.todo + it.done).first() } ?: keywords.todo.firstOrNull() ?: done
 }
 

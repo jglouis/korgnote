@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
@@ -34,14 +35,20 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -53,6 +60,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -65,6 +74,7 @@ import com.korgnote.app.data.NoteTemplateSettings
 import com.korgnote.app.data.NotesSource
 import com.korgnote.app.files.notesFolderLabel
 import com.korgnote.app.data.SettingsRepository
+import com.korgnote.common.org.LogKind
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.author
 import korgnote.composeapp.generated.resources.ok
@@ -99,6 +109,21 @@ import korgnote.composeapp.generated.resources.settings_port
 import korgnote.composeapp.generated.resources.settings_remind_before
 import korgnote.composeapp.generated.resources.settings_reminders
 import korgnote.composeapp.generated.resources.settings_reminders_subtitle
+import korgnote.composeapp.generated.resources.settings_org
+import korgnote.composeapp.generated.resources.settings_org_about
+import korgnote.composeapp.generated.resources.settings_org_variable
+import korgnote.composeapp.generated.resources.settings_org_log_done
+import korgnote.composeapp.generated.resources.settings_org_log_done_hint
+import korgnote.composeapp.generated.resources.settings_org_log_done_note
+import korgnote.composeapp.generated.resources.settings_org_log_done_nothing
+import korgnote.composeapp.generated.resources.settings_org_log_done_time
+import korgnote.composeapp.generated.resources.settings_org_skip_prewarning
+import korgnote.composeapp.generated.resources.settings_org_skip_prewarning_hint
+import korgnote.composeapp.generated.resources.settings_org_subtitle
+import korgnote.composeapp.generated.resources.settings_org_todo_keywords
+import korgnote.composeapp.generated.resources.settings_org_todo_keywords_hint
+import korgnote.composeapp.generated.resources.settings_org_warning_days
+import korgnote.composeapp.generated.resources.settings_org_warning_days_hint
 import korgnote.composeapp.generated.resources.settings_server
 import korgnote.composeapp.generated.resources.settings_server_subtitle
 import korgnote.composeapp.generated.resources.settings_tag_colours
@@ -197,6 +222,7 @@ fun SettingsScreen(
                 if (onServer) ServerSection(form, { form = it }, repo, pairing, serverStatus, syncStatus, onPaired = { onSaved?.invoke() })
                 RemindersSection(form, { form = it }, onNotificationsAllowed)
                 NewNotesSection(form) { form = it }
+                OrgSection(form) { form = it }
 
                 SettingsSection(
                     icon = Icons.Filled.Palette,
@@ -433,6 +459,157 @@ private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit
             minLines = 2,
         )
         Hint(stringResource(Res.string.settings_header_note))
+    }
+}
+
+/**
+ * What Emacs holds in its own configuration and no note can say for itself: see
+ * [com.korgnote.common.org.OrgSettings].
+ *
+ * The options are of different kinds — some text, a choice, a number, a switch — so each is laid out
+ * the same way to read as one list: its name on a line with its information button, what sets it
+ * under that, and a rule before the next. The Org variable it stands for and what gives way to what
+ * are behind the button, for whoever wants them.
+ */
+@Composable
+private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
+    SettingsSection(
+        icon = Icons.Filled.Tune,
+        title = stringResource(Res.string.settings_org),
+        subtitle = stringResource(Res.string.settings_org_subtitle),
+    ) {
+        // Which option's explanation is open: one at a time, so the section stays short.
+        var explained by remember { mutableStateOf<String?>(null) }
+
+        @Composable
+        fun option(
+            variable: String,
+            title: StringResource,
+            hint: StringResource,
+            /** On the title's line, for a setting that is no more than on or off. */
+            switch: (@Composable () -> Unit)? = null,
+            control: @Composable (title: String) -> Unit = {},
+        ) = OrgOption(
+            title = stringResource(title),
+            variable = variable,
+            hint = stringResource(hint),
+            open = explained == variable,
+            onInfo = { explained = variable.takeUnless { explained == it } },
+            switch = switch,
+            control = control,
+        )
+
+        SectionDivider()
+        option("org-todo-keywords", Res.string.settings_org_todo_keywords, Res.string.settings_org_todo_keywords_hint) { title ->
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
+                value = form.todoKeywords,
+                onValueChange = { onChange(form.copy(todoKeywords = it)) },
+                placeholder = { Text("TODO | DONE", fontFamily = FontFamily.Monospace) },
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            )
+        }
+
+        SectionDivider()
+        option("org-log-done", Res.string.settings_org_log_done, Res.string.settings_org_log_done_hint) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val choices = listOf(
+                    null to Res.string.settings_org_log_done_nothing,
+                    LogKind.Time to Res.string.settings_org_log_done_time,
+                    LogKind.Note to Res.string.settings_org_log_done_note,
+                )
+                choices.forEachIndexed { i, (kind, label) ->
+                    SegmentedButton(
+                        selected = form.logDone == kind,
+                        onClick = { onChange(form.copy(logDone = kind)) },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = choices.size),
+                    ) { Text(stringResource(label)) }
+                }
+            }
+        }
+
+        SectionDivider()
+        option("org-deadline-warning-days", Res.string.settings_org_warning_days, Res.string.settings_org_warning_days_hint) { title ->
+            OutlinedTextField(
+                modifier = Modifier.width(120.dp).semantics { contentDescription = title },
+                value = form.warningDaysText,
+                onValueChange = { onChange(form.copy(warningDaysText = it.filter { ch -> ch.isDigit() }.take(3))) },
+                singleLine = true,
+            )
+        }
+
+        SectionDivider()
+        val skipTitle = stringResource(Res.string.settings_org_skip_prewarning)
+        option(
+            "org-agenda-skip-deadline-prewarning-if-scheduled",
+            Res.string.settings_org_skip_prewarning,
+            Res.string.settings_org_skip_prewarning_hint,
+            switch = {
+                Switch(
+                    checked = form.skipDeadlinePrewarningIfScheduled,
+                    onCheckedChange = { onChange(form.copy(skipDeadlinePrewarningIfScheduled = it)) },
+                    modifier = Modifier.semantics { contentDescription = skipTitle },
+                )
+            },
+        )
+    }
+}
+
+/**
+ * One Org option, laid out as every other: [title] with its information button at the line's end,
+ * the explanation when [open], then [control]. A [switch] sits on the title's line, before the button.
+ */
+@Composable
+private fun OrgOption(
+    title: String,
+    variable: String,
+    hint: String,
+    open: Boolean,
+    onInfo: () -> Unit,
+    switch: (@Composable () -> Unit)?,
+    control: @Composable (title: String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, modifier = Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.titleSmall)
+            switch?.invoke()
+            IconButton(onClick = onInfo) {
+                Icon(
+                    if (open) Icons.Filled.Info else Icons.Outlined.Info,
+                    contentDescription = stringResource(Res.string.settings_org_about, title),
+                    tint = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        OrgExplanation(open, variable, hint)
+        control(title)
+    }
+}
+
+/**
+ * What an Org option stands for, shown when asked: the Emacs [variable], set apart as code since it
+ * is a name to look up or to type, then what it does here.
+ */
+@Composable
+private fun OrgExplanation(open: Boolean, variable: String, text: String) {
+    AnimatedVisibility(visible = open) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(Res.string.settings_org_variable),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.extraSmall) {
+                    Text(
+                        variable,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+                Hint(text)
+            }
+        }
     }
 }
 

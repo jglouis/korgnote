@@ -209,8 +209,8 @@ active stamp, does what Org's `org-auto-repeat-maybe` does with its default sett
   `++1w` moves whole intervals until it is past today (past now, for `h`); `.+1d` moves one interval
   from today (from now, for `h`). The time, a `10:00-11:30` range, the repeater and the warning
   are kept.
-- **The keyword goes back** to the first keyword of the `#+TODO:` sequence the done keyword is in,
-  or to the entry's `REPEAT_TO_STATE` property when that names a keyword.
+- **The keyword goes back** to the first keyword of the `#+TODO:` sequence the done keyword is in
+  (of the default keywords in Settings, for a note with no `#+TODO:`), or to the entry's `REPEAT_TO_STATE` property when that names a keyword.
 - **The completion is recorded** as Emacs records it: `:LAST_REPEAT: [stamp]` in the property drawer
   (created when there is none), and the usual `- State "DONE" from "TODO"` line, unless the file says
   `nologrepeat`; with `lognoterepeat`, a note is asked for under it.
@@ -233,7 +233,8 @@ A keyword change records what the file asks for and nothing more, as Org's `C-c 
   cancelling leaves the keyword as it was. From the calendar, a keyword that asks for one opens its note
   first.
 - `#+STARTUP: logdone` stamps an entry `CLOSED:` when it becomes done, and `lognotedone` adds a closing
-  note when the keyword records nothing itself. While anything is tracked, an entry that is not done any
+  note when the keyword records nothing itself. A note that says neither, nor `nologdone`, does what
+  Settings' `org-log-done` says ([07](07-calendar-agenda.md#what-emacs-would-hold-in-its-configuration)). While anything is tracked, an entry that is not done any
   more loses its `CLOSED:` stamp.
 - `#+STARTUP: logdrawer`, or a `:LOGBOOK:` already there, puts the lines in the drawer. They go after the
   planning line and the property drawer, newest first.
