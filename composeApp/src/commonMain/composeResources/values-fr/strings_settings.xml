@@ -47,6 +47,11 @@
     <string name="settings_org_skip_prewarning">Pas d’avertissement d’échéance pour une entrée planifiée</string>
     <string name="settings_org_skip_prewarning_hint">L’échéance reste affichée le jour même, et une fois dépassée.</string>
 
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_appearance_subtitle">L’aspect de l’application sur cet appareil</string>
+    <string name="settings_wallpaper_colours">Couleurs du fond d’écran</string>
+    <string name="settings_wallpaper_colours_hint">L’application et ses widgets prennent les couleurs qu’Android tire de votre fond d’écran. Les mots-clés TODO, les étiquettes et les liens gardent les leurs, et se lisent de même quel que soit le fond d’écran.</string>
+
     <string name="settings_tag_colours">Couleurs des étiquettes</string>
     <string name="settings_tag_colours_subtitle">Chaque étiquette tire sa couleur de son nom. Touchez-en une pour en choisir une autre ; ce choix reste sur cet appareil.</string>
     <string name="settings_no_tags">Aucune étiquette dans les notes pour l’instant.</string>

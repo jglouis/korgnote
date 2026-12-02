@@ -113,6 +113,15 @@ interface SettingsRepository {
     fun getLastScreen(): LastScreen
 
     fun setLastScreen(screen: LastScreen)
+
+    /**
+     * Whether the app takes its colours from the wallpaper, where Android makes them (12 and on),
+     * rather than its own. Off unless chosen: the app's own colours are what it looks like. Kept per
+     * device, as the wallpaper is.
+     */
+    fun getWallpaperColors(): Boolean = false
+
+    fun setWallpaperColors(on: Boolean) {}
 }
 
 /** Pinned notes as one stored string, a path per line: a note path never holds a line break. */

@@ -65,6 +65,10 @@ abstract class KeyValueSettings : SettingsRepository {
 
     override fun setLastScreen(screen: LastScreen) = write(KEY_LAST_SCREEN, encodeLastScreen(screen))
 
+    override fun getWallpaperColors(): Boolean = read(KEY_WALLPAPER_COLORS) == "true"
+
+    override fun setWallpaperColors(on: Boolean) = write(KEY_WALLPAPER_COLORS, on.toString())
+
     protected companion object {
         const val KEY_NOTES_SOURCE = "notes_source"
         const val KEY_REMINDERS = "reminders"
@@ -77,6 +81,7 @@ abstract class KeyValueSettings : SettingsRepository {
         const val KEY_READING_PLACES = "reading_places"
         const val KEY_LAST_SCREEN = "last_screen"
         const val KEY_ORG = "org"
+        const val KEY_WALLPAPER_COLORS = "wallpaper_colors"
     }
 }
 

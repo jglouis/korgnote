@@ -24,6 +24,13 @@ import com.korgnote.app.viewmodel.ClockNotifier
 import com.korgnote.app.widget.AndroidAgendaWidgets
 import com.korgnote.app.widget.WidgetPreviews
 import com.korgnote.app.widgets.AgendaWidgets
+import com.korgnote.app.ui.WallpaperColors
+import com.korgnote.app.widget.redrawWidgets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import org.koin.dsl.module
 import java.io.File
 
@@ -46,7 +53,22 @@ class KorgNoteApplication : Application() {
         }
         initKoin(extraModules = listOf(androidModule))
         WidgetPreviews.publish(this)
+        redrawWidgetsOnColourChange()
         BackgroundSyncWorker.scheduleHourly(this)
         CaptureShortcut.publish(this)
+    }
+
+    /**
+     * Redraws the widgets in the other colours as soon as Settings saves the choice of the
+     * wallpaper's, rather than at their next update, which may be hours away. A widget on screen
+     * follows it by itself; one Glance has let go of has to be drawn again.
+     */
+    private fun redrawWidgetsOnColourChange() {
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            WallpaperColors.on.drop(1).collect {
+                redrawWidgets(this@KorgNoteApplication)
+                WidgetPreviews.publish(this@KorgNoteApplication)
+            }
+        }
     }
 }

@@ -50,14 +50,14 @@ class AgendaWidget : GlanceAppWidget() {
         val first = WidgetState.load(context)
         WidgetClockReceiver.scheduleMidnight(context)
         provideContent {
-            GlanceTheme { AgendaContent(context, currentWidgetState(context, first)) }
+            WidgetTheme { AgendaContent(context, currentWidgetState(context, first)) }
         }
     }
 
     /** The widget picker's picture of it, on a few made-up entries. */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val state = WidgetState.preview(context)
-        provideContent { GlanceTheme { AgendaContent(context, state) } }
+        provideContent { WidgetTheme { AgendaContent(context, state) } }
     }
 }
 

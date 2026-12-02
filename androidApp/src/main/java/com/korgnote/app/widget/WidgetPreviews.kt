@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.core.content.edit
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import com.korgnote.app.ui.WallpaperColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -12,8 +13,9 @@ import kotlinx.coroutines.launch
  * Hands the launcher a picture of each widget, drawn by the widget itself on made-up entries, for its
  * widget picker (Android 15 and on; before, the picker has the layouts the widgets' info names).
  *
- * Android allows only a few of these an hour, so once per version of the app and language of the
- * phone: the pictures change with neither otherwise.
+ * Android allows only a few of these an hour, so once per version of the app, language of the
+ * phone and choice of colours (the app's or the wallpaper's): the pictures change with none of them
+ * otherwise.
  */
 object WidgetPreviews {
     private const val PREFS = "korgnote_widget_previews"
@@ -24,7 +26,8 @@ object WidgetPreviews {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val version = app.packageManager.getPackageInfo(app.packageName, 0).longVersionCode
-        val published = "$version ${app.resources.configuration.locales[0].toLanguageTag()}"
+        val colours = if (WallpaperColors.on.value) "wallpaper" else "app"
+        val published = "$version ${app.resources.configuration.locales[0].toLanguageTag()} $colours"
         if (prefs.getString(KEY_PUBLISHED, null) == published) return
         CoroutineScope(Dispatchers.Default).launch {
             val manager = GlanceAppWidgetManager(app)

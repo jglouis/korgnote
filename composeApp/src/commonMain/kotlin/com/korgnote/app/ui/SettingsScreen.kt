@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,6 +83,8 @@ import korgnote.composeapp.generated.resources.save
 import korgnote.composeapp.generated.resources.saved
 import korgnote.composeapp.generated.resources.settings
 import korgnote.composeapp.generated.resources.settings_allow_notifications
+import korgnote.composeapp.generated.resources.settings_appearance
+import korgnote.composeapp.generated.resources.settings_appearance_subtitle
 import korgnote.composeapp.generated.resources.settings_at_time
 import korgnote.composeapp.generated.resources.settings_change_notes_source
 import korgnote.composeapp.generated.resources.settings_digest
@@ -131,6 +134,8 @@ import korgnote.composeapp.generated.resources.settings_tag_colours_subtitle
 import korgnote.composeapp.generated.resources.settings_tour
 import korgnote.composeapp.generated.resources.settings_tour_open
 import korgnote.composeapp.generated.resources.settings_tour_subtitle
+import korgnote.composeapp.generated.resources.settings_wallpaper_colours
+import korgnote.composeapp.generated.resources.settings_wallpaper_colours_hint
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
@@ -223,6 +228,7 @@ fun SettingsScreen(
                 RemindersSection(form, { form = it }, onNotificationsAllowed)
                 NewNotesSection(form) { form = it }
                 OrgSection(form) { form = it }
+                if (wallpaperColorsAvailable) AppearanceSection(form) { form = it }
 
                 SettingsSection(
                     icon = Icons.Filled.Palette,
@@ -420,6 +426,34 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
     }
 }
 
+/** The app's colours or the wallpaper's: only where Android has wallpaper colours to give. */
+@Composable
+private fun AppearanceSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
+    SettingsSection(
+        icon = Icons.Filled.Wallpaper,
+        title = stringResource(Res.string.settings_appearance),
+        subtitle = stringResource(Res.string.settings_appearance_subtitle),
+    ) {
+        var explained by remember { mutableStateOf(false) }
+        val title = stringResource(Res.string.settings_wallpaper_colours)
+        SectionDivider()
+        ExplainedOption(
+            title = title,
+            variable = null,
+            hint = stringResource(Res.string.settings_wallpaper_colours_hint),
+            open = explained,
+            onInfo = { explained = !explained },
+            switch = {
+                Switch(
+                    checked = form.wallpaperColors,
+                    onCheckedChange = { onChange(form.copy(wallpaperColors = it)) },
+                    modifier = Modifier.semantics { contentDescription = title },
+                )
+            },
+        )
+    }
+}
+
 @Composable
 private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
     SettingsSection(
@@ -489,7 +523,7 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
             /** On the title's line, for a setting that is no more than on or off. */
             switch: (@Composable () -> Unit)? = null,
             control: @Composable (title: String) -> Unit = {},
-        ) = OrgOption(
+        ) = ExplainedOption(
             title = stringResource(title),
             variable = variable,
             hint = stringResource(hint),
@@ -556,18 +590,19 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
 }
 
 /**
- * One Org option, laid out as every other: [title] with its information button at the line's end,
- * the explanation when [open], then [control]. A [switch] sits on the title's line, before the button.
+ * An option whose explanation would crowd the section, laid out as every other such: [title] with
+ * its information button at the line's end, the explanation when [open], then [control]. A [switch]
+ * sits on the title's line, before the button. An Org option names its Emacs [variable] too.
  */
 @Composable
-private fun OrgOption(
+private fun ExplainedOption(
     title: String,
-    variable: String,
+    variable: String?,
     hint: String,
     open: Boolean,
     onInfo: () -> Unit,
     switch: (@Composable () -> Unit)?,
-    control: @Composable (title: String) -> Unit,
+    control: @Composable (title: String) -> Unit = {},
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -581,35 +616,41 @@ private fun OrgOption(
                 )
             }
         }
-        OrgExplanation(open, variable, hint)
+        OptionExplanation(open, variable, hint)
         control(title)
     }
 }
 
 /**
- * What an Org option stands for, shown when asked: the Emacs [variable], set apart as code since it
- * is a name to look up or to type, then what it does here.
+ * What an option does, shown when asked. For an Org option, first the Emacs [variable], set apart as
+ * code since it is a name to look up or to type.
  */
 @Composable
-private fun OrgExplanation(open: Boolean, variable: String, text: String) {
+private fun OptionExplanation(open: Boolean, variable: String?, text: String) {
     AnimatedVisibility(visible = open) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(Res.string.settings_org_variable),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.extraSmall) {
-                    Text(
-                        variable,
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
+                if (variable != null) OrgVariable(variable)
                 Hint(text)
             }
         }
+    }
+}
+
+/** An Org option's Emacs variable, under "In Emacs:". */
+@Composable
+private fun OrgVariable(variable: String) {
+    Text(
+        stringResource(Res.string.settings_org_variable),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.extraSmall) {
+        Text(
+            variable,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        )
     }
 }
 

@@ -38,6 +38,7 @@ internal data class SettingsForm(
     val logDone: LogKind? = null,
     val warningDaysText: String = "",
     val skipDeadlinePrewarningIfScheduled: Boolean = false,
+    val wallpaperColors: Boolean = false,
 ) {
     private val port: Int? get() = portText.toIntOrNull()
     private val lead: Int? get() = leadText.toIntOrNull()
@@ -90,6 +91,8 @@ internal data class SettingsForm(
         repo.setOrgSettings(org)
         // In force from here on; what is already on screen is the caller's to bring up to date.
         OrgDefaults.settings = org
+        repo.setWallpaperColors(wallpaperColors)
+        WallpaperColors.on.value = wallpaperColors
         repo.setFileLinkMappings(
             fileLinks.filter { it.from.isNotBlank() }.map { FileLinkMapping(it.from.trim(), it.to.trim()) },
         )
@@ -117,6 +120,7 @@ internal data class SettingsForm(
                 logDone = org.logDone,
                 warningDaysText = org.deadlineWarningDays.toString(),
                 skipDeadlinePrewarningIfScheduled = org.skipDeadlinePrewarningIfScheduled,
+                wallpaperColors = repo.getWallpaperColors(),
             )
         }
     }

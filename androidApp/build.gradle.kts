@@ -86,5 +86,8 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.glance.appwidget)
+    // The app's own colours, for the widgets when they are not in the wallpaper's. Already in the
+    // APK through composeApp; named here to be compiled against.
+    implementation(libs.compose.material3)
     implementation(libs.androidx.work.runtime)
 }

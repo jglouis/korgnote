@@ -163,7 +163,7 @@ fun currentWidgetState(context: Context, first: WidgetState): WidgetState {
     return state
 }
 
-/** The card a widget is drawn on, in the wallpaper's colours where Android has them (12 and on). */
+/** The card a widget is drawn on, in [WidgetTheme]'s colours. */
 @Composable
 fun WidgetFrame(content: @Composable ColumnScope.() -> Unit) {
     Column(

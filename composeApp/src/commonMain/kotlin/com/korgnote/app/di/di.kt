@@ -1,5 +1,6 @@
 package com.korgnote.app.di
 
+import com.korgnote.app.ui.WallpaperColors
 import com.korgnote.app.capture.CaptureFiler
 import com.korgnote.app.capture.CaptureQueue
 import com.korgnote.app.capture.CaptureQueueFolder
@@ -132,7 +133,9 @@ fun initKoin(extraModules: List<Module> = emptyList()) {
         modules(appModule + extraModules)
     }.koin
     // Before anything reads a note: the app, a widget, or a sync with the app closed.
-    OrgDefaults.settings = koin.get<SettingsRepository>().getOrgSettings()
+    val settings = koin.get<SettingsRepository>()
+    OrgDefaults.settings = settings.getOrgSettings()
+    WallpaperColors.on.value = settings.getWallpaperColors()
 }
 
 // Platform-specific client builder (Android adds Logging, others are minimal). Over TLS it trusts

@@ -66,14 +66,14 @@ class CalendarWidget : GlanceAppWidget() {
             val state = currentWidgetState(context, first)
             // Kept per widget, as the first of the month; none means this month, whichever it is.
             val shown = currentState(SHOWN_MONTH)?.let(LocalDate::parse) ?: state.now.date
-            GlanceTheme { CalendarContent(context, state, shown) }
+            WidgetTheme { CalendarContent(context, state, shown) }
         }
     }
 
     /** The widget picker's picture of it, on a few made-up entries. */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val state = WidgetState.preview(context)
-        provideContent { GlanceTheme { CalendarContent(context, state, state.now.date) } }
+        provideContent { WidgetTheme { CalendarContent(context, state, state.now.date) } }
     }
 
     companion object {
