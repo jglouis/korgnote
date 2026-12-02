@@ -72,6 +72,8 @@ class AppThemeTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Write the report", substring = true).fetchSemanticsNodes().isNotEmpty() }
 
         onNodeWithText("Settings").performClick()
+        // Folded until opened.
+        onNodeWithText("Appearance").performScrollTo().performClick()
         onNodeWithText("Terminal").performScrollTo().performClick()
         onNodeWithText("Save", useUnmergedTree = true).performClick()
         waitForIdle()
@@ -95,6 +97,8 @@ class AppThemeTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Write the report", substring = true).fetchSemanticsNodes().isNotEmpty() }
 
         onNodeWithText("Settings").performClick()
+        // Folded until opened.
+        onNodeWithText("Appearance").performScrollTo().performClick()
         onNodeWithText("Standard").performScrollTo().performClick()
         onNodeWithText("Save", useUnmergedTree = true).performClick()
         waitForIdle()

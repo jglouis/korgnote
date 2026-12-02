@@ -46,15 +46,59 @@ class SettingsScreenTest {
         OrgDefaults.settings = OrgSettings()
     }
 
-    private fun ComposeUiTest.show(source: NotesSource = NotesSource.Server, onChangeSource: (() -> Unit)? = null) = setContent {
-        MaterialTheme {
-            SettingsScreen(
-                repo = repo,
-                onSaved = { saves++ },
-                notesSource = source,
-                onChangeNotesSource = onChangeSource,
-            )
+    /**
+     * Settings as the app shows it, with Reminders, New notes and Appearance opened unless [folded]:
+     * they start folded, and most tests are about what is in them.
+     */
+    private fun ComposeUiTest.show(
+        source: NotesSource = NotesSource.Server,
+        onChangeSource: (() -> Unit)? = null,
+        folded: Boolean = false,
+    ) {
+        setContent {
+            MaterialTheme {
+                SettingsScreen(
+                    repo = repo,
+                    onSaved = { saves++ },
+                    notesSource = source,
+                    onChangeNotesSource = onChangeSource,
+                )
+            }
         }
+        if (!folded) {
+            waitForIdle()
+            for (section in listOf("Reminders", "New notes", "Appearance")) {
+                onNodeWithText(section).performScrollTo().performClick()
+                waitForIdle()
+            }
+        }
+    }
+
+    @Test
+    fun remindersNewNotesAndAppearanceStartFolded() = runComposeUiTest {
+        show(folded = true)
+        waitForIdle()
+        field(minutesLabel).assertDoesNotExist()
+        field(notesFolderLabel).assertDoesNotExist()
+        onNodeWithText("Terminal").assertDoesNotExist()
+
+        onNodeWithText("New notes").performScrollTo().performClick()
+        waitForIdle()
+        field(notesFolderLabel).assertExists()
+    }
+
+    /** A mistake in a folded section is shown with it open, where the field is. */
+    @Test
+    fun aRefusedFieldOpensItsSection() = runComposeUiTest {
+        show()
+        waitForIdle()
+        field(minutesLabel).performScrollTo().performTextReplacement("")
+        onNodeWithText("Reminders").performScrollTo().performClick()
+        waitForIdle()
+        field(minutesLabel).assertDoesNotExist()
+        save()
+        waitForIdle()
+        field(minutesLabel).assertExists()
     }
 
     private fun ComposeUiTest.field(label: String): SemanticsNodeInteraction = onNode(hasSetTextAction() and hasText(label, substring = true))

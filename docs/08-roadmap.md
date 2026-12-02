@@ -847,6 +847,9 @@ save and only of what was touched, not as you type nor an `M-q` button: breaking
 thumb moved the caret, and refilling untouched paragraphs would fill Emacs' diffs. Off by default.
 Found on a phone only: Android's regex engine refuses a `]` or `}` left unescaped, which the JVM
 tests accept. `OrgFillTests`, `ElementEditingTest`, `SettingsScreenTest`.
+Reminders, New notes and Appearance were folded too, at the user's asking, each opening on a
+mistake in one of its fields; Reminders also opens while notifications are blocked, so the warning is
+not hidden. Server, file links, tags and the tour stay open.
 
 ### T48 · Themes, and the wallpaper's colours
 **Why** The app had one look, Material's own in the app's colours. Two things were asked for: the

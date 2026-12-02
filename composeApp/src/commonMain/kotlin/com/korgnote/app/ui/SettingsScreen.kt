@@ -96,7 +96,10 @@ import korgnote.composeapp.generated.resources.settings_change_notes_source
 import korgnote.composeapp.generated.resources.settings_dailies_folder
 import korgnote.composeapp.generated.resources.settings_digest
 import korgnote.composeapp.generated.resources.settings_digest_at
+import korgnote.composeapp.generated.resources.settings_error_daily_folder
 import korgnote.composeapp.generated.resources.settings_error_fill_column
+import korgnote.composeapp.generated.resources.settings_error_folder
+import korgnote.composeapp.generated.resources.settings_error_minutes
 import korgnote.composeapp.generated.resources.settings_error_todo_keywords
 import korgnote.composeapp.generated.resources.settings_error_warning_days
 import korgnote.composeapp.generated.resources.settings_extra_header
@@ -251,8 +254,8 @@ fun SettingsScreen(
                 val onServer = notesSource == NotesSource.Server
                 if (onChangeNotesSource != null) NotesSourceSection(repo, notesSource, onChangeNotesSource, serverStatus, syncStatus)
                 if (onServer) ServerSection(form, { form = it }, repo, pairing, serverStatus, syncStatus, onPaired = { onSaved?.invoke() })
-                RemindersSection(form, { form = it }, onNotificationsAllowed)
-                NewNotesSection(form) { form = it }
+                RemindersSection(form, error, { form = it }, onNotificationsAllowed)
+                NewNotesSection(form, error) { form = it }
                 OrgSection(form, error) { form = it }
                 AppearanceSection(form) { form = it }
 
@@ -404,7 +407,18 @@ private fun ServerSection(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Unit, onNotificationsAllowed: () -> Unit) {
+private fun RemindersSection(
+    form: SettingsForm,
+    error: StringResource?,
+    onChange: (SettingsForm) -> Unit,
+    onNotificationsAllowed: () -> Unit,
+) {
+    // Turned down on the welcome screens, or never asked: this is where to change one's mind.
+    val notifications = rememberNotificationPermission()
+    val blocked = notifications != null && !notifications.granted && (form.remindersOn || form.digestOn)
+    // Folded like the others, but not over a warning that reminders cannot be shown.
+    var folded by foldedUnless(error, Res.string.settings_error_minutes)
+    LaunchedEffect(blocked) { if (blocked) folded = false }
     var pickingDigestTime by remember { mutableStateOf(false) }
     if (pickingDigestTime) {
         val state = rememberTimePickerState(initialHour = form.digestTime.hour, initialMinute = form.digestTime.minute, is24Hour = true)
@@ -425,10 +439,10 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
         icon = Icons.Filled.Notifications,
         title = stringResource(Res.string.settings_reminders),
         subtitle = stringResource(Res.string.settings_reminders_subtitle),
+        folded = folded,
+        onFold = { folded = !folded },
     ) {
-        // Turned down on the welcome screens, or never asked: this is where to change one's mind.
-        val notifications = rememberNotificationPermission()
-        if (notifications != null && !notifications.granted && (form.remindersOn || form.digestOn)) {
+        if (blocked && notifications != null) {
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -468,10 +482,13 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
  */
 @Composable
 private fun AppearanceSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
+    var folded by foldedUnless(null)
     SettingsSection(
         icon = Icons.Filled.Brush,
         title = stringResource(Res.string.settings_appearance),
         subtitle = stringResource(Res.string.settings_appearance_subtitle),
+        folded = folded,
+        onFold = { folded = !folded },
     ) {
         ThemeSettings(form.theme) { onChange(form.copy(theme = it)) }
         if (!wallpaperColorsAvailable) return@SettingsSection
@@ -496,11 +513,14 @@ private fun AppearanceSection(form: SettingsForm, onChange: (SettingsForm) -> Un
 }
 
 @Composable
-private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
+private fun NewNotesSection(form: SettingsForm, error: StringResource?, onChange: (SettingsForm) -> Unit) {
+    var folded by foldedUnless(error, Res.string.settings_error_folder, Res.string.settings_error_daily_folder)
     SettingsSection(
         icon = Icons.Filled.EditNote,
         title = stringResource(Res.string.settings_new_notes),
         subtitle = stringResource(Res.string.settings_new_notes_subtitle),
+        folded = folded,
+        onFold = { folded = !folded },
     ) {
         ThemedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -549,15 +569,12 @@ private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit
 @Composable
 private fun OrgSection(form: SettingsForm, error: StringResource?, onChange: (SettingsForm) -> Unit) {
     // Folded, since most never change these: those who do know Emacs and come looking for them.
-    var folded by rememberSaveable { mutableStateOf(true) }
-    // A mistake in one of them is shown open, beside the field it is about.
-    LaunchedEffect(error) {
-        if (error == Res.string.settings_error_todo_keywords || error == Res.string.settings_error_warning_days ||
-            error == Res.string.settings_error_fill_column
-        ) {
-            folded = false
-        }
-    }
+    var folded by foldedUnless(
+        error,
+        Res.string.settings_error_todo_keywords,
+        Res.string.settings_error_warning_days,
+        Res.string.settings_error_fill_column,
+    )
     val changed = form.orgOptionsChanged
     SettingsSection(
         icon = Icons.Filled.Tune,
@@ -751,6 +768,17 @@ private fun OrgVariable(variable: String) {
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
+}
+
+/**
+ * Whether a section that can fold is folded: so it starts, and so it stays until its header is
+ * tapped, except that a mistake in one of its fields, one of [opensOn], opens it beside the field.
+ */
+@Composable
+private fun foldedUnless(error: StringResource?, vararg opensOn: StringResource): MutableState<Boolean> {
+    val folded = rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(error) { if (error != null && error in opensOn) folded.value = false }
+    return folded
 }
 
 /**
