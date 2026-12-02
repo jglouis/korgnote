@@ -190,6 +190,30 @@ class SettingsScreenTest {
         assertEquals(OrgSettings(logIntoDrawer = true), OrgDefaults.settings)
     }
 
+    /** The width shows only once filling is on, and is checked then. */
+    @Test
+    fun autoFillIsSavedWithItsWidth() = runComposeUiTest {
+        val fillLabel = "Fill what you write"
+        val widthLabel = "Width to fill to, in characters"
+        show()
+        waitForIdle()
+        openOrg()
+        orgField(widthLabel).assertDoesNotExist()
+        onNodeWithContentDescription(fillLabel).performScrollTo().performClick()
+        orgField(widthLabel).performScrollTo().assertTextContains("70")
+
+        orgField(widthLabel).performTextReplacement("5")
+        save()
+        waitForIdle()
+        onNodeWithText("Please enter a width to fill to (20-200).").assertExists()
+        assertEquals(OrgSettings(), repo.getOrgSettings())
+
+        orgField(widthLabel).performScrollTo().performTextReplacement("72")
+        save()
+        assertEquals(OrgSettings(autoFill = true, fillColumn = 72), repo.getOrgSettings())
+        assertEquals(OrgSettings(autoFill = true, fillColumn = 72), OrgDefaults.settings)
+    }
+
     @Test
     fun theOrgDefaultsOpenOnWhatOrgShips() = runComposeUiTest {
         show()

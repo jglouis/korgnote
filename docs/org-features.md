@@ -34,6 +34,7 @@ lines it touches ([04](04-org-core.md#the-rule)).
 | Footnotes | **Partly** | Definitions are shown; references are coloured but can't be tapped. Inline `[fn::…]` and multi-paragraph definitions show as written. |
 | Inline tasks | **No** | A line of 15 stars is a deep heading. |
 | Horizontal rules | **Yes** | |
+| Filling, `fill-column` | **Yes** | Filled lines are read as one and wrap to the screen. With `auto-fill-mode` on in Settings, what is written or changed is filled as it is saved. |
 | Comments, `#` and `#+BEGIN_COMMENT` | **Yes** | Shown dimmed. |
 | `COMMENT` headings | **Partly** | Left out of the agenda, but shown as any heading. |
 | `:ARCHIVE:` tag | **Partly** | Left out of the agenda; still found by search. |

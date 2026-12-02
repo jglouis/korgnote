@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import com.korgnote.common.org.OrgDefaults
 import com.korgnote.common.org.cutOrgSubtree
 import com.korgnote.common.org.edit.continueList
 import com.korgnote.common.org.edit.pastedLink
@@ -213,6 +214,9 @@ class ElementEditor(
     suspend fun commit() {
         val index = editingIndex ?: return
         val original = original ?: return
+        // Filled as Emacs' auto-fill-mode would have, where Settings asks: what was typed, not the rest.
+        val filled = OrgDefaults.settings.filled(original, draft)
+        if (filled != draft) draftValue = TextFieldValue(filled, TextRange(filled.length))
         val content = note.content
         val element = content.orgElements().getOrNull(index)
         val edited = element?.let { content.replaceOrgElement(it, original, draft) }

@@ -140,6 +140,7 @@ it, and gives way to whatever a file says for itself.
 | `deadlineWarningDays` | `org-deadline-warning-days` | 14 | a deadline with no `-Nd` of its own |
 | `skipDeadlinePrewarningIfScheduled` | `org-agenda-skip-deadline-prewarning-if-scheduled` | off | a deadline whose heading is scheduled too |
 | `logIntoDrawer` | `org-log-into-drawer` (as `t`) | off | a heading with no `:LOG_INTO_DRAWER:` property, in a note with no `logdrawer` or `nologdrawer`: its log goes in a `:LOGBOOK:`, made if missing |
+| `autoFill`, `fillColumn` | `auto-fill-mode`, `fill-column` (Emacs', not Org's) | off, 70 | text saved from the element editor or filed by capture: what was written or changed is filled ([09](09-element-editing.md#filling)) |
 
 They are kept per device, as an Emacs configuration is per computer, and are in force through
 `OrgDefaults.settings`, which the app sets as it starts — before a widget draws or a sync reads a note

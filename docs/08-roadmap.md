@@ -840,6 +840,13 @@ it the `:LOG_INTO_DRAWER:` property, read with inheritance. The section is folde
 should still be one no file can say, wanted by someone. Left out: `org-log-reschedule`,
 `org-log-redeadline`, `#+PROPERTY: LOG_INTO_DRAWER`. `OrgDefaultsTest`, `TodoLoggingTests`,
 `SettingsScreenTest`.
+**Later** (2026-12-02) `auto-fill-mode` and `fill-column`, asked for by the user, who fills to 70 in
+Emacs: text typed on a phone was saved as one long line per paragraph. Emacs' variables rather than
+Org's, and a file could set `fill-column` in its local variables, which are not read. Filling is on
+save and only of what was touched, not as you type nor an `M-q` button: breaking lines under the
+thumb moved the caret, and refilling untouched paragraphs would fill Emacs' diffs. Off by default.
+Found on a phone only: Android's regex engine refuses a `]` or `}` left unescaped, which the JVM
+tests accept. `OrgFillTests`, `ElementEditingTest`, `SettingsScreenTest`.
 
 ### T48 · Themes, and the wallpaper's colours
 **Why** The app had one look, Material's own in the app's colours. Two things were asked for: the

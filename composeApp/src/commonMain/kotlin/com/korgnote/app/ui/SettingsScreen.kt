@@ -96,6 +96,7 @@ import korgnote.composeapp.generated.resources.settings_change_notes_source
 import korgnote.composeapp.generated.resources.settings_dailies_folder
 import korgnote.composeapp.generated.resources.settings_digest
 import korgnote.composeapp.generated.resources.settings_digest_at
+import korgnote.composeapp.generated.resources.settings_error_fill_column
 import korgnote.composeapp.generated.resources.settings_error_todo_keywords
 import korgnote.composeapp.generated.resources.settings_error_warning_days
 import korgnote.composeapp.generated.resources.settings_extra_header
@@ -119,6 +120,10 @@ import korgnote.composeapp.generated.resources.settings_notifications_blocked
 import korgnote.composeapp.generated.resources.settings_org
 import korgnote.composeapp.generated.resources.settings_org_about
 import korgnote.composeapp.generated.resources.settings_org_as_in_emacs
+import korgnote.composeapp.generated.resources.settings_org_auto_fill
+import korgnote.composeapp.generated.resources.settings_org_auto_fill_hint
+import korgnote.composeapp.generated.resources.settings_org_fill_column
+import korgnote.composeapp.generated.resources.settings_org_fill_column_hint
 import korgnote.composeapp.generated.resources.settings_org_changed
 import korgnote.composeapp.generated.resources.settings_org_log_done
 import korgnote.composeapp.generated.resources.settings_org_log_done_hint
@@ -547,7 +552,11 @@ private fun OrgSection(form: SettingsForm, error: StringResource?, onChange: (Se
     var folded by rememberSaveable { mutableStateOf(true) }
     // A mistake in one of them is shown open, beside the field it is about.
     LaunchedEffect(error) {
-        if (error == Res.string.settings_error_todo_keywords || error == Res.string.settings_error_warning_days) folded = false
+        if (error == Res.string.settings_error_todo_keywords || error == Res.string.settings_error_warning_days ||
+            error == Res.string.settings_error_fill_column
+        ) {
+            folded = false
+        }
     }
     val changed = form.orgOptionsChanged
     SettingsSection(
@@ -650,6 +659,32 @@ private fun OrgSection(form: SettingsForm, error: StringResource?, onChange: (Se
                 )
             },
         )
+
+        SectionDivider()
+        val fillTitle = stringResource(Res.string.settings_org_auto_fill)
+        option(
+            "auto-fill-mode",
+            Res.string.settings_org_auto_fill,
+            Res.string.settings_org_auto_fill_hint,
+            switch = {
+                ThemedSwitch(
+                    checked = form.autoFill,
+                    onCheckedChange = { onChange(form.copy(autoFill = it)) },
+                    modifier = Modifier.semantics { contentDescription = fillTitle },
+                )
+            },
+        )
+        // The width only means something while filling is on.
+        if (form.autoFill) {
+            option("fill-column", Res.string.settings_org_fill_column, Res.string.settings_org_fill_column_hint) { title ->
+                ThemedTextField(
+                    modifier = Modifier.width(120.dp).semantics { contentDescription = title },
+                    value = form.fillColumnText,
+                    onValueChange = { onChange(form.copy(fillColumnText = it.filter { ch -> ch.isDigit() }.take(3))) },
+                    singleLine = true,
+                )
+            }
+        }
     }
 }
 

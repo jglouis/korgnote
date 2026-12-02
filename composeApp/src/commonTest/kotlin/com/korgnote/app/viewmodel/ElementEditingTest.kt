@@ -2,6 +2,8 @@ package com.korgnote.app.viewmodel
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import com.korgnote.common.org.OrgDefaults
+import com.korgnote.common.org.OrgSettings
 import com.korgnote.common.org.orgElements
 import com.korgnote.common.replica.DocumentStore
 import com.korgnote.common.replica.InMemoryReplicaStorage
@@ -50,6 +52,7 @@ class ElementEditingTest {
     @AfterTest
     fun tearDown() {
         Dispatchers.resetMain()
+        OrgDefaults.settings = OrgSettings()
     }
 
     private suspend fun openFile() {
@@ -126,6 +129,26 @@ class ElementEditingTest {
             viewModel.note.content,
         )
         assertEquals(viewModel.note.content, repository.saves.last().second)
+    }
+
+    /** auto-fill-mode: what was typed is filled as it is saved, and the rest of the element is not. */
+    @Test
+    fun aSavedEditIsFilledWhenSettingsAskForIt() = runTest {
+        OrgDefaults.settings = OrgSettings(autoFill = true, fillColumn = 20)
+        openFile()
+
+        viewModel.editor.beginEdit(1)
+        viewModel.editor.onDraftChanged(viewModel.editor.draft.trimEnd() + " It runs on.\n\nA new paragraph typed on the phone.\n\n")
+        viewModel.editor.commit()
+
+        // The changed paragraph is filled whole, and the new one too.
+        assertEquals(
+            initialText.replace(
+                "Body of the first task.\n",
+                "Body of the first\ntask. It runs on.\n\nA new paragraph\ntyped on the phone.\n",
+            ),
+            viewModel.note.content,
+        )
     }
 
     @Test

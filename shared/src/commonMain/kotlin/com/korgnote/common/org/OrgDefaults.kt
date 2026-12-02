@@ -39,7 +39,19 @@ data class OrgSettings(
      * and the heading no `:LOG_INTO_DRAWER:` property to say.
      */
     val logIntoDrawer: Boolean = false,
+    /**
+     * `auto-fill-mode`, on in Org buffers: what is written or changed in a note is filled to
+     * [fillColumn] as it is saved; see [fillChangedOrgText]. Emacs' own variable, not Org's, but
+     * one an Org user sets once for every file just the same.
+     */
+    val autoFill: Boolean = false,
+    /** `fill-column`: the width [autoFill] fills to. */
+    val fillColumn: Int = EMACS_FILL_COLUMN,
 ) {
+    /** [text], replacing [before], as it is to be written: filled where [autoFill] says so. */
+    fun filled(before: String, text: String): String =
+        if (autoFill) fillChangedOrgText(before, text, fillColumn) else text
+
     /** [todoKeywords] as the `#+TODO:` lines a file would hold, for what reads those. */
     @Transient
     val todoLines: List<String> = todoKeywords.lineSequence()

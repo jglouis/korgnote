@@ -4,6 +4,7 @@ import com.korgnote.common.index.NoteIndex
 import com.korgnote.app.data.NoteTemplateSettings
 import com.korgnote.common.fs.NotePaths
 import com.korgnote.common.org.DEFAULT_TODO_KEYWORDS
+import com.korgnote.common.org.OrgDefaults
 import com.korgnote.common.org.OrgTodoConfig
 import com.korgnote.common.org.todoKeywordsOf
 import com.korgnote.common.org.capture.Captured
@@ -139,7 +140,8 @@ class CaptureFiler(
                     null -> Unit
                 }
             }
-            val entry = request.entry ?: render(request).text
+            // Filled as Emacs' auto-fill-mode would have, where Settings asks.
+            val entry = OrgDefaults.settings.filled("", request.entry ?: render(request).text)
             val under = request.under
             val path = under?.path ?: request.file ?: inbox()
             if (fileInto(store, path, entry, under, request.fileTitle)) {

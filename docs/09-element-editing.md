@@ -368,6 +368,25 @@ Covered by `TableEditTest`, `TableFormulaEditTest`, `TableCalcTest`, `CalcNumber
 `TableEditingTest`, `TableEditorFormulaTest`, `TableCellCompletionTest`, `OrgCellHighlightTest` and
 `TableEditorCompletionTest`.
 
+### Filling
+
+With `auto-fill-mode` on in Settings ([07](07-calendar-agenda.md#what-emacs-would-hold-in-its-configuration)),
+saving an element fills it to `fill-column` (70 unless changed), as `M-q` would in Emacs, but only
+where it was touched: `fillChangedOrgText` compares the paragraphs, list items and footnotes of the
+draft with those of the element as it was opened, and leaves alone any that is still there unchanged.
+A note filled to another width, or not at all, does not change wholesale with one edit. Of what was
+touched, only what has a line past the column is filled, so lines broken short on purpose stay.
+
+A list item's lines go under its text, after the bullet and not the checkbox; a paragraph's take the
+indentation of its second line, or of its first. A line ending in `\\` stays a break. A link or a time
+stamp is never broken, and a line is never broken where the next would start something else — a
+heading, a list item, a keyword — rather than carry on: it stays long instead. Headings, planning
+lines, drawers, blocks (dynamic and LaTeX ones too), tables, keywords, comments and fixed-width lines
+are never filled. Capture fills the entry it files the same way, all of it being new. Reading is not
+affected: filled lines were already read as one, and wrap to the screen (`joinOrgLines`).
+
+Covered by `OrgFillTests`, `ElementEditingTest` and `SettingsScreenTest`.
+
 ## Consequences
 
 - **The whole-file editor is gone** (T22). It stayed for a while as an escape hatch for

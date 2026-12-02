@@ -8,10 +8,13 @@ import com.korgnote.app.notifications.ReminderSettings
 import com.korgnote.common.fs.NotePaths
 import com.korgnote.common.org.LogKind
 import com.korgnote.common.org.MAX_DEADLINE_WARNING_DAYS
+import com.korgnote.common.org.MAX_FILL_COLUMN
+import com.korgnote.common.org.MIN_FILL_COLUMN
 import com.korgnote.common.org.OrgDefaults
 import com.korgnote.common.org.OrgSettings
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.settings_error_daily_folder
+import korgnote.composeapp.generated.resources.settings_error_fill_column
 import korgnote.composeapp.generated.resources.settings_error_folder
 import korgnote.composeapp.generated.resources.settings_error_host_port
 import korgnote.composeapp.generated.resources.settings_error_minutes
@@ -39,6 +42,8 @@ internal data class SettingsForm(
     val warningDaysText: String = "",
     val skipDeadlinePrewarningIfScheduled: Boolean = false,
     val logIntoDrawer: Boolean = false,
+    val autoFill: Boolean = false,
+    val fillColumnText: String = "",
     val wallpaperColors: Boolean = false,
     val theme: AppTheme = AppTheme.Standard,
 ) {
@@ -47,6 +52,7 @@ internal data class SettingsForm(
     private val folder: String get() = newNotesFolder.trim().trim('/')
     private val daily: String get() = dailyFolder.trim().trim('/')
     private val warningDays: Int? get() = warningDaysText.toIntOrNull()
+    private val fillColumn: Int? get() = fillColumnText.toIntOrNull()
 
     /**
      * How many of the Org options differ from what Org ships, as typed: what the folded Org section
@@ -61,6 +67,9 @@ internal data class SettingsForm(
                 warningDays != org.deadlineWarningDays,
                 skipDeadlinePrewarningIfScheduled != org.skipDeadlinePrewarningIfScheduled,
                 logIntoDrawer != org.logIntoDrawer,
+                autoFill != org.autoFill,
+                // Only once filling is on: off, the width is not used, nor shown.
+                autoFill && fillColumn != org.fillColumn,
             ).count { it }
         }
 
@@ -76,6 +85,7 @@ internal data class SettingsForm(
             daily.isNotEmpty() && NotePaths.normalize("$daily/x.org") == null -> Res.string.settings_error_daily_folder
             !OrgSettings.areTodoKeywords(todoKeywords) -> Res.string.settings_error_todo_keywords
             warningDays.let { it == null || it !in 0..MAX_DEADLINE_WARNING_DAYS } -> Res.string.settings_error_warning_days
+            autoFill && fillColumn.let { it == null || it !in MIN_FILL_COLUMN..MAX_FILL_COLUMN } -> Res.string.settings_error_fill_column
             else -> fileLinkMappingsError(fileLinks)
         }
     }
@@ -106,6 +116,9 @@ internal data class SettingsForm(
             deadlineWarningDays = warningDays ?: repo.getOrgSettings().deadlineWarningDays,
             skipDeadlinePrewarningIfScheduled = skipDeadlinePrewarningIfScheduled,
             logIntoDrawer = logIntoDrawer,
+            autoFill = autoFill,
+            // Off, a width left half typed is not worth refusing: the one kept stays.
+            fillColumn = fillColumn?.takeIf { it in MIN_FILL_COLUMN..MAX_FILL_COLUMN } ?: repo.getOrgSettings().fillColumn,
         ).tidied()
         repo.setOrgSettings(org)
         // In force from here on; what is already on screen is the caller's to bring up to date.
@@ -142,6 +155,8 @@ internal data class SettingsForm(
                 warningDaysText = org.deadlineWarningDays.toString(),
                 skipDeadlinePrewarningIfScheduled = org.skipDeadlinePrewarningIfScheduled,
                 logIntoDrawer = org.logIntoDrawer,
+                autoFill = org.autoFill,
+                fillColumnText = org.fillColumn.toString(),
                 wallpaperColors = repo.getWallpaperColors(),
                 theme = AppTheme.named(repo.getTheme()),
             )
