@@ -19,7 +19,8 @@ data class KeywordLogging(val onEnter: LogKind?, val onLeave: LogKind?)
  * ([done]), `logrepeat`, `lognoterepeat` or `nologrepeat` for a repeating entry ([repeat]), and
  * `logdrawer` for a `:LOGBOOK:` ([intoDrawer]). Without them, Org's defaults: nothing on done
  * unless Settings says otherwise (`org-log-done`, see [OrgSettings.logDone]), a time stamp on
- * repeat, notes under the heading.
+ * repeat, notes under the heading unless Settings says a drawer (`org-log-into-drawer`, see
+ * [OrgSettings.logIntoDrawer]).
  */
 data class TodoLogging(
     val keywords: Map<String, KeywordLogging> = emptyMap(),
@@ -49,7 +50,8 @@ data class TodoLogging(
  *
  * What it does not say comes from [defaults], as it would from Emacs' own configuration: the
  * keywords' settings when it has no `#+TODO:` line, and what done records when it has no
- * `logdone`, `lognotedone` or `nologdone`.
+ * `logdone`, `lognotedone` or `nologdone`, and whether a drawer is used when it has no
+ * `logdrawer` or `nologdrawer`.
  */
 fun todoLoggingOf(text: String, defaults: OrgSettings = OrgDefaults.settings): TodoLogging {
     val keywords = mutableMapOf<String, KeywordLogging>()
@@ -66,7 +68,7 @@ fun todoLoggingOf(text: String, defaults: OrgSettings = OrgDefaults.settings): T
     }
     var done: LogKind? = defaults.logDone
     var repeat: LogKind? = LogKind.Time
-    var intoDrawer = false
+    var intoDrawer = defaults.logIntoDrawer
     var block: String? = null
     for (line in text.lineSequence()) {
         val open = block

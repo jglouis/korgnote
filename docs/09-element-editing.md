@@ -238,8 +238,12 @@ A keyword change records what the file asks for and nothing more, as Org's `C-c 
   note when the keyword records nothing itself. A note that says neither, nor `nologdone`, does what
   Settings' `org-log-done` says ([07](07-calendar-agenda.md#what-emacs-would-hold-in-its-configuration)). While anything is tracked, an entry that is not done any
   more loses its `CLOSED:` stamp.
-- `#+STARTUP: logdrawer`, or a `:LOGBOOK:` already there, puts the lines in the drawer. They go after the
-  planning line and the property drawer, newest first.
+- A `:LOGBOOK:` already there gets the lines. With none, one is made for them when `org-log-into-drawer`
+  says so: a `:LOG_INTO_DRAWER:` property on the heading or the nearest heading above it (`t`, `nil`, or
+  the name of another drawer to use), else `#+STARTUP: logdrawer` or `nologdrawer`, else Settings'
+  `org-log-into-drawer` ([07](07-calendar-agenda.md#what-emacs-would-hold-in-its-configuration)), off as
+  in Emacs. The drawer, or the lines without one, go after the planning line and the property drawer,
+  newest first.
 
 Clearing the keyword records nothing. The `:LOGGING:` property, which changes this for one subtree, is not
 read. Covered by `TodoLoggingTests`, `StateNoteTest` and `AppStateNoteTest`.

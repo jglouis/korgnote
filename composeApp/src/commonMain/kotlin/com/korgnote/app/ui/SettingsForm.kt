@@ -38,6 +38,7 @@ internal data class SettingsForm(
     val logDone: LogKind? = null,
     val warningDaysText: String = "",
     val skipDeadlinePrewarningIfScheduled: Boolean = false,
+    val logIntoDrawer: Boolean = false,
     val wallpaperColors: Boolean = false,
     val theme: AppTheme = AppTheme.Standard,
 ) {
@@ -46,6 +47,22 @@ internal data class SettingsForm(
     private val folder: String get() = newNotesFolder.trim().trim('/')
     private val daily: String get() = dailyFolder.trim().trim('/')
     private val warningDays: Int? get() = warningDaysText.toIntOrNull()
+
+    /**
+     * How many of the Org options differ from what Org ships, as typed: what the folded Org section
+     * says of itself, so that a changed one is not forgotten behind the fold.
+     */
+    val orgOptionsChanged: Int
+        get() {
+            val org = OrgSettings()
+            return listOf(
+                todoKeywords.isNotBlank(),
+                logDone != org.logDone,
+                warningDays != org.deadlineWarningDays,
+                skipDeadlinePrewarningIfScheduled != org.skipDeadlinePrewarningIfScheduled,
+                logIntoDrawer != org.logIntoDrawer,
+            ).count { it }
+        }
 
     /** What is the first thing wrong with it, in the order of the form; null when it can be saved. */
     fun validate(): StringResource? {
@@ -88,6 +105,7 @@ internal data class SettingsForm(
             logDone = logDone,
             deadlineWarningDays = warningDays ?: repo.getOrgSettings().deadlineWarningDays,
             skipDeadlinePrewarningIfScheduled = skipDeadlinePrewarningIfScheduled,
+            logIntoDrawer = logIntoDrawer,
         ).tidied()
         repo.setOrgSettings(org)
         // In force from here on; what is already on screen is the caller's to bring up to date.
@@ -123,6 +141,7 @@ internal data class SettingsForm(
                 logDone = org.logDone,
                 warningDaysText = org.deadlineWarningDays.toString(),
                 skipDeadlinePrewarningIfScheduled = org.skipDeadlinePrewarningIfScheduled,
+                logIntoDrawer = org.logIntoDrawer,
                 wallpaperColors = repo.getWallpaperColors(),
                 theme = AppTheme.named(repo.getTheme()),
             )

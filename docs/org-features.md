@@ -109,7 +109,7 @@ lines it touches ([04](04-org-core.md#the-rule)).
 | Feature | Status | Notes |
 |---|---|---|
 | Changing state | **Yes** | From a menu, in the note or in the calendar. |
-| Logging | **Partly** | `(w@/!)`, `logdone`, `lognotedone`, `logrepeat`, `lognoterepeat`, `nologrepeat`, `logdrawer`. Not the per-subtree `:LOGGING:` property. |
+| Logging | **Partly** | `(w@/!)`, `logdone`, `lognotedone`, `logrepeat`, `lognoterepeat`, `nologrepeat`, `logdrawer`, the `:LOG_INTO_DRAWER:` property, `org-log-into-drawer` in Settings. Not the per-subtree `:LOGGING:` property. |
 | Refile | **Yes** | Under another heading, in this note or another. |
 | Archiving | **No** | |
 | Effort, `:Effort:` | **Yes** | Set from a dialog, shown against the time clocked. |

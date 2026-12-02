@@ -131,11 +131,70 @@ class SettingsScreenTest {
     private fun ComposeUiTest.orgField(name: String): SemanticsNodeInteraction = onNode(hasSetTextAction() and hasContentDescription(name))
     private val warningLabel = "Days of warning before a deadline"
     private val skipLabel = "No deadline warning for a scheduled entry"
+    private val drawerLabel = "Log state changes in a :LOGBOOK: drawer"
+
+    /** Opens the Org section, folded until asked for. */
+    private fun ComposeUiTest.openOrg() {
+        onNodeWithText("Org Mode settings").performScrollTo().performClick()
+        waitForIdle()
+    }
+
+    @Test
+    fun theOrgSectionStartsFoldedAndSaysItIsAsInEmacs() = runComposeUiTest {
+        show()
+        waitForIdle()
+        onNodeWithText("As in Emacs. Tap to change.").assertExists()
+        orgField(keywordsLabel).assertDoesNotExist()
+
+        openOrg()
+        orgField(keywordsLabel).assertExists()
+        onNodeWithText("As in Emacs. Tap to change.").assertDoesNotExist()
+
+        // Folded again, a change made is not hidden: the header counts it.
+        onNodeWithContentDescription(drawerLabel).performScrollTo().performClick()
+        openOrg()
+        onNodeWithText("1 option changed from Emacs’s default").assertExists()
+    }
+
+    @Test
+    fun theOrgSectionCountsWhatIsSavedOffOrgsOwn() = runComposeUiTest {
+        repo.setOrgSettings(OrgSettings(logDone = LogKind.Time, logIntoDrawer = true))
+        show()
+        waitForIdle()
+        onNodeWithText("2 options changed from Emacs’s defaults").assertExists()
+    }
+
+    /** A mistake in a folded Org option is shown with the section open, where the field is. */
+    @Test
+    fun aRefusedOrgOptionOpensTheSection() = runComposeUiTest {
+        repo.setOrgSettings(OrgSettings(deadlineWarningDays = 7))
+        show()
+        waitForIdle()
+        openOrg()
+        orgField(warningLabel).performScrollTo().performTextReplacement("")
+        openOrg()
+        orgField(warningLabel).assertDoesNotExist()
+        save()
+        waitForIdle()
+        orgField(warningLabel).assertExists()
+    }
+
+    @Test
+    fun logIntoDrawerIsSavedAndPutInForce() = runComposeUiTest {
+        show()
+        waitForIdle()
+        openOrg()
+        onNodeWithContentDescription(drawerLabel).performScrollTo().performClick()
+        save()
+        assertEquals(OrgSettings(logIntoDrawer = true), repo.getOrgSettings())
+        assertEquals(OrgSettings(logIntoDrawer = true), OrgDefaults.settings)
+    }
 
     @Test
     fun theOrgDefaultsOpenOnWhatOrgShips() = runComposeUiTest {
         show()
         waitForIdle()
+        openOrg()
         orgField(keywordsLabel).assertTextContains("")
         orgField(warningLabel).assertTextContains("14")
         onNodeWithText("Save", useUnmergedTree = true).assertDoesNotExist()
@@ -146,6 +205,7 @@ class SettingsScreenTest {
     fun anOrgSettingExplainsItselfOnlyWhenAsked() = runComposeUiTest {
         show()
         waitForIdle()
+        openOrg()
         onNodeWithText("org-log-done").assertDoesNotExist()
         onNodeWithText("org-deadline-warning-days").assertDoesNotExist()
 
@@ -175,6 +235,7 @@ class SettingsScreenTest {
         repo.setOrgSettings(OrgSettings("TODO NEXT | DONE", LogKind.Time, 7, true))
         show()
         waitForIdle()
+        openOrg()
         orgField(keywordsLabel).assertTextContains("TODO NEXT | DONE")
         orgField(warningLabel).assertTextContains("7")
     }
@@ -183,6 +244,7 @@ class SettingsScreenTest {
     fun savingTheOrgDefaultsKeepsThemAndPutsThemInForce() = runComposeUiTest {
         show()
         waitForIdle()
+        openOrg()
 
         orgField(keywordsLabel).performScrollTo().performTextReplacement("#+TODO: TODO NEXT | DONE\n")
         onNodeWithText("The time").performScrollTo().performClick()
@@ -200,6 +262,7 @@ class SettingsScreenTest {
     fun keywordsOrgWouldNotReadAreRefused() = runComposeUiTest {
         show()
         waitForIdle()
+        openOrg()
         orgField(keywordsLabel).performScrollTo().performTextReplacement("todo | done")
         save()
         assertRefused("Please write the TODO keywords as after #+TODO:, in capitals, such as TODO NEXT | DONE.")
@@ -211,6 +274,7 @@ class SettingsScreenTest {
     fun warningDaysOutOfRangeAreRefused() = runComposeUiTest {
         show()
         waitForIdle()
+        openOrg()
         orgField(warningLabel).performScrollTo().performTextReplacement("400")
         save()
         assertRefused("Please enter how many days of warning (0-365).")

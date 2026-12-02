@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
@@ -58,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,13 +74,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.korgnote.app.data.DevicePairing
 import com.korgnote.app.data.InMemorySettingsRepository
-import com.korgnote.app.data.PairingLinks
-import com.korgnote.app.data.canPair
-import com.korgnote.app.data.usesLocalServer
 import com.korgnote.app.data.NoteTemplateSettings
 import com.korgnote.app.data.NotesSource
-import com.korgnote.app.files.notesFolderLabel
+import com.korgnote.app.data.PairingLinks
 import com.korgnote.app.data.SettingsRepository
+import com.korgnote.app.data.canPair
+import com.korgnote.app.data.usesLocalServer
+import com.korgnote.app.files.notesFolderLabel
 import com.korgnote.common.org.LogKind
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.author
@@ -89,9 +93,11 @@ import korgnote.composeapp.generated.resources.settings_appearance
 import korgnote.composeapp.generated.resources.settings_appearance_subtitle
 import korgnote.composeapp.generated.resources.settings_at_time
 import korgnote.composeapp.generated.resources.settings_change_notes_source
+import korgnote.composeapp.generated.resources.settings_dailies_folder
 import korgnote.composeapp.generated.resources.settings_digest
 import korgnote.composeapp.generated.resources.settings_digest_at
-import korgnote.composeapp.generated.resources.settings_dailies_folder
+import korgnote.composeapp.generated.resources.settings_error_todo_keywords
+import korgnote.composeapp.generated.resources.settings_error_warning_days
 import korgnote.composeapp.generated.resources.settings_extra_header
 import korgnote.composeapp.generated.resources.settings_file_links
 import korgnote.composeapp.generated.resources.settings_file_links_subtitle
@@ -110,25 +116,29 @@ import korgnote.composeapp.generated.resources.settings_notes_on_server
 import korgnote.composeapp.generated.resources.settings_notes_on_webdav
 import korgnote.composeapp.generated.resources.settings_notes_on_webdav_account
 import korgnote.composeapp.generated.resources.settings_notifications_blocked
-import korgnote.composeapp.generated.resources.settings_port
-import korgnote.composeapp.generated.resources.settings_remind_before
-import korgnote.composeapp.generated.resources.settings_reminders
-import korgnote.composeapp.generated.resources.settings_reminders_subtitle
 import korgnote.composeapp.generated.resources.settings_org
 import korgnote.composeapp.generated.resources.settings_org_about
-import korgnote.composeapp.generated.resources.settings_org_variable
+import korgnote.composeapp.generated.resources.settings_org_as_in_emacs
+import korgnote.composeapp.generated.resources.settings_org_changed
 import korgnote.composeapp.generated.resources.settings_org_log_done
 import korgnote.composeapp.generated.resources.settings_org_log_done_hint
 import korgnote.composeapp.generated.resources.settings_org_log_done_note
 import korgnote.composeapp.generated.resources.settings_org_log_done_nothing
 import korgnote.composeapp.generated.resources.settings_org_log_done_time
+import korgnote.composeapp.generated.resources.settings_org_log_into_drawer
+import korgnote.composeapp.generated.resources.settings_org_log_into_drawer_hint
 import korgnote.composeapp.generated.resources.settings_org_skip_prewarning
 import korgnote.composeapp.generated.resources.settings_org_skip_prewarning_hint
 import korgnote.composeapp.generated.resources.settings_org_subtitle
 import korgnote.composeapp.generated.resources.settings_org_todo_keywords
 import korgnote.composeapp.generated.resources.settings_org_todo_keywords_hint
+import korgnote.composeapp.generated.resources.settings_org_variable
 import korgnote.composeapp.generated.resources.settings_org_warning_days
 import korgnote.composeapp.generated.resources.settings_org_warning_days_hint
+import korgnote.composeapp.generated.resources.settings_port
+import korgnote.composeapp.generated.resources.settings_remind_before
+import korgnote.composeapp.generated.resources.settings_reminders
+import korgnote.composeapp.generated.resources.settings_reminders_subtitle
 import korgnote.composeapp.generated.resources.settings_server
 import korgnote.composeapp.generated.resources.settings_server_subtitle
 import korgnote.composeapp.generated.resources.settings_tag_colours
@@ -138,14 +148,15 @@ import korgnote.composeapp.generated.resources.settings_tour_open
 import korgnote.composeapp.generated.resources.settings_tour_subtitle
 import korgnote.composeapp.generated.resources.settings_wallpaper_colours
 import korgnote.composeapp.generated.resources.settings_wallpaper_colours_hint
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
-import kotlinx.datetime.LocalTime
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The app's settings, in sections, saved together. The save button shows only once something has
@@ -237,7 +248,7 @@ fun SettingsScreen(
                 if (onServer) ServerSection(form, { form = it }, repo, pairing, serverStatus, syncStatus, onPaired = { onSaved?.invoke() })
                 RemindersSection(form, { form = it }, onNotificationsAllowed)
                 NewNotesSection(form) { form = it }
-                OrgSection(form) { form = it }
+                OrgSection(form, error) { form = it }
                 AppearanceSection(form) { form = it }
 
                 SettingsSection(
@@ -531,11 +542,24 @@ private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit
  * are behind the button, for whoever wants them.
  */
 @Composable
-private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
+private fun OrgSection(form: SettingsForm, error: StringResource?, onChange: (SettingsForm) -> Unit) {
+    // Folded, since most never change these: those who do know Emacs and come looking for them.
+    var folded by rememberSaveable { mutableStateOf(true) }
+    // A mistake in one of them is shown open, beside the field it is about.
+    LaunchedEffect(error) {
+        if (error == Res.string.settings_error_todo_keywords || error == Res.string.settings_error_warning_days) folded = false
+    }
+    val changed = form.orgOptionsChanged
     SettingsSection(
         icon = Icons.Filled.Tune,
         title = stringResource(Res.string.settings_org),
-        subtitle = stringResource(Res.string.settings_org_subtitle),
+        subtitle = when {
+            !folded -> stringResource(Res.string.settings_org_subtitle)
+            changed == 0 -> stringResource(Res.string.settings_org_as_in_emacs)
+            else -> pluralStringResource(Res.plurals.settings_org_changed, changed, changed)
+        },
+        folded = folded,
+        onFold = { folded = !folded },
     ) {
         // Which option's explanation is open: one at a time, so the section stays short.
         var explained by remember { mutableStateOf<String?>(null) }
@@ -608,6 +632,21 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
                     checked = form.skipDeadlinePrewarningIfScheduled,
                     onCheckedChange = { onChange(form.copy(skipDeadlinePrewarningIfScheduled = it)) },
                     modifier = Modifier.semantics { contentDescription = skipTitle },
+                )
+            },
+        )
+
+        SectionDivider()
+        val drawerTitle = stringResource(Res.string.settings_org_log_into_drawer)
+        option(
+            "org-log-into-drawer",
+            Res.string.settings_org_log_into_drawer,
+            Res.string.settings_org_log_into_drawer_hint,
+            switch = {
+                ThemedSwitch(
+                    checked = form.logIntoDrawer,
+                    onCheckedChange = { onChange(form.copy(logIntoDrawer = it)) },
+                    modifier = Modifier.semantics { contentDescription = drawerTitle },
                 )
             },
         )
@@ -689,12 +728,17 @@ private fun SettingsSection(
     title: String,
     subtitle: String? = null,
     trailing: @Composable () -> Unit = {},
+    /** Null for a section always open; else whether it is folded down to its header, which [onFold] toggles. */
+    folded: Boolean? = null,
+    onFold: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val theme = LocalAppTheme.current
     Column(Modifier.fillMaxWidth().themedPanel(theme, MaterialTheme.colorScheme, MaterialTheme.shapes.large)) {
+        val header = Modifier.fillMaxWidth().themedPanelHeader(theme)
         Row(
-            Modifier.fillMaxWidth().themedPanelHeader(theme).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
+            (if (folded == null) header else header.clickable(onClickLabel = title, role = Role.Button, onClick = onFold))
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (folded == true) 16.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The icon on a disc of the accent, where the theme has round things; bare otherwise.
@@ -720,9 +764,18 @@ private fun SettingsSection(
                 }
             }
             trailing()
+            if (folded != null) {
+                Icon(
+                    if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            content()
+        AnimatedVisibility(visible = folded != true) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                content()
+            }
         }
     }
 }

@@ -834,6 +834,12 @@ own `#+TODO:` kept reading `NEXT` as a word; marking it done wrote `CLOSED:` to 
 all of it held after a cold start. Compiled for iOS and the web, and not run there.
 **Not included** The other values of the prewarning option (`pre-scheduled`, a number of days),
 `org-agenda-skip-scheduled-if-done`, `org-agenda-todo-ignore-scheduled`, `org-agenda-start-on-weekday`.
+**Later** (issue #7, 2026-12-02) A fifth, `org-log-into-drawer` as on or off, for a reporter whose
+state changes landed loose after the property drawer instead of in a `:LOGBOOK:` made for them; with
+it the `:LOG_INTO_DRAWER:` property, read with inheritance. The section is folded since: a sixth
+should still be one no file can say, wanted by someone. Left out: `org-log-reschedule`,
+`org-log-redeadline`, `#+PROPERTY: LOG_INTO_DRAWER`. `OrgDefaultsTest`, `TodoLoggingTests`,
+`SettingsScreenTest`.
 
 ### T48 · Themes, and the wallpaper's colours
 **Why** The app had one look, Material's own in the app's colours. Two things were asked for: the

@@ -230,8 +230,8 @@ fun OrgDocument.stateChangeLog(heading: OrgSection, keyword: String?, keywords: 
  * - Marking a repeating entry done repeats it instead; see [repeat].
  *
  * Log lines go where Org puts them — after the planning line and the property drawer, newest
- * first — and into the heading's `:LOGBOOK:` when it has one there, or when the file asks for one
- * with `#+STARTUP: logdrawer`. Clearing the keyword records nothing.
+ * first — and into the heading's `:LOGBOOK:` when it has one there, or else into one made for them
+ * when `org-log-into-drawer` asks for it: see [logDrawerOf]. Clearing the keyword records nothing.
  */
 fun OrgDocument.changeTodoState(
     heading: OrgSection,
@@ -461,6 +461,7 @@ private fun OrgDocument.repeatStateOf(heading: OrgSection, previous: String?, ke
 private fun OrgDocument.insertLogNote(heading: OrgSection, note: String): OrgDocument {
     val parts = headingPartsOf(heading) ?: return this
     var insertAt = parts.lineEnd + 1
+    val drawerName = logDrawerOf(heading)
     var logbook: OrgDrawer? = null
     // Only what sits directly under the heading, in order: a planning line further down is body.
     for (child in heading.children) {
@@ -469,7 +470,7 @@ private fun OrgDocument.insertLogNote(heading: OrgSection, note: String): OrgDoc
             insertAt = child.range.last + 1
             continue
         }
-        if (child is OrgDrawer && child.name.equals("LOGBOOK", ignoreCase = true) && !child.unterminated) {
+        if (child is OrgDrawer && child.name.equals(drawerName ?: "LOGBOOK", ignoreCase = true) && !child.unterminated) {
             logbook = child
         }
         break
@@ -481,10 +482,31 @@ private fun OrgDocument.insertLogNote(heading: OrgSection, note: String): OrgDoc
             insertAt = text.indexOf('\n', logbook.range.first) + 1
             "$note\n"
         }
-        todoLoggingOf(text).intoDrawer -> ":LOGBOOK:\n$note\n:END:\n"
+        drawerName != null -> ":$drawerName:\n$note\n:END:\n"
         else -> "$note\n"
     }
     return insertLines(insertAt, entry)
+}
+
+/**
+ * The drawer [heading]'s log goes into, as `org-log-into-drawer` decides it, or null for none: the
+ * `:LOG_INTO_DRAWER:` property of the heading or the nearest heading above it that has one — `t`
+ * for `LOGBOOK`, `nil` for none, any other word a drawer of that name — else the file's
+ * `#+STARTUP: logdrawer` or `nologdrawer`, else Settings.
+ */
+private fun OrgDocument.logDrawerOf(heading: OrgSection): String? {
+    val start = heading.range.first
+    val inherited = allNodes().asSequence()
+        .filterIsInstance<OrgSection>()
+        .filter { !it.range.isEmpty() && start in it.range }
+        .sortedByDescending { it.range.first }
+        .firstNotNullOfOrNull { section -> section.property("LOG_INTO_DRAWER")?.takeIf { it.isNotEmpty() } }
+    return when {
+        inherited == null -> if (todoLoggingOf(text).intoDrawer) "LOGBOOK" else null
+        inherited.equals("nil", ignoreCase = true) -> null
+        inherited.equals("t", ignoreCase = true) -> "LOGBOOK"
+        else -> inherited
+    }
 }
 
 /**

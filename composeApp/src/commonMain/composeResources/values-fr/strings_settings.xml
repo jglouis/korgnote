@@ -46,6 +46,13 @@
     <string name="settings_org_warning_days_hint">Une échéance écrite avec le sien, comme -3d, le garde.</string>
     <string name="settings_org_skip_prewarning">Pas d’avertissement d’échéance pour une entrée planifiée</string>
     <string name="settings_org_skip_prewarning_hint">L’échéance reste affichée le jour même, et une fois dépassée.</string>
+    <string name="settings_org_log_into_drawer">Noter les changements d’état dans un tiroir :LOGBOOK:</string>
+    <string name="settings_org_log_into_drawer_hint">Le tiroir est créé si l’entrée n’en a pas. Une note avec #+STARTUP: logdrawer ou nologdrawer, ou un titre avec une propriété :LOG_INTO_DRAWER:, garde son propre réglage.</string>
+    <string name="settings_org_as_in_emacs">Comme dans Emacs. Toucher pour modifier.</string>
+    <plurals name="settings_org_changed">
+        <item quantity="one">%1$d option modifiée par rapport à Emacs</item>
+        <item quantity="other">%1$d options modifiées par rapport à Emacs</item>
+    </plurals>
 
     <string name="settings_appearance">Apparence</string>
     <string name="settings_appearance_subtitle">L’aspect de l’application sur cet appareil</string>

@@ -219,4 +219,58 @@ class TodoLoggingTests {
     fun aStartupLineAfterABlockStillCounts() {
         assertEquals(true, todoLoggingOf("#+BEGIN_SRC org\n#+END_SRC\n#+STARTUP: logdrawer\n").intoDrawer)
     }
+
+    // --- The LOG_INTO_DRAWER property ---
+
+    @Test
+    fun logIntoDrawerOnTheHeadingMakesALogbook() {
+        val text = "#+TODO: TODO | DONE(!)\n* TODO Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: t\n:END:\n"
+        assertEquals(
+            "#+TODO: TODO | DONE(!)\n* DONE Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: t\n:END:\n:LOGBOOK:\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n:END:\n",
+            changed(text, "DONE"),
+        )
+    }
+
+    /** Org reads the property with inheritance: a parent's holds for its sub-headings. */
+    @Test
+    fun logIntoDrawerIsInheritedFromAParent() {
+        val text = "#+TODO: TODO | DONE(!)\n* Project\n:PROPERTIES:\n:LOG_INTO_DRAWER: t\n:END:\n** TODO Task\n"
+        val doc = text.toOrgDocument()
+        val task = doc.allNodes().filterIsInstance<OrgSection>().first { it.title == "Task" }
+        assertEquals(
+            "#+TODO: TODO | DONE(!)\n* Project\n:PROPERTIES:\n:LOG_INTO_DRAWER: t\n:END:\n** DONE Task\n:LOGBOOK:\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n:END:\n",
+            doc.changeTodoState(task, "DONE", at).text,
+        )
+    }
+
+    /** The nearest heading's says, so a sub-heading can turn off what its file turns on. */
+    @Test
+    fun logIntoDrawerNilOverridesTheFile() {
+        val text = "#+STARTUP: logdrawer\n#+TODO: TODO | DONE(!)\n* TODO Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: nil\n:END:\n"
+        assertEquals(
+            "#+STARTUP: logdrawer\n#+TODO: TODO | DONE(!)\n* DONE Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: nil\n:END:\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n",
+            changed(text, "DONE"),
+        )
+    }
+
+    /** Any other word names the drawer, made when missing and used when there. */
+    @Test
+    fun logIntoDrawerMayNameTheDrawer() {
+        val text = "#+TODO: TODO WAIT(w!) | DONE(!)\n* TODO Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: HISTORY\n:END:\n"
+        val once = changed(text, "WAIT")
+        assertEquals(
+            "#+TODO: TODO WAIT(w!) | DONE(!)\n* WAIT Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: HISTORY\n:END:\n:HISTORY:\n" +
+                "- State \"WAIT\"       from \"TODO\"       $stamp\n:END:\n",
+            once,
+        )
+        assertEquals(
+            "#+TODO: TODO WAIT(w!) | DONE(!)\n* DONE Task\n:PROPERTIES:\n:LOG_INTO_DRAWER: HISTORY\n:END:\n:HISTORY:\n" +
+                "- State \"DONE\"       from \"WAIT\"       $stamp\n" +
+                "- State \"WAIT\"       from \"TODO\"       $stamp\n:END:\n",
+            changed(once, "DONE"),
+        )
+    }
 }

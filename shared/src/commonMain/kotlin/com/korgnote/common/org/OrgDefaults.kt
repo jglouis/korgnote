@@ -33,6 +33,12 @@ data class OrgSettings(
      * not warned of ahead of its deadline.
      */
     val skipDeadlinePrewarningIfScheduled: Boolean = false,
+    /**
+     * `org-log-into-drawer`, as `t`: state changes and notes are logged in a `:LOGBOOK:` drawer,
+     * made when the heading has none, where the file has no `#+STARTUP: logdrawer` or `nologdrawer`
+     * and the heading no `:LOG_INTO_DRAWER:` property to say.
+     */
+    val logIntoDrawer: Boolean = false,
 ) {
     /** [todoKeywords] as the `#+TODO:` lines a file would hold, for what reads those. */
     @Transient

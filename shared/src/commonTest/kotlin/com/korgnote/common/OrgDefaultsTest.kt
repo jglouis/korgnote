@@ -58,6 +58,7 @@ class OrgDefaultsTest {
         assertNull(settings.logDone)
         assertEquals(14, settings.deadlineWarningDays)
         assertFalse(settings.skipDeadlinePrewarningIfScheduled)
+        assertFalse(settings.logIntoDrawer)
         assertEquals(emptyList(), settings.todoLines)
     }
 
@@ -222,5 +223,51 @@ class OrgDefaultsTest {
         assertEquals(emptyMap(), index.facts)
         index.refresh(store, Dispatchers.Unconfined)
         assertEquals("NEXT", index.facts.getValue("a.org").agenda.single().todo)
+    }
+
+    // --- org-log-into-drawer ---
+
+    /** The issue's case: a property drawer and no logbook; the line goes into a logbook made for it. */
+    @Test
+    fun logIntoDrawerMakesALogbookAfterThePropertyDrawer() {
+        OrgDefaults.settings = OrgSettings(logIntoDrawer = true)
+        val text = "#+TODO: TODO | DONE(!)\n* TODO Task\n:PROPERTIES:\n:ID: 1\n:END:\nBody.\n"
+        assertEquals(
+            "#+TODO: TODO | DONE(!)\n* DONE Task\n:PROPERTIES:\n:ID: 1\n:END:\n:LOGBOOK:\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n:END:\nBody.\n",
+            changed(text, "DONE"),
+        )
+    }
+
+    @Test
+    fun withoutItTheLineGoesUnderTheHeadingAsInEmacs() {
+        val text = "#+TODO: TODO | DONE(!)\n* TODO Task\n:PROPERTIES:\n:ID: 1\n:END:\n"
+        assertEquals(
+            "#+TODO: TODO | DONE(!)\n* DONE Task\n:PROPERTIES:\n:ID: 1\n:END:\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n",
+            changed(text, "DONE"),
+        )
+    }
+
+    @Test
+    fun aFileSayingNologdrawerKeepsItsOwn() {
+        OrgDefaults.settings = OrgSettings(logIntoDrawer = true)
+        val text = "#+STARTUP: nologdrawer\n#+TODO: TODO | DONE(!)\n* TODO Task\n"
+        assertEquals(
+            "#+STARTUP: nologdrawer\n#+TODO: TODO | DONE(!)\n* DONE Task\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n",
+            changed(text, "DONE"),
+        )
+    }
+
+    @Test
+    fun aRepeatAndAClosingNoteGoIntoTheDrawerToo() {
+        OrgDefaults.settings = OrgSettings(logIntoDrawer = true)
+        val repeated = changed("* TODO Water\nSCHEDULED: <2026-11-01 Sun +1w>\n", "DONE")
+        assertEquals(
+            "* TODO Water\nSCHEDULED: <2026-11-08 Sun +1w>\n:PROPERTIES:\n:LAST_REPEAT: $stamp\n:END:\n:LOGBOOK:\n" +
+                "- State \"DONE\"       from \"TODO\"       $stamp\n:END:\n",
+            repeated,
+        )
     }
 }

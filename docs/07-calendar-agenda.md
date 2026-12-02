@@ -139,10 +139,12 @@ it, and gives way to whatever a file says for itself.
 | `logDone` | `org-log-done` | nothing | a note with no `logdone`, `lognotedone` or `nologdone` in its `#+STARTUP:` |
 | `deadlineWarningDays` | `org-deadline-warning-days` | 14 | a deadline with no `-Nd` of its own |
 | `skipDeadlinePrewarningIfScheduled` | `org-agenda-skip-deadline-prewarning-if-scheduled` | off | a deadline whose heading is scheduled too |
+| `logIntoDrawer` | `org-log-into-drawer` (as `t`) | off | a heading with no `:LOG_INTO_DRAWER:` property, in a note with no `logdrawer` or `nologdrawer`: its log goes in a `:LOGBOOK:`, made if missing |
 
 They are kept per device, as an Emacs configuration is per computer, and are in force through
 `OrgDefaults.settings`, which the app sets as it starts — before a widget draws or a sync reads a note
-with the app closed — and when Settings saves. The two about deadlines only change how entries expand, so
+with the app closed — and when Settings saves. The section is folded until opened, since most never
+change these; folded, its header says whether they are as in Emacs or how many are not. The two about deadlines only change how entries expand, the logging ones only edits, so
 the calendar is built again and nothing is read. The default keywords are part of what is known about
 every note that declares none, so changing them has every note read again (`NoteLibrary.forgetFacts`),
 and the kept index says under which keywords it was made: one made under others is not read back.
