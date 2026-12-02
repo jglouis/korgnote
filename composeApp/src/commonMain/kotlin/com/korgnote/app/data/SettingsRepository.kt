@@ -122,6 +122,11 @@ interface SettingsRepository {
     fun getWallpaperColors(): Boolean = false
 
     fun setWallpaperColors(on: Boolean) {}
+
+    /** The app's theme, by name; null for the standard one. Kept per device, like the tag colours. */
+    fun getTheme(): String? = null
+
+    fun setTheme(name: String?) {}
 }
 
 /** Pinned notes as one stored string, a path per line: a note path never holds a line break. */

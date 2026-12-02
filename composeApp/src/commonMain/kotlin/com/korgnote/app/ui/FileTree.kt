@@ -7,8 +7,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,13 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -133,13 +125,15 @@ private fun TreeFolderItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .drawerRow()
                 .clickable { onToggle() }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.Start
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = drawerRowAlignment(),
         ) {
             Spacer(Modifier.width((depth * 16).dp))
-            Icon(
-                imageVector = if (expanded) Icons.Filled.FolderOpen else Icons.Filled.Folder,
+            DrawerMarkIcon(
+                if (expanded) DrawerMark.FolderOpen else DrawerMark.Folder,
                 contentDescription = stringResource(if (expanded) Res.string.editor_folder_open else Res.string.editor_folder)
             )
             Spacer(Modifier.width(8.dp))
@@ -148,12 +142,15 @@ private fun TreeFolderItem(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f)
             )
-            DisclosureChevron(
-                expanded = expanded,
-                contentDescription = stringResource(if (expanded) Res.string.editor_collapse else Res.string.editor_expand),
-            )
+            // Where the folder's mark does not say it already.
+            if (drawerFoldersHaveChevron()) {
+                DisclosureChevron(
+                    expanded = expanded,
+                    contentDescription = stringResource(if (expanded) Res.string.editor_collapse else Res.string.editor_expand),
+                )
+            }
         }
-        HorizontalDivider()
+        if (drawerRulesFolders()) HorizontalDivider()
     }
 }
 
@@ -179,27 +176,21 @@ private fun TreeFileItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .drawerRow()
                 .combinedClickable(
                     onClick = { onFileSelected(file.path) },
                     onLongClickLabel = if (hasMenu) stringResource(Res.string.editor_note_actions) else null,
                     onLongClick = if (hasMenu) ({ menuOpen = true }) else null,
                 )
                 .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.Start
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = drawerRowAlignment(),
         ) {
             Spacer(Modifier.width((depth * 16).dp))
             when (conflict) {
-                null -> Icon(imageVector = Icons.Filled.Description, contentDescription = stringResource(Res.string.editor_file))
-                FileConflict.NOTE -> Icon(
-                    Icons.Filled.SyncProblem,
-                    contentDescription = stringResource(Res.string.editor_note_with_conflict),
-                    tint = MaterialTheme.colorScheme.error,
-                )
-                FileConflict.COPY -> Icon(
-                    Icons.Filled.SyncProblem,
-                    contentDescription = stringResource(Res.string.editor_conflicting_version),
-                    tint = MaterialTheme.colorScheme.outline,
-                )
+                null -> DrawerMarkIcon(DrawerMark.Note, contentDescription = stringResource(Res.string.editor_file))
+                FileConflict.NOTE -> DrawerMarkIcon(DrawerMark.Conflict, contentDescription = stringResource(Res.string.editor_note_with_conflict))
+                FileConflict.COPY -> DrawerMarkIcon(DrawerMark.ConflictCopy, contentDescription = stringResource(Res.string.editor_conflicting_version))
             }
             Spacer(Modifier.width(8.dp))
             Text(
@@ -208,21 +199,21 @@ private fun TreeFileItem(
                 color = if (conflict == FileConflict.NOTE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        ThemedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             if (onTogglePin != null) {
-                DropdownMenuItem(
+                ThemedDropdownMenuItem(
                     text = { Text(stringResource(if (pinned) Res.string.editor_unpin else Res.string.editor_pin)) },
                     onClick = { menuOpen = false; onTogglePin(file.path) },
                 )
             }
             if (onRename != null) {
-                DropdownMenuItem(
+                ThemedDropdownMenuItem(
                     text = { Text(stringResource(Res.string.editor_rename_or_move)) },
                     onClick = { menuOpen = false; onRename(file.path) },
                 )
             }
             if (onDelete != null) {
-                DropdownMenuItem(
+                ThemedDropdownMenuItem(
                     text = { Text(stringResource(Res.string.delete)) },
                     onClick = { menuOpen = false; onDelete(file.path) },
                 )

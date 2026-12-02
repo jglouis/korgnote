@@ -30,7 +30,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
@@ -92,7 +91,7 @@ internal fun TableFormulasDialog(
     onRecalculate: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.editor_formulas)) },
         text = {
@@ -105,31 +104,31 @@ internal fun TableFormulasDialog(
                 }
                 for (note in notes.filter { it.formula < 0 }) {
                     NoteLine(note)
-                    if (note.kind == FormulaNote.Kind.Outdated) TextButton(onClick = onRecalculate) { Text(stringResource(Res.string.editor_recalculate)) }
+                    if (note.kind == FormulaNote.Kind.Outdated) ThemedTextButton(onClick = onRecalculate) { Text(stringResource(Res.string.editor_recalculate)) }
                 }
                 grid.formulas.forEachIndexed { index, formula ->
                     if (index > 0 || notes.any { it.formula < 0 }) HorizontalDivider()
                     Text(formulaWords(describeFormula(grid.rows, formula)), style = MaterialTheme.typography.bodyLarge)
-                    Text(formula, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = MaterialTheme.colorScheme.outline)
+                    Text(formula, style = MaterialTheme.typography.bodySmall.copy(fontFamily = ThemeFonts.monospace), color = MaterialTheme.colorScheme.outline)
                     for (note in notes.filter { it.formula == index }) {
                         NoteLine(note)
                         note.fix?.let { fix ->
-                            TextButton(onClick = { onChange(grid.withFormulas(grid.formulas.toMutableList().also { it[index] = fix })) }) {
+                            ThemedTextButton(onClick = { onChange(grid.withFormulas(grid.formulas.toMutableList().also { it[index] = fix })) }) {
                                 Text(stringResource(Res.string.editor_apply_fix))
                             }
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { onEdit(index) }) { Text(stringResource(Res.string.editor_edit)) }
-                        TextButton(onClick = { onChange(grid.withFormulas(grid.formulas.filterIndexed { i, _ -> i != index })) }) {
+                        ThemedTextButton(onClick = { onEdit(index) }) { Text(stringResource(Res.string.editor_edit)) }
+                        ThemedTextButton(onClick = { onChange(grid.withFormulas(grid.formulas.filterIndexed { i, _ -> i != index })) }) {
                             Text(stringResource(Res.string.delete))
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onEdit(null) }) { Text(stringResource(Res.string.editor_add_formula)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
+        confirmButton = { ThemedTextButton(onClick = { onEdit(null) }) { Text(stringResource(Res.string.editor_add_formula)) } },
+        dismissButton = { ThemedTextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
     )
 }
 
@@ -202,26 +201,26 @@ internal fun FormulaEditorDialog(
         expression = TextFieldValue(updated, TextRange(selection.min + text.length - cursorBack))
     }
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (parts.right.isEmpty()) Res.string.editor_new_formula else Res.string.editor_edit_formula)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(Res.string.editor_fills), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = kind == TargetKind.Column, onClick = { kind = TargetKind.Column }, label = { Text(stringResource(Res.string.editor_every_row)) })
-                    FilterChip(selected = kind == TargetKind.Cell, onClick = { kind = TargetKind.Cell }, label = { Text(stringResource(Res.string.editor_one_cell)) })
+                    ThemedFilterChip(selected = kind == TargetKind.Column, onClick = { kind = TargetKind.Column }, label = { Text(stringResource(Res.string.editor_every_row)) })
+                    ThemedFilterChip(selected = kind == TargetKind.Cell, onClick = { kind = TargetKind.Cell }, label = { Text(stringResource(Res.string.editor_one_cell)) })
                     if (!fillsCell && !fillsColumn && parts.target.isNotEmpty()) {
-                        FilterChip(selected = kind == TargetKind.Other, onClick = { kind = TargetKind.Other }, label = { Text(stringResource(Res.string.editor_as_written)) })
+                        ThemedFilterChip(selected = kind == TargetKind.Other, onClick = { kind = TargetKind.Other }, label = { Text(stringResource(Res.string.editor_as_written)) })
                     }
                 }
                 when (kind) {
-                    TargetKind.Other -> OutlinedTextField(
+                    TargetKind.Other -> ThemedTextField(
                         value = otherTarget,
                         onValueChange = { otherTarget = it },
                         label = { Text(stringResource(Res.string.editor_cells)) },
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = ThemeFonts.monospace),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     else -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -244,30 +243,30 @@ internal fun FormulaEditorDialog(
                         }
                     }
                 }
-                OutlinedTextField(
+                ThemedTextField(
                     value = expression,
                     onValueChange = { expression = it },
                     label = { Text(stringResource(Res.string.editor_computes)) },
                     placeholder = { Text(stringResource(Res.string.editor_expression_placeholder)) },
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = ThemeFonts.monospace),
                     isError = syntax != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 ChipRow {
-                    for (c in 1..grid.columnCount) AssistChip(onClick = { insert("\$$c") }, label = { Text(columnLabel(c)) })
+                    for (c in 1..grid.columnCount) ThemedAssistChip(onClick = { insert("\$$c") }, label = { Text(columnLabel(c)) })
                 }
                 ChipRow {
                     if (kind == TargetKind.Cell) {
-                        AssistChip(onClick = { insert(rowsAboveTotal(grid.rows)) }, label = { Text(stringResource(Res.string.editor_rows_above)) })
+                        ThemedAssistChip(onClick = { insert(rowsAboveTotal(grid.rows)) }, label = { Text(stringResource(Res.string.editor_rows_above)) })
                     }
                     for ((label, function) in FUNCTIONS) {
-                        AssistChip(onClick = { insert("$function()", cursorBack = 1) }, label = { Text(label) })
+                        ThemedAssistChip(onClick = { insert("$function()", cursorBack = 1) }, label = { Text(label) })
                     }
                 }
                 Text(stringResource(Res.string.editor_decimals), style = MaterialTheme.typography.labelLarge)
                 ChipRow {
-                    FilterChip(selected = decimals == null, onClick = { decimals = null }, label = { Text(stringResource(Res.string.editor_as_computed)) })
-                    for (d in 0..3) FilterChip(selected = decimals == d, onClick = { decimals = d }, label = { Text("$d") })
+                    ThemedFilterChip(selected = decimals == null, onClick = { decimals = null }, label = { Text(stringResource(Res.string.editor_as_computed)) })
+                    for (d in 0..3) ThemedFilterChip(selected = decimals == d, onClick = { decimals = d }, label = { Text("$d") })
                 }
                 if (expression.text.isNotBlank()) {
                     if (syntax != null) {
@@ -280,7 +279,7 @@ internal fun FormulaEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(formula) }, enabled = expression.text.isNotBlank() && target.isNotEmpty() && syntax == null) {
+            ThemedTextButton(onClick = { onSave(formula) }, enabled = expression.text.isNotBlank() && target.isNotEmpty() && syntax == null) {
                 Text(stringResource(Res.string.editor_done))
             }
         },
@@ -328,10 +327,10 @@ private fun ChipRow(content: @Composable () -> Unit) {
 private fun <T> Picker(label: String, shown: String, options: List<Pair<T, String>>, onPick: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { open = true }) { Text(stringResource(Res.string.editor_picker, label, shown), maxLines = 1) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        ThemedOutlinedButton(onClick = { open = true }) { Text(stringResource(Res.string.editor_picker, label, shown), maxLines = 1) }
+        ThemedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for ((value, text) in options) {
-                DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onPick(value) })
+                ThemedDropdownMenuItem(text = { Text(text) }, onClick = { open = false; onPick(value) })
             }
         }
     }

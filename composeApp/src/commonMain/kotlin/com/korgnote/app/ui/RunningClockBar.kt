@@ -1,5 +1,8 @@
 package com.korgnote.app.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,7 +111,7 @@ fun RunningClockBar(
 
     val container = if (leftRunning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
     val content = if (leftRunning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
-    Surface(color = container, contentColor = content, modifier = modifier.fillMaxWidth()) {
+    ClockBarSurface(container, content, modifier) {
         Box {
             Row(
                 modifier = Modifier
@@ -153,15 +156,15 @@ fun RunningClockBar(
                 }
             }
             // Every clock, newest first, each to open or stop.
-            DropdownMenu(expanded = listOpen, onDismissRequest = { listOpen = false }) {
+            ThemedDropdownMenu(expanded = listOpen, onDismissRequest = { listOpen = false }) {
                 clocks.forEachIndexed { i, clock ->
                     val elapsed = clockDuration(clock.minutesAt(now))
                     if (i > 0) HorizontalDivider()
-                    DropdownMenuItem(
+                    ThemedDropdownMenuItem(
                         text = { Text("${plainHeadingTitle(clock.title)}  $elapsed", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         onClick = { listOpen = false; onOpen(clock) },
                     )
-                    DropdownMenuItem(
+                    ThemedDropdownMenuItem(
                         text = { Text(stringResource(Res.string.clock_out)) },
                         leadingIcon = { Icon(Icons.Filled.Stop, contentDescription = null) },
                         onClick = { listOpen = false; onClockOut(clock, null) },
@@ -192,6 +195,28 @@ fun clockBarIsLive(running: List<ClockRunning>, recent: List<ClockRecent>, now: 
  * The bar just after a clock stopped: the heading, when it stopped, a button to clock back in, and
  * the other recent headings. A tap opens the heading. Gone [STOPPED_BAR_MINUTES] after the stop.
  */
+/**
+ * What a clock's bar is drawn on: across the foot of the screen, above the tabs — and for glass a
+ * pane afloat like the tabs' own, where a strip from edge to edge was the one thing on the screen
+ * that touched its sides.
+ */
+@Composable
+private fun ClockBarSurface(color: Color, contentColor: Color, modifier: Modifier, content: @Composable () -> Unit) {
+    if (LocalAppTheme.current == AppTheme.Glass) {
+        val shape = RoundedCornerShape(22.dp)
+        Surface(
+            color = color.copy(alpha = 0.7f),
+            contentColor = contentColor,
+            shape = shape,
+            border = BorderStroke(1.dp, GlassColors.edge),
+            modifier = modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp),
+            content = content,
+        )
+    } else {
+        Surface(color = color, contentColor = contentColor, modifier = modifier.fillMaxWidth(), content = content)
+    }
+}
+
 @Composable
 private fun StoppedClockBar(
     last: ClockRecent,
@@ -202,7 +227,7 @@ private fun StoppedClockBar(
     modifier: Modifier,
 ) {
     var listOpen by remember { mutableStateOf(false) }
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
+    ClockBarSurface(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, modifier) {
         Row(
             modifier = Modifier.clickable { onOpen(last) }.padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -234,10 +259,10 @@ private fun StoppedClockBar(
 /** The recently clocked headings, the latest first, each with when it stopped; a tap clocks it in. */
 @Composable
 private fun RecentMenu(expanded: Boolean, recent: List<ClockRecent>, now: LocalDateTime, onDismiss: () -> Unit, onClockIn: (ClockRecent) -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         for (task in recent) {
             val stopped = if (task.end.date == now.date) task.end.time.hhmm() else "${task.end.day} ${task.end.month.shortName()}"
-            DropdownMenuItem(
+            ThemedDropdownMenuItem(
                 text = { Text(plainHeadingTitle(task.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
                 trailingIcon = { Text(stopped, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) },
@@ -259,11 +284,11 @@ private fun StopMenu(
     onPickEnd: (ClockRunning) -> Unit,
     onCancel: (ClockRunning) -> Unit,
 ) {
-    DropdownMenu(expanded = clock != null, onDismissRequest = onDismiss) {
-        if (clock == null) return@DropdownMenu
-        DropdownMenuItem(text = { Text(stringResource(Res.string.clock_out_now)) }, onClick = { onDismiss(); onClockOut(clock, null) })
-        DropdownMenuItem(text = { Text(stringResource(Res.string.clock_out_at)) }, onClick = { onDismiss(); onPickEnd(clock) })
-        DropdownMenuItem(text = { Text(stringResource(Res.string.clock_cancel)) }, onClick = { onDismiss(); onCancel(clock) })
+    ThemedDropdownMenu(expanded = clock != null, onDismissRequest = onDismiss) {
+        if (clock == null) return@ThemedDropdownMenu
+        ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.clock_out_now)) }, onClick = { onDismiss(); onClockOut(clock, null) })
+        ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.clock_out_at)) }, onClick = { onDismiss(); onPickEnd(clock) })
+        ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.clock_cancel)) }, onClick = { onDismiss(); onCancel(clock) })
     }
 }
 
@@ -275,12 +300,12 @@ private fun StopMenu(
 @Composable
 private fun ClockEndDialog(clock: ClockRunning, now: LocalDateTime, onPick: (LocalDateTime) -> Unit, onDismiss: () -> Unit) {
     val state = rememberTimePickerState(initialHour = clock.start.hour, initialMinute = clock.start.minute, is24Hour = true)
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.clock_out_at)) },
-        text = { TimePicker(state = state) },
+        text = { DialogCentered { TimePicker(state = state) } },
         confirmButton = {
-            TextButton(onClick = { onPick(clockEndAt(clock.start, now, LocalTime(state.hour, state.minute))) }) { Text(stringResource(Res.string.ok)) }
+            ThemedTextButton(onClick = { onPick(clockEndAt(clock.start, now, LocalTime(state.hour, state.minute))) }) { Text(stringResource(Res.string.ok)) }
         },
         dismissButton = { CancelButton(onDismiss) },
     )

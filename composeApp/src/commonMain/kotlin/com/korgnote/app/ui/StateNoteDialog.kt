@@ -52,7 +52,7 @@ fun StateNoteDialog(
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onCancel,
         // A note half written is not lost to a tap beside it.
         properties = DialogProperties(dismissOnClickOutside = false),
@@ -84,7 +84,7 @@ fun StateNoteDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onSave) { Text(stringResource(Res.string.editor_state_note_save)) } },
+        confirmButton = { ThemedTextButton(onClick = onSave) { Text(stringResource(Res.string.editor_state_note_save)) } },
         dismissButton = { CancelButton(onCancel) },
     )
 }

@@ -1,5 +1,6 @@
 package com.korgnote.app.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
@@ -157,15 +158,11 @@ fun CompletionStrip(
     // The bar keeps its place for the whole edit, empty or not. Suggestions come and go with almost
     // every keystroke, and a bar that came and went with them would reflow the document under the
     // caret each time — trading one distraction for a worse one. Empty, it offers the inserts.
-    Surface(
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp,
-    ) {
-        // Clear of the system's navigation bar, as the navigation bar it replaces is: edge to edge,
-        // three-button navigation drew over the save button whenever the keyboard was down. With
-        // the keyboard up, its padding has taken that space already, and this adds nothing.
-        Row(if (clearOfNavigationBar) Modifier.navigationBarsPadding() else Modifier, verticalAlignment = Alignment.CenterVertically) {
+    // Clear of the system's navigation bar, as the navigation bar it replaces is: edge to edge,
+    // three-button navigation drew over the save button whenever the keyboard was down. With
+    // the keyboard up, its padding has taken that space already, and this adds nothing.
+    ThemedToolbar(modifier, clearOfNavigationBar) {
+        run {
             // The chips scroll in what the actions leave, so the actions never scroll away.
             BoxWithConstraints(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (items.isEmpty()) {
@@ -213,25 +210,20 @@ fun CompletionStrip(
                         if (onEditLink != null) item { InsertChip(stringResource(Res.string.editor_edit_link), Icons.Filled.Link, onEditLink) }
                         itemsIndexed(items) { index, item ->
                             val selected = index == selectedIndex
-                            AssistChip(
+                            ThemedAssistChip(
                                 onClick = { onAccept(item) },
+                                selected = selected,
                                 // A long address must not take the whole strip and hide the others.
                                 label = {
                                     Text(
                                         item.shownLabel(),
                                         style = MaterialTheme.typography.labelLarge,
+                                        // A tag in its colour, as it is everywhere else it is met.
+                                        color = if (item.kind == CompletionItem.Kind.TAG) TagColors.of(item.label.trim(':')) else Color.Unspecified,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.widthIn(max = 150.dp),
                                     )
-                                },
-                                colors = if (selected) {
-                                    AssistChipDefaults.assistChipColors(
-                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    )
-                                } else {
-                                    AssistChipDefaults.assistChipColors()
                                 },
                             )
                         }
@@ -286,7 +278,7 @@ private val LABELLED_INSERT_WIDTH = 104.dp
 
 @Composable
 private fun InsertChip(label: String, icon: ImageVector, onClick: () -> Unit) {
-    AssistChip(
+    ThemedAssistChip(
         onClick = onClick,
         label = { Text(label, style = MaterialTheme.typography.labelLarge) },
         leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },

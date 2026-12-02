@@ -4,7 +4,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import kotlin.test.assertEquals
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.time.Clock
@@ -37,9 +42,14 @@ class SyncStatusTextTest {
             SyncStatusText(unreachable = "The server did not answer.", syncing = false, lastSynced = Clock.System.now() - 5.minutes)
         }
 
-        // Two lines, not one sentence: the time on its own, the reason under it.
+        // The time on its own; the reason under it once asked for, not before.
         onNodeWithText("Last synced 5 min ago, at ", substring = true).assertExists()
+        onNodeWithText("The server did not answer.").assertDoesNotExist()
+        onNodeWithContentDescription("Why the server cannot be reached").performClick()
         onNodeWithText("The server did not answer.").assertExists()
+        // And folded away again by the same button.
+        onNodeWithContentDescription("Why the server cannot be reached").performClick()
+        onNodeWithText("The server did not answer.").assertDoesNotExist()
     }
 
     @Test
@@ -47,17 +57,47 @@ class SyncStatusTextTest {
         setContent { SyncStatusText(unreachable = "The server did not answer.", syncing = false, lastSynced = null) }
 
         onNodeWithText("Not synced yet.").assertExists()
+        onNodeWithContentDescription("Why the server cannot be reached").performClick()
         onNodeWithText("The server did not answer.").assertExists()
     }
 
+    /**
+     * Each try at reaching the server took the reason away and brought it back, and everything
+     * under it in Settings moved up and down with it.
+     */
     @Test
-    fun aRetryUnderWayHidesTheReason() = runComposeUiTest {
+    fun aRetryUnderWayLeavesTheReasonWhereItIs() = runComposeUiTest {
+        var syncing by mutableStateOf(false)
         setContent {
-            SyncStatusText(unreachable = "The server did not answer.", syncing = true, lastSynced = Clock.System.now() - 5.minutes)
+            SyncStatusText(unreachable = "The server did not answer.", syncing = syncing, lastSynced = Clock.System.now() - 5.minutes)
         }
+        onNodeWithContentDescription("Why the server cannot be reached").performClick()
+        val line = onNodeWithText("Last synced 5 min ago", substring = true).fetchSemanticsNode().boundsInRoot
+        val reason = onNodeWithText("The server did not answer.").fetchSemanticsNode().boundsInRoot
 
-        onNodeWithText("Last synced 5 min ago", substring = true).assertExists()
-        onNodeWithText("The server did not answer.").assertDoesNotExist()
+        syncing = true
+        waitForIdle()
+
+        assertEquals(line, onNodeWithText("Last synced 5 min ago", substring = true).fetchSemanticsNode().boundsInRoot)
+        assertEquals(reason, onNodeWithText("The server did not answer.").fetchSemanticsNode().boundsInRoot)
+    }
+
+    /** The line is as tall with the button at its end as without: the server going away moves nothing. */
+    @Test
+    fun theServerGoingAwayDoesNotMoveTheLine() = runComposeUiTest {
+        var unreachable by mutableStateOf<String?>(null)
+        setContent {
+            Column {
+                SyncStatusText(unreachable = unreachable, syncing = false, lastSynced = Clock.System.now() - 5.minutes)
+                Text("Below")
+            }
+        }
+        val below = onNodeWithText("Below").fetchSemanticsNode().boundsInRoot
+
+        unreachable = "The server did not answer."
+        waitForIdle()
+
+        assertEquals(below, onNodeWithText("Below").fetchSemanticsNode().boundsInRoot)
     }
 
     @Test

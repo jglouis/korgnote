@@ -9,12 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +43,7 @@ fun PinnedNotes(
         paths.zip(pinLabels(paths)).forEach { (path, label) ->
             PinnedNoteRow(path, label, onOpen, onUnpin)
         }
-        HorizontalDivider()
+        DrawerDivider()
     }
 }
 
@@ -66,6 +60,7 @@ private fun PinnedNoteRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .drawerRow()
                 .combinedClickable(
                     onClick = { onOpen(path) },
                     onLongClickLabel = stringResource(Res.string.notes_unpin),
@@ -74,16 +69,12 @@ private fun PinnedNoteRow(
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Filled.PushPin,
-                contentDescription = stringResource(Res.string.notes_pinned),
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            DrawerMarkIcon(DrawerMark.Pin, contentDescription = stringResource(Res.string.notes_pinned))
             Spacer(Modifier.width(8.dp))
             Text(label, style = MaterialTheme.typography.bodyMedium)
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
+        ThemedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            ThemedDropdownMenuItem(
                 text = { Text(stringResource(Res.string.notes_unpin)) },
                 onClick = { menuOpen = false; onUnpin(path) },
             )

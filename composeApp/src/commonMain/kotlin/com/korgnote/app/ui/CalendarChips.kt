@@ -57,6 +57,19 @@ internal fun RangeBarChip(
     val occurrence = bar.occurrence
     val accent = occurrence.entry.kind.accent()
     val sizes = LocalCalendarSizes.current
+    // A theme of its own paints its chips its own way, whole and with no edge.
+    themedChipPaint(occurrence, keywordColor)?.let { paint ->
+        ThemedChipText(
+            occurrence, paint, compact = true, maxLines,
+            modifier
+                .fillMaxWidth()
+                .padding(start = if (bar.continuesBefore) 0.dp else 1.dp, end = if (bar.continuesAfter) 0.dp else 1.dp)
+                .chipPainted(paint)
+                .clickable(onClick = onOpen)
+                .dimmedIfDone(occurrence),
+        )
+        return
+    }
     val r = 3.dp
     val start = if (bar.continuesBefore) 0.dp else r
     val end = if (bar.continuesAfter) 0.dp else r
@@ -99,6 +112,17 @@ internal fun EventChip(
     compact: Boolean = false,
     maxLines: Int = 1,
 ) {
+    themedChipPaint(occurrence, keywordColor)?.let { paint ->
+        var menu by remember { mutableStateOf(false) }
+        Box {
+            EntryMenu(occurrence.entry.file, occurrence.entry.headingOffset, occurrence.entry.todo, menu, onDismiss = { menu = false }, entry = occurrence.entry)
+            ThemedChipText(
+                occurrence, paint, compact, if (occurrence.span == DaySpan.Single) maxLines else 1,
+                Modifier.fillMaxWidth().padding(horizontal = 1.dp).chipPainted(paint).openOrMenu(onOpen) { menu = true }.dimmedIfDone(occurrence),
+            )
+        }
+        return
+    }
     val accent = occurrence.entry.kind.accent()
     val status = occurrence.status(today)?.label()
     val sizes = LocalCalendarSizes.current
@@ -149,9 +173,47 @@ internal fun EventChip(
     }
 }
 
+/** A themed chip's words: the title, in the chip's own colour. */
+@Composable
+private fun ThemedChipText(occurrence: AgendaOccurrence, paint: ChipPaint, compact: Boolean, maxLines: Int, modifier: Modifier) {
+    val sizes = LocalCalendarSizes.current
+    Text(
+        text = occurrence.headline(titleOnly = true).text,
+        modifier = modifier.keywordDescription(occurrence, titleOnly = true).padding(horizontal = 2.dp, vertical = if (compact) 0.dp else 2.dp),
+        fontSize = if (compact) sizes.chipFont * 0.9f else sizes.dayChipFont,
+        lineHeight = if (compact) sizes.chipLine else sizes.dayChipLine,
+        color = paint.content,
+        fontWeight = if (paint.bold) FontWeight.Bold else FontWeight.Normal,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 @Composable
 internal fun DayNumber(date: LocalDate, isToday: Boolean, dim: Boolean = false) {
     val sizes = LocalCalendarSizes.current
+    val theme = LocalAppTheme.current
+    // At the start of its cell, today's in a small block of the accent, as desktop calendars had it.
+    if (theme.dayNumberAtStart) {
+        val colors = MaterialTheme.colorScheme
+        Box(Modifier.height(sizes.dayNumber).fillMaxWidth().padding(start = 2.dp, top = 2.dp), contentAlignment = Alignment.TopStart) {
+            Text(
+                date.day.toString(),
+                fontSize = sizes.dayNumberFont * 0.92f,
+                lineHeight = sizes.dayNumberFont * 1.3f,
+                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                color = when {
+                    isToday -> colors.onPrimary
+                    dim -> colors.onSurface.copy(alpha = 0.55f)
+                    else -> colors.onSurface
+                },
+                modifier = Modifier
+                    .then(if (isToday) Modifier.background(if (theme == AppTheme.Millennium) MillenniumColors.selection else colors.primary, RoundedCornerShape(if (theme == AppTheme.Millennium) 2.dp else 0.dp)) else Modifier)
+                    .padding(horizontal = 3.dp),
+            )
+        }
+        return
+    }
     Box(
         Modifier
             .size(sizes.dayNumber)

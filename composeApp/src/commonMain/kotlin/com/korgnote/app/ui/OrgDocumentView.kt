@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -194,7 +195,11 @@ fun OrgDocumentView(
     }
     // How many headings each element sits under, which is how far it is indented.
     val depths = remember(elements) { elements.nestingDepths() }
-    val guideColor = MaterialTheme.colorScheme.outlineVariant
+    // A terminal's guides are of its own dim green, a little lighter than its rules: they are all that says what holds what.
+    val guideColor = if (LocalAppTheme.current == AppTheme.Terminal) MaterialTheme.colorScheme.outline.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
+    // The frames around each element, for the themes that put a heading's children inside its own.
+    val framesTheme = LocalAppTheme.current.let { it == AppTheme.Glass || it == AppTheme.Millennium || it == AppTheme.Classic }
+    val frames = remember(elements, hidden, framesTheme) { if (framesTheme) elementFrames(elements, hidden) else null }
     // The heading a delete is waiting to be confirmed for, by index and title: when another heading
     // has moved into its place, the delete is not what was asked for any more.
     var confirmingDelete by remember { mutableStateOf<Pair<Int, String>?>(null) }
@@ -241,6 +246,7 @@ fun OrgDocumentView(
                     elements = elements,
                     folded = index in foldedElements,
                     depth = depths[index],
+                    frames = frames?.get(index).orEmpty(),
                     guideColor = guideColor,
                     lit = landing?.index == index,
                     glow = landingGlow,
@@ -341,6 +347,8 @@ private fun ElementRow(
     elements: List<OrgElement>,
     folded: Boolean,
     depth: Int,
+    /** The frames it is drawn in, where the theme has them: see [elementFrames]. */
+    frames: List<FrameSegment>,
     guideColor: Color,
     lit: Boolean,
     glow: Animatable<Float, AnimationVector1D>,
@@ -357,6 +365,7 @@ private fun ElementRow(
     onConfirmDelete: () -> Unit,
 ) {
     val slice = remember(text, element) { element.sliceOf(text) }
+    val theme = LocalAppTheme.current
     // Not while an element is being edited: the form rewrites the top of the note.
     val editDetails = onEditDetails?.takeIf { index == 0 && editingElementIndex == null }
     if (element.isPreamble && slice.isBlank()) {
@@ -368,7 +377,8 @@ private fun ElementRow(
 
     Column(
         modifier = Modifier.fillMaxWidth().then(
-            if (lit) {
+            // Behind the element; a theme that fills its frames lights the frame, which would hide it.
+            if (lit && !theme.fillsFrames()) {
                 // Read while drawing, so the fade redraws the element without recomposing it.
                 Modifier.drawBehind {
                     drawRoundRect(
@@ -379,10 +389,15 @@ private fun ElementRow(
             } else {
                 Modifier
             }
-        ).nestingGuides(depth, guideColor),
+        // A theme of its own frames each element its own way, in place of the outline's guides.
+        ).nestedFrames(
+            theme, frames, depth, guideColor,
+            glow = if (lit && theme.fillsFrames()) ({ glowColor.copy(alpha = glowColor.alpha * glow.value) }) else null,
+        ),
         horizontalAlignment = Alignment.Start,
     ) {
-        if (editDetails != null && !element.isPreamble) {
+        // Over the first heading; beside it where a theme frames the element, so the frame's top is the heading's.
+        if (editDetails != null && !element.isPreamble && theme == AppTheme.Standard) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { NoteDetailsButton(editDetails) }
         }
         if (index == editingElementIndex) {
@@ -511,11 +526,18 @@ private fun ElementRow(
                         )
                     }
                 }
-                if (editDetails != null && element.isPreamble) NoteDetailsButton(editDetails)
+                if (editDetails != null && (element.isPreamble || theme != AppTheme.Standard)) {
+                    NoteDetailsButton(editDetails, compact = theme != AppTheme.Standard)
+                }
                 if (clocks != null && clocks.subtree.isNotEmpty()) ClockedTotal(clocks, clockTime)
                 if (foldable && actions.onToggleFold != null) {
                     val foldDescription = stringResource(if (folded) Res.string.editor_expand_heading else Res.string.editor_collapse_heading, element.title)
-                    IconButton(
+                    if (theme == AppTheme.Millennium) PaneChevron(
+                        expanded = !folded,
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { actions.onToggleFold(index) }
+                            .semantics { contentDescription = foldDescription },
+                    ) else IconButton(
                         onClick = { actions.onToggleFold(index) },
                         modifier = Modifier.size(32.dp)
                             .semantics { contentDescription = foldDescription },
@@ -552,7 +574,7 @@ internal fun List<OrgElement>.nestingDepths(): IntArray {
  *
  * Deep outlines stop indenting at [MAX_GUIDES], so that a phone's width is not all margin.
  */
-private fun Modifier.nestingGuides(depth: Int, color: Color): Modifier {
+internal fun Modifier.nestingGuides(depth: Int, color: Color): Modifier {
     if (depth == 0) return this
     val shown = depth.coerceAtMost(MAX_GUIDES)
     return drawBehind {
@@ -663,9 +685,14 @@ private val LANDING_HOLD = 700.milliseconds
 private const val LANDING_FADE_MILLIS = 1300
 
 @Composable
-private fun NoteDetailsButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
-        Icon(Icons.Filled.EditNote, contentDescription = stringResource(Res.string.editor_note_details), tint = MaterialTheme.colorScheme.outline)
+private fun NoteDetailsButton(onClick: () -> Unit, compact: Boolean = false) {
+    IconButton(onClick = onClick, modifier = Modifier.size(if (compact) PANE_BAND else 40.dp)) {
+        Icon(
+            Icons.Filled.EditNote,
+            contentDescription = stringResource(Res.string.editor_note_details),
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = if (compact) Modifier.size(20.dp) else Modifier,
+        )
     }
 }
 

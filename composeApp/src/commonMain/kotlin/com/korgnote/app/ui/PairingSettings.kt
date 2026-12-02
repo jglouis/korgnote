@@ -170,7 +170,7 @@ fun PairingSettings(
     val scan = rememberPairingScanner { pairWith(it) }
 
     waitingFor?.let { computer ->
-        AlertDialog(
+        ThemedAlertDialog(
             // Only Cancel closes it: a tap beside it or Back would hide what is being waited for.
             onDismissRequest = {},
             title = { Text(stringResource(Res.string.settings_pair_allow_title, computer)) },
@@ -185,16 +185,16 @@ fun PairingSettings(
     }
 
     failure?.let { reason ->
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { failure = null },
             title = { Text(stringResource(Res.string.settings_pair_failed_title)) },
             text = { Text(reason) },
             confirmButton = {
                 if (scan != null && pairing != null) {
-                    TextButton(onClick = { failure = null; scan() }) { Text(stringResource(Res.string.settings_scan_again)) }
+                    ThemedTextButton(onClick = { failure = null; scan() }) { Text(stringResource(Res.string.settings_scan_again)) }
                 }
             },
-            dismissButton = { TextButton(onClick = { failure = null }) { Text(stringResource(Res.string.ok)) } },
+            dismissButton = { ThemedTextButton(onClick = { failure = null }) { Text(stringResource(Res.string.ok)) } },
         )
     }
 
@@ -203,7 +203,7 @@ fun PairingSettings(
         val name = link.serverName.ifBlank { theComputer }
         val where = link.addresses.joinToString(", ") + ":" + link.port
         val current = repo.getPairedServer()
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { confirming = null },
             title = {
                 Text(
@@ -222,7 +222,7 @@ fun PairingSettings(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                ThemedTextButton(onClick = {
                     confirming = null
                     scope.launch { pairNow(link) }
                 }) {
@@ -234,12 +234,12 @@ fun PairingSettings(
     }
 
     if (forgetting) {
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { forgetting = false },
             title = { Text(stringResource(Res.string.settings_forget_title, paired?.serverName ?: stringResource(Res.string.settings_the_computer))) },
             text = { Text(stringResource(Res.string.settings_forget_text)) },
             confirmButton = {
-                TextButton(onClick = {
+                ThemedTextButton(onClick = {
                     repo.setPairedServer(null)
                     paired = null
                     forgetting = false
@@ -281,23 +281,23 @@ fun PairingSettings(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (scan != null) {
-                Button(onClick = scan, enabled = !busy && pairing != null) {
+                ThemedButton(onClick = scan, enabled = !busy && pairing != null) {
                     Icon(Icons.Filled.QrCodeScanner, contentDescription = null)
                     Text("  " + stringResource(if (current == null) Res.string.settings_scan_code else Res.string.settings_scan_again))
                 }
             }
             if (current != null) {
-                OutlinedButton(onClick = { forgetting = true }, enabled = !busy) { Text(stringResource(Res.string.settings_forget)) }
+                ThemedOutlinedButton(onClick = { forgetting = true }, enabled = !busy) { Text(stringResource(Res.string.settings_forget)) }
             }
         }
-        OutlinedTextField(
+        ThemedTextField(
             value = pasted,
             onValueChange = { pasted = it },
             label = { Text(stringResource(Res.string.settings_paste_link)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
             trailingIcon = {
-                TextButton(onClick = { pairWith(pasted) }, enabled = pasted.isNotBlank() && !busy && pairing != null) { Text(stringResource(Res.string.settings_pair)) }
+                ThemedTextButton(onClick = { pairWith(pasted) }, enabled = pasted.isNotBlank() && !busy && pairing != null) { Text(stringResource(Res.string.settings_pair)) }
             },
             modifier = Modifier.fillMaxWidth(),
         )

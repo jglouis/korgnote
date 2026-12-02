@@ -251,7 +251,8 @@ internal fun reopenedCalendar(
     return if (keepsPlace) left else left.copy(date = today)
 }
 
-internal fun currentDate(): LocalDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+/** Today, by the clock the calendar reads ([calendarClock]): the two must not disagree about what day it is. */
+internal fun currentDate(): LocalDate = calendarClock().date
 
 internal enum class BottomItem {
     FILE, SEARCH, CALENDAR, SETTINGS;

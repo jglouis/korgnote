@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -99,9 +101,9 @@ private fun ClockedSummary(agenda: AgendaIndex, from: LocalDate, to: LocalDate, 
         )
     }
     if (open) {
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { open = false },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(Res.string.ok)) } },
+            confirmButton = { ThemedTextButton(onClick = { open = false }) { Text(stringResource(Res.string.ok)) } },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     ClockReport(report, from, to, onOpened = { open = false })
@@ -178,6 +180,15 @@ fun TimeGridView(
                     // The weekday beside the date rather than over it: the height is better spent on the hours.
                     Row(Modifier.weight(1f).then(days)) {
                         for (date in dates) {
+                            // A theme whose calendars head their columns with cells draws one here.
+                            if (LocalAppTheme.current.dayNumberAtStart) {
+                                ThemedWeekDayCell(
+                                    "${date.dayOfWeek.shortName().capitalised()} ${date.day}",
+                                    isToday = date == today,
+                                    Modifier.weight(1f).clickable { onDayClick(date) }.testTag("weekDay-$date"),
+                                )
+                                continue
+                            }
                             Row(
                                 Modifier.weight(1f).clickable { onDayClick(date) }.padding(vertical = 4.dp).testTag("weekDay-$date"),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
@@ -398,7 +409,11 @@ private fun EventBlock(
     val lines = ((height - 4.dp - (if (time != null) timeLine else 0.dp)) / titleLine).toInt().coerceAtLeast(1)
     val inset = if (compact) 1.dp else 3.dp
     // A pinch comes here with every move of the fingers, and only the block's size has changed.
-    val headline = remember(occurrence, keywordColor, compact) { occurrence.headline(keywordColor = keywordColor, titleOnly = compact) }
+    // A theme of its own paints the block whole, in the keyword's colour its way, with no edge.
+    val paint = themedChipPaint(occurrence, keywordColor)
+    val headline = remember(occurrence, keywordColor, compact, paint != null) {
+        occurrence.headline(keywordColor = keywordColor.takeIf { paint == null }, titleOnly = compact)
+    }
     var menu by remember { mutableStateOf(false) }
     Column(
         Modifier
@@ -406,15 +421,24 @@ private fun EventBlock(
             .width(width)
             .height(height)
             .padding(1.dp)
-            .clip(RoundedCornerShape(4.dp))
-            // Opaque, so the hour lines do not run through the text.
-            .background(MaterialTheme.colorScheme.surface)
-            .background(accent.copy(alpha = 0.18f))
-            .keywordEdge(keywordColor)
+            .then(
+                if (paint != null) {
+                    // Opaque under a tint, where the theme has something opaque to put there.
+                    val under = if (LocalAppTheme.current == AppTheme.Glass) Color.White.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface
+                    Modifier.clip(RoundedCornerShape(paint.corner)).background(under).chipPainted(paint)
+                } else {
+                    Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        // Opaque, so the hour lines do not run through the text.
+                        .background(MaterialTheme.colorScheme.surface)
+                        .background(accent.copy(alpha = 0.18f))
+                        .keywordEdge(keywordColor)
+                },
+            )
             .openOrMenu({ onOpen(occurrence) }) { menu = true }
             .dimmedIfDone(occurrence)
             .padding(
-                start = (if (keywordColor != null) KEYWORD_EDGE else 0.dp) + inset,
+                start = (if (keywordColor != null && paint == null) KEYWORD_EDGE else 0.dp) + inset + (if (paint != null) 2.dp else 0.dp),
                 end = inset,
                 top = 1.dp,
                 bottom = 1.dp,
@@ -427,12 +451,13 @@ private fun EventBlock(
             style = MaterialTheme.typography.labelSmall,
             fontSize = sizes.titleFont,
             lineHeight = sizes.titleLine,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = paint?.content ?: MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (paint?.bold == true) FontWeight.Bold else null,
             maxLines = lines,
             overflow = TextOverflow.Ellipsis,
         )
         time?.let {
-            Text(it, fontSize = sizes.timeFont, lineHeight = sizes.timeLine, color = accent, maxLines = 1)
+            Text(it, fontSize = sizes.timeFont, lineHeight = sizes.timeLine, color = paint?.content?.copy(alpha = 0.8f) ?: accent, maxLines = 1)
         }
     }
 }

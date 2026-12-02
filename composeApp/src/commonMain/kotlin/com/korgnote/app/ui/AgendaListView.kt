@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -59,6 +60,7 @@ fun AgendaListView(
     val last = from.plus(AGENDA_LIST_DAYS - 1, DateTimeUnit.DAY)
     val report = remember(agenda, from, now) { agenda.clocks.report(from, last, now) }
     val keywordColors = rememberKeywordColors(agenda)
+    val theme = LocalAppTheme.current
     // Folded each time the agenda is opened: the backlog is there when asked for, not in the way.
     var showOlderOverdue by rememberSaveable { mutableStateOf(false) }
     // The notes come in after the list is first drawn, and a list keeps its first item where it is: the
@@ -75,10 +77,21 @@ fun AgendaListView(
         if (agenda.todos.isNotEmpty()) {
             item(key = "todos") { TodosRow(agenda.todos.size, onShowTodos) }
         }
-        for (section in sections) {
+        for ((sectionIndex, section) in sections.withIndex()) {
             item(key = "header-${section.date}") {
                 val date = section.date
                 val isToday = date == today
+                // A theme of its own draws the day's line its own way, as it does the rows under it.
+                if (theme.ownsAgendaRows) {
+                    ThemedAgendaDayHeader(
+                        text = date?.let { "${it.dayOfWeek.displayName().capitalised()} ${it.day} ${it.month.displayName()}" }
+                            ?: stringResource(Res.string.cal_overdue),
+                        isToday = isToday,
+                        overdue = date == null,
+                        first = sectionIndex == 0 && agenda.todos.isEmpty(),
+                    )
+                    return@item
+                }
                 Text(
                     text = when {
                         date == null -> stringResource(Res.string.cal_overdue)
@@ -101,7 +114,7 @@ fun AgendaListView(
                         stringResource(if (stillReading) Res.string.cal_still_reading else Res.string.cal_nothing_planned),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+                        modifier = Modifier.fillMaxWidth().agendaGroup(theme, GroupPart.Bottom).padding(start = 4.dp, bottom = if (theme == AppTheme.Glass) 16.dp else 4.dp),
                     )
                 }
             }
@@ -112,23 +125,32 @@ fun AgendaListView(
             // is folded under one row, and a tap lists it.
             val (listed, folded) = if (section.date == null) section.occurrences.splitOverdue(today) else section.occurrences to emptyList()
             // The time as well: a stamp repeating by the hour lands on one day several times.
-            fun rows(occurrences: List<AgendaOccurrence>) =
-                items(occurrences, key = { "${section.date}-${it.entry.file}-${it.entry.stamp.range.first}-${it.date}-${it.time}" }) {
-                    AgendaRow(
+            // [closes] for the rows the day ends with: the last of them closes its pane, where a theme draws one.
+            fun rows(occurrences: List<AgendaOccurrence>, closes: Boolean) =
+                itemsIndexed(occurrences, key = { _, it -> "${section.date}-${it.entry.file}-${it.entry.stamp.range.first}-${it.date}-${it.time}" }) { index, it ->
+                    if (theme.ownsAgendaRows) ThemedAgendaRow(
+                        it, today, keywordColors.of(it.entry),
+                        onKeyword = onFilterChange?.let { change -> { keyword: String -> change(filter.toggleKeyword(keyword)) } },
+                        onTag = onFilterChange?.let { change -> { tag: String -> change(filter.toggleTag(tag)) } },
+                        onOpen = { onOpen(it) },
+                        last = closes && index == occurrences.lastIndex,
+                    ) else AgendaRow(
                         it, today, leading, keywordColors.of(it.entry),
                         onKeyword = onFilterChange?.let { change -> { keyword: String -> change(filter.toggleKeyword(keyword)) } },
                         onTag = onFilterChange?.let { change -> { tag: String -> change(filter.toggleTag(tag)) } },
                         onOpen = { onOpen(it) },
                     )
                 }
-            rows(listed)
+            rows(listed, closes = folded.isEmpty())
             if (folded.isNotEmpty()) {
                 // Above what it folds, so it stays where it was tapped: under them, folding a long
                 // backlog took away the rows the list was scrolled to, and left it days past today.
                 item(key = "overdue-older") {
-                    OlderOverdueRow(folded.size, shown = showOlderOverdue) { showOlderOverdue = !showOlderOverdue }
+                    Box(Modifier.agendaGroup(theme, if (showOlderOverdue) GroupPart.Middle else GroupPart.Bottom)) {
+                        OlderOverdueRow(folded.size, shown = showOlderOverdue) { showOlderOverdue = !showOlderOverdue }
+                    }
                 }
-                if (showOlderOverdue) rows(folded)
+                if (showOlderOverdue) rows(folded, closes = true)
             }
         }
         if (report.isNotEmpty()) {

@@ -66,7 +66,7 @@ internal fun FileLinkSettings(mappings: List<FileLinkMapping>, onChange: (List<F
         fun update(changed: FileLinkMapping) = onChange(mappings.mapIndexed { i, m -> if (i == row) changed else m })
         FileLinkMappingRow(
             from = { modifier ->
-                OutlinedTextField(
+                ThemedTextField(
                     modifier = modifier,
                     value = mapping.from,
                     onValueChange = { update(mapping.copy(from = it)) },
@@ -77,7 +77,7 @@ internal fun FileLinkSettings(mappings: List<FileLinkMapping>, onChange: (List<F
             },
             to = { modifier ->
                 if (pickFolder != null) {
-                    OutlinedButton(modifier = modifier, onClick = { choosingFor = row; pickFolder() }) {
+                    ThemedOutlinedButton(modifier = modifier, onClick = { choosingFor = row; pickFolder() }) {
                         Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -87,7 +87,7 @@ internal fun FileLinkSettings(mappings: List<FileLinkMapping>, onChange: (List<F
                         )
                     }
                 } else {
-                    OutlinedTextField(
+                    ThemedTextField(
                         modifier = modifier,
                         value = mapping.to,
                         onValueChange = { update(mapping.copy(to = it)) },
@@ -100,7 +100,7 @@ internal fun FileLinkSettings(mappings: List<FileLinkMapping>, onChange: (List<F
             onRemove = { onChange(mappings.filterIndexed { i, _ -> i != row }) },
         )
     }
-    TextButton(onClick = { onChange(mappings + FileLinkMapping("", "")) }) {
+    ThemedTextButton(onClick = { onChange(mappings + FileLinkMapping("", "")) }) {
         Text(stringResource(Res.string.settings_add_folder))
     }
 }

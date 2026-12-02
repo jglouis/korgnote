@@ -71,6 +71,7 @@
     <string name="notes_type_title">Type a title</string>
     <string name="notes_create">Create</string>
     <string name="notes_tags">Tags</string>
+    <string name="notes_tags_label">Tags:</string>
     <string name="notes_tags_placeholder">work ecam</string>
     <string name="notes_details">Note details</string>
     <string name="notes_me">Me</string>
@@ -131,6 +132,7 @@
     <string name="notes_folder_unreachable">Cannot use the notes folder: %1$s Edits are kept until it can be used again.</string>
     <string name="notes_sync_last">Last synced %1$s, at %2$s.</string>
     <string name="notes_sync_running">Syncing with the server…</string>
+    <string name="notes_sync_why">Why the server cannot be reached</string>
     <string name="notes_sync_tap">Tap to sync now.</string>
     <string name="notes_sync_never">Not synced yet. Tap to sync now.</string>
     <string name="notes_sync_age_now">now</string>

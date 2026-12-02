@@ -39,6 +39,7 @@ internal data class SettingsForm(
     val warningDaysText: String = "",
     val skipDeadlinePrewarningIfScheduled: Boolean = false,
     val wallpaperColors: Boolean = false,
+    val theme: AppTheme = AppTheme.Standard,
 ) {
     private val port: Int? get() = portText.toIntOrNull()
     private val lead: Int? get() = leadText.toIntOrNull()
@@ -92,6 +93,8 @@ internal data class SettingsForm(
         // In force from here on; what is already on screen is the caller's to bring up to date.
         OrgDefaults.settings = org
         repo.setWallpaperColors(wallpaperColors)
+        // Kept here; put in force by the screen, last, since that draws it afresh.
+        repo.setTheme(theme.takeUnless { it == AppTheme.Standard }?.name)
         WallpaperColors.on.value = wallpaperColors
         repo.setFileLinkMappings(
             fileLinks.filter { it.from.isNotBlank() }.map { FileLinkMapping(it.from.trim(), it.to.trim()) },
@@ -121,6 +124,7 @@ internal data class SettingsForm(
                 warningDaysText = org.deadlineWarningDays.toString(),
                 skipDeadlinePrewarningIfScheduled = org.skipDeadlinePrewarningIfScheduled,
                 wallpaperColors = repo.getWallpaperColors(),
+                theme = AppTheme.named(repo.getTheme()),
             )
         }
     }

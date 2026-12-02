@@ -834,3 +834,29 @@ own `#+TODO:` kept reading `NEXT` as a word; marking it done wrote `CLOSED:` to 
 all of it held after a cold start. Compiled for iOS and the web, and not run there.
 **Not included** The other values of the prewarning option (`pre-scheduled`, a number of days),
 `org-agenda-skip-scheduled-if-done`, `org-agenda-todo-ignore-scheduled`, `org-agenda-start-on-weekday`.
+
+### T48 · Themes, and the wallpaper's colours
+**Why** The app had one look, Material's own in the app's colours. Two things were asked for: the
+colours Android picks from the wallpaper, which most apps on a phone take and this one did not; and
+other looks to choose from, after the designs of "Korgnote Terminal Theme".
+**Landed** Settings → *Appearance*: four themes besides the standard one — Terminal, Glass,
+Millennium, Classic — and, on Android 12 and on, *Colours from the wallpaper*, which gives the
+standard theme the system's colours and the others its accent. A theme is more than colours: each
+draws its own bars, tabs, buttons, menus, dialogs and fields (`ThemedChrome`, `ThemedControls`,
+`ThemedMenus`), the note's frames, headings, tables and blocks (`ThemedNote`), the calendar
+(`ThemedCalendar`), the side panel (`ThemedDrawer`), tags (`ThemedTags`), and the screens outside the
+tabs — the TODO list, the welcome, the table editor — with the bar under an element being edited
+(`ThemedPages`). The standard theme's own code stands beside them untouched: each of these hands back
+to Material for it. What means something keeps its colour in every theme: TODO keywords, tags, links.
+The README shows each, under *Themes*.
+**Verified** `AppThemeTest` (a theme saved is kept and drawn; what the screens remember comes through
+the change), `ElementFramesTest`, `ThemedDialogButtonsTest`. `ThemeGalleryTest` draws ten screens in
+each theme on the sample notes, to be looked at: it asserts nothing. A review of the branch drew some
+fifty more in each, which is how the screens the themes had not reached were found, with nine
+defects; both are fixed. On a Samsung A52s with made-up notes: the note, the calendar and its TODO
+list, the editing bar, the table editor, the side panels and the welcome screens, in the themes; a
+change of theme with a note scrolled down, which keeps its place; the status bar's icons over each
+screen. Compiled for iOS and the web, and their tests run there; no theme was looked at on either.
+**Not included** The inside of the date and time pickers, which is Material's in every theme. The
+home-screen widgets, which take the wallpaper's colours and no theme. A title bar over Search and
+Settings in Millennium and Classic, which have the status bar's strip alone.

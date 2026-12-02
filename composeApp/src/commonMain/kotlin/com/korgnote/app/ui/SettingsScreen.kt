@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.EditNote
@@ -36,7 +38,6 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,13 +58,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.korgnote.app.data.DevicePairing
@@ -137,6 +139,7 @@ import korgnote.composeapp.generated.resources.settings_tour_subtitle
 import korgnote.composeapp.generated.resources.settings_wallpaper_colours
 import korgnote.composeapp.generated.resources.settings_wallpaper_colours_hint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -178,7 +181,15 @@ fun SettingsScreen(
     val changed = stored != null && form != stored
     var error by remember { mutableStateOf<StringResource?>(null) }
     var saving by remember { mutableStateOf(false) }
-    var saved by remember { mutableStateOf(false) }
+    // Kept through the screen being drawn afresh, which saving another theme does.
+    var saved by rememberSaveable { mutableStateOf(false) }
+    // "Saved" shows briefly in place of the button.
+    LaunchedEffect(saved) {
+        if (saved) {
+            delay(1200.milliseconds)
+            saved = false
+        }
+    }
 
     LaunchedEffect(Unit) {
         form = SettingsForm.load(repo)
@@ -196,10 +207,9 @@ fun SettingsScreen(
                 stored = toSave
                 saved = true
                 onSaved?.invoke()
+                // Last: the screen is drawn afresh in the new theme, this form with it.
+                AppThemes.chosen = toSave.theme
             } finally {
-                // "Saved" shows briefly in place of the button.
-                kotlinx.coroutines.delay(1200.milliseconds)
-                saved = false
                 saving = false
             }
         }
@@ -228,7 +238,7 @@ fun SettingsScreen(
                 RemindersSection(form, { form = it }, onNotificationsAllowed)
                 NewNotesSection(form) { form = it }
                 OrgSection(form) { form = it }
-                if (wallpaperColorsAvailable) AppearanceSection(form) { form = it }
+                AppearanceSection(form) { form = it }
 
                 SettingsSection(
                     icon = Icons.Filled.Palette,
@@ -252,7 +262,7 @@ fun SettingsScreen(
                         title = stringResource(Res.string.settings_tour),
                         subtitle = stringResource(Res.string.settings_tour_subtitle),
                     ) {
-                        OutlinedButton(onClick = onTour) { Text(stringResource(Res.string.settings_tour_open)) }
+                        ThemedOutlinedButton(onClick = onTour) { Text(stringResource(Res.string.settings_tour_open)) }
                     }
                 }
                 // Room to scroll the last field out from under the button.
@@ -270,7 +280,17 @@ fun SettingsScreen(
                 }
             }
             AnimatedVisibility(visible = changed || saved, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
-                ExtendedFloatingActionButton(
+                // The theme's own button where it has one: Material's floats on a rounded tile of its own.
+                if (LocalAppTheme.current != AppTheme.Standard) ChromeButton(
+                    onClick = { if (!saving) save() },
+                    modifier = Modifier.height(48.dp),
+                    prominent = true,
+                    contentPadding = PaddingValues(horizontal = 18.dp),
+                ) {
+                    Icon(if (saved) Icons.Filled.Check else Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (saved) Res.string.saved else Res.string.save), fontWeight = FontWeight.Bold)
+                } else ExtendedFloatingActionButton(
                     onClick = { if (!saving) save() },
                     icon = { Icon(if (saved) Icons.Filled.Check else Icons.Filled.Save, contentDescription = null) },
                     text = { Text(stringResource(if (saved) Res.string.saved else Res.string.save)) },
@@ -304,7 +324,7 @@ private fun NotesSourceSection(
         trailing = { if (notesSource != NotesSource.Server) serverStatus() },
     ) {
         if (notesSource == NotesSource.WebDav) syncStatus()
-        OutlinedButton(onClick = onChangeNotesSource) { Text(stringResource(Res.string.settings_change_notes_source)) }
+        ThemedOutlinedButton(onClick = onChangeNotesSource) { Text(stringResource(Res.string.settings_change_notes_source)) }
     }
 }
 
@@ -348,14 +368,14 @@ private fun ServerSection(
                     if (canPair) Res.string.settings_local_server_when_unpaired else Res.string.settings_local_server_this_page,
                 ),
             )
-            OutlinedTextField(
+            ThemedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = form.host,
                 onValueChange = { onChange(form.copy(host = it)) },
                 label = { Text(stringResource(Res.string.settings_host)) },
                 singleLine = true,
             )
-            OutlinedTextField(
+            ThemedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = form.portText,
                 onValueChange = { onChange(form.copy(portText = it.filter { ch -> ch.isDigit() })) },
@@ -372,12 +392,12 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
     var pickingDigestTime by remember { mutableStateOf(false) }
     if (pickingDigestTime) {
         val state = rememberTimePickerState(initialHour = form.digestTime.hour, initialMinute = form.digestTime.minute, is24Hour = true)
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { pickingDigestTime = false },
             title = { Text(stringResource(Res.string.settings_digest_at)) },
-            text = { TimePicker(state = state) },
+            text = { DialogCentered { TimePicker(state = state) } },
             confirmButton = {
-                TextButton(onClick = {
+                ThemedTextButton(onClick = {
                     onChange(form.copy(digestTime = LocalTime(state.hour, state.minute)))
                     pickingDigestTime = false
                 }) { Text(stringResource(Res.string.ok)) }
@@ -400,7 +420,7 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                     )
-                    OutlinedButton(onClick = { notifications.request { granted -> if (granted) onNotificationsAllowed() } }) {
+                    ThemedOutlinedButton(onClick = { notifications.request { granted -> if (granted) onNotificationsAllowed() } }) {
                         Text(stringResource(Res.string.settings_allow_notifications))
                     }
                 }
@@ -408,7 +428,7 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
         }
         SwitchRow(stringResource(Res.string.settings_remind_before), form.remindersOn) { onChange(form.copy(remindersOn = it)) }
         if (form.remindersOn) {
-            OutlinedTextField(
+            ThemedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = form.leadText,
                 onValueChange = { onChange(form.copy(leadText = it.filter { ch -> ch.isDigit() }.take(4))) },
@@ -418,7 +438,7 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
         }
         SwitchRow(stringResource(Res.string.settings_digest), form.digestOn) { onChange(form.copy(digestOn = it)) }
         if (form.digestOn) {
-            OutlinedButton(onClick = { pickingDigestTime = true }) {
+            ThemedOutlinedButton(onClick = { pickingDigestTime = true }) {
                 Icon(Icons.Filled.Schedule, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(Res.string.settings_at_time, form.digestTime.hhmm()))
             }
@@ -426,14 +446,19 @@ private fun RemindersSection(form: SettingsForm, onChange: (SettingsForm) -> Uni
     }
 }
 
-/** The app's colours or the wallpaper's: only where Android has wallpaper colours to give. */
+/**
+ * The app's theme, and whether its colours are its own or the wallpaper's — all of them for the
+ * standard theme, the accent for the others: that only where Android has wallpaper colours to give.
+ */
 @Composable
 private fun AppearanceSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
     SettingsSection(
-        icon = Icons.Filled.Wallpaper,
+        icon = Icons.Filled.Brush,
         title = stringResource(Res.string.settings_appearance),
         subtitle = stringResource(Res.string.settings_appearance_subtitle),
     ) {
+        ThemeSettings(form.theme) { onChange(form.copy(theme = it)) }
+        if (!wallpaperColorsAvailable) return@SettingsSection
         var explained by remember { mutableStateOf(false) }
         val title = stringResource(Res.string.settings_wallpaper_colours)
         SectionDivider()
@@ -444,7 +469,7 @@ private fun AppearanceSection(form: SettingsForm, onChange: (SettingsForm) -> Un
             open = explained,
             onInfo = { explained = !explained },
             switch = {
-                Switch(
+                ThemedSwitch(
                     checked = form.wallpaperColors,
                     onCheckedChange = { onChange(form.copy(wallpaperColors = it)) },
                     modifier = Modifier.semantics { contentDescription = title },
@@ -461,7 +486,7 @@ private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit
         title = stringResource(Res.string.settings_new_notes),
         subtitle = stringResource(Res.string.settings_new_notes_subtitle),
     ) {
-        OutlinedTextField(
+        ThemedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.newNotesFolder,
             onValueChange = { onChange(form.copy(newNotesFolder = it)) },
@@ -469,7 +494,7 @@ private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit
             placeholder = { Text("inbox") },
             singleLine = true,
         )
-        OutlinedTextField(
+        ThemedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.dailyFolder,
             onValueChange = { onChange(form.copy(dailyFolder = it)) },
@@ -477,19 +502,19 @@ private fun NewNotesSection(form: SettingsForm, onChange: (SettingsForm) -> Unit
             placeholder = { Text(NoteTemplateSettings.DEFAULT_DAILY_FOLDER) },
             singleLine = true,
         )
-        OutlinedTextField(
+        ThemedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.author,
             onValueChange = { onChange(form.copy(author = it)) },
             label = { Text(stringResource(Res.string.author)) },
             singleLine = true,
         )
-        OutlinedTextField(
+        ThemedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.extraHeader,
             onValueChange = { onChange(form.copy(extraHeader = it)) },
             label = { Text(stringResource(Res.string.settings_extra_header)) },
-            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = ThemeFonts.monospace),
             minLines = 2,
         )
         Hint(stringResource(Res.string.settings_header_note))
@@ -535,12 +560,12 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
 
         SectionDivider()
         option("org-todo-keywords", Res.string.settings_org_todo_keywords, Res.string.settings_org_todo_keywords_hint) { title ->
-            OutlinedTextField(
+            ThemedTextField(
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
                 value = form.todoKeywords,
                 onValueChange = { onChange(form.copy(todoKeywords = it)) },
-                placeholder = { Text("TODO | DONE", fontFamily = FontFamily.Monospace) },
-                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                placeholder = { Text("TODO | DONE", fontFamily = ThemeFonts.monospace) },
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = ThemeFonts.monospace),
             )
         }
 
@@ -556,7 +581,7 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
                     SegmentedButton(
                         selected = form.logDone == kind,
                         onClick = { onChange(form.copy(logDone = kind)) },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = choices.size),
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = choices.size, baseShape = segmentBaseShape()),
                     ) { Text(stringResource(label)) }
                 }
             }
@@ -564,7 +589,7 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
 
         SectionDivider()
         option("org-deadline-warning-days", Res.string.settings_org_warning_days, Res.string.settings_org_warning_days_hint) { title ->
-            OutlinedTextField(
+            ThemedTextField(
                 modifier = Modifier.width(120.dp).semantics { contentDescription = title },
                 value = form.warningDaysText,
                 onValueChange = { onChange(form.copy(warningDaysText = it.filter { ch -> ch.isDigit() }.take(3))) },
@@ -579,7 +604,7 @@ private fun OrgSection(form: SettingsForm, onChange: (SettingsForm) -> Unit) {
             Res.string.settings_org_skip_prewarning,
             Res.string.settings_org_skip_prewarning_hint,
             switch = {
-                Switch(
+                ThemedSwitch(
                     checked = form.skipDeadlinePrewarningIfScheduled,
                     onCheckedChange = { onChange(form.copy(skipDeadlinePrewarningIfScheduled = it)) },
                     modifier = Modifier.semantics { contentDescription = skipTitle },
@@ -648,7 +673,7 @@ private fun OrgVariable(variable: String) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = MaterialTheme.shapes.extraSmall) {
         Text(
             variable,
-            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = ThemeFonts.monospace),
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
@@ -666,27 +691,37 @@ private fun SettingsSection(
     trailing: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val theme = LocalAppTheme.current
+    Column(Modifier.fillMaxWidth().themedPanel(theme, MaterialTheme.colorScheme, MaterialTheme.shapes.large)) {
+        Row(
+            Modifier.fillMaxWidth().themedPanelHeader(theme).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The icon on a disc of the accent, where the theme has round things; bare otherwise.
+            if (theme == AppTheme.Standard || theme == AppTheme.Glass) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape, modifier = Modifier.size(40.dp)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    subtitle?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                trailing()
+            } else {
+                Icon(icon, contentDescription = null, tint = panelTitleColor())
             }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = panelTitleColor(),
+                    fontWeight = if (theme == AppTheme.Standard || theme == AppTheme.Glass) null else FontWeight.Bold,
+                )
+                subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            trailing()
+        }
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             content()
         }
     }
@@ -703,7 +738,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, modifier = Modifier.weight(1f).padding(end = 16.dp), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = null)
+        ThemedSwitch(checked = checked, onCheckedChange = null)
     }
 }
 

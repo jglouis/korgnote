@@ -1,5 +1,6 @@
 package com.korgnote.app
 
+import com.korgnote.app.ui.ThemedSaveButton
 import kotlinx.datetime.LocalDateTime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -61,37 +62,25 @@ internal fun NotesAppState.StatusIcons() {
 /** The tabs, down the side of a window wide enough to spare it. */
 @Composable
 internal fun NotesAppState.NotesRail(safeInsets: WindowInsets) {
-    NavigationRail(windowInsets = safeInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)) {
-        BottomItem.entries.forEach { item ->
-            NavigationRailItem(
-                selected = selectedScreen == item,
-                onClick = { selectTab(item) },
-                icon = { Icon(item.getIconRes(), contentDescription = item.getLabel()) },
-                label = { Text(item.getLabel()) },
-                // Kept while editing where there is the height for it, unlike the
-                // bottom bar, so the note does not shift sideways; tabs still do
-                // not switch mid-edit.
-                enabled = vm.editor.editingIndex == null,
-                alwaysShowLabel = true,
-            )
-        }
-    }
+    ThemedNavigationRail(
+        tabs = BottomItem.entries.map { NavigationTab(it.getLabel(), it.getIconRes()) },
+        selected = selectedScreen.ordinal,
+        onSelect = { selectTab(BottomItem.entries[it]) },
+        // Kept while editing where there is the height for it, unlike the bottom bar, so the note
+        // does not shift sideways; tabs still do not switch mid-edit.
+        enabled = vm.editor.editingIndex == null,
+        windowInsets = safeInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
+    )
 }
 
 /** Over the note: its name, and the way to the drawer. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NotesAppState.NotesTopBar(rail: Boolean, safeInsets: WindowInsets, statusIcons: @Composable () -> Unit) {
-    TopAppBar(
+    ThemedTopBar(
         // The note is what the screen is about: the tab it is on already
         // shows in the navigation.
-        title = {
-            Text(
-                vm.note.path?.substringAfterLast('/') ?: BottomItem.FILE.getLabel(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+        title = vm.note.path?.substringAfterLast('/') ?: BottomItem.FILE.getLabel(),
         windowInsets = if (rail) {
             safeInsets.only(WindowInsetsSides.Top + WindowInsetsSides.End)
         } else {
@@ -121,7 +110,7 @@ internal fun NotesAppState.NotesFloatingButtons() {
     // files' drawer, which is about notes, not dates.
     if (selectedScreen == BottomItem.CALENDAR) {
         // A calendar with a plus, not the plus alone, which on File adds a heading.
-        FloatingActionButton(onClick = { capturingEvent = true }) {
+        ThemedFab(onClick = { capturingEvent = true }) { container ->
             Box(Modifier.size(28.dp)) {
                 Icon(
                     Icons.Filled.CalendarToday,
@@ -134,7 +123,7 @@ internal fun NotesAppState.NotesFloatingButtons() {
                     modifier = Modifier
                         .size(15.dp)
                         .align(Alignment.BottomEnd)
-                        .background(FloatingActionButtonDefaults.containerColor, CircleShape),
+                        .background(container, CircleShape),
                 )
             }
         }
@@ -155,7 +144,8 @@ internal fun NotesAppState.NotesFloatingButtons() {
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
             ) {
-                SmallFloatingActionButton(
+                ThemedFab(
+                    small = true,
                     onClick = {
                         scope.launch {
                             val last = documentListState.layoutInfo.totalItemsCount - 1
@@ -176,7 +166,7 @@ internal fun NotesAppState.NotesFloatingButtons() {
                     )
                 }
             }
-            FloatingActionButton(onClick = { vm.editor.addAtEnd() }) {
+            ThemedFab(onClick = { vm.editor.addAtEnd() }, adds = stringResource(Res.string.app_add_heading_at_end)) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.app_add_heading_at_end))
             }
         }
@@ -201,12 +191,11 @@ internal fun NotesAppState.NotesBottomBar(wide: Boolean, safeInsets: WindowInset
             IconButton(onClick = { vm.editor.cancel() }) {
                 Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.app_discard_element))
             }
-            FilledIconButton(
+            ThemedSaveButton(
                 onClick = { scope.launch { vm.editor.commit() } },
+                contentDescription = stringResource(Res.string.app_save_element),
                 modifier = Modifier.padding(end = 4.dp),
-            ) {
-                Icon(Icons.Filled.Save, contentDescription = stringResource(Res.string.app_save_element))
-            }
+            )
         }
     } else if (WindowInsets.ime.getBottom(LocalDensity.current) == 0) Column {
         // A running clock, on every tab, just above the tabs; on a wide window,
@@ -228,21 +217,10 @@ internal fun NotesAppState.NotesBottomBar(wide: Boolean, safeInsets: WindowInset
             },
             modifier = if (wide) Modifier.windowInsetsPadding(safeInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.End)) else Modifier,
         )
-        if (!wide) NavigationBar {
-        BottomItem.entries.forEach { item ->
-            NavigationBarItem(
-                selected = selectedScreen == item,
-                onClick = { selectTab(item) },
-                icon = {
-                    Icon(
-                        item.getIconRes(),
-                        contentDescription = item.getLabel()
-                    )
-                },
-                label = { Text(item.getLabel()) },
-                alwaysShowLabel = true
-            )
-        }
-        }
+        if (!wide) ThemedNavigationBar(
+            tabs = BottomItem.entries.map { NavigationTab(it.getLabel(), it.getIconRes()) },
+            selected = selectedScreen.ordinal,
+            onSelect = { selectTab(BottomItem.entries[it]) },
+        )
     }
 }

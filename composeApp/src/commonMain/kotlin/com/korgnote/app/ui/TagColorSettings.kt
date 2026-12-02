@@ -54,7 +54,7 @@ fun TagColorSettings(knownTags: List<String>, chosen: Map<String, Int>, onChange
         shown.forEach { tag -> TagSuggestionChip(tag, colorOverride = colorFor(tag, chosen)) { picking = tag } }
     }
     if (tags.size > SHOWN_AT_FIRST) {
-        TextButton(onClick = { showAll = !showAll }) {
+        ThemedTextButton(onClick = { showAll = !showAll }) {
             Text(
                 if (showAll) stringResource(Res.string.settings_show_fewer_tags)
                 else stringResource(Res.string.settings_show_all_tags, tags.size),
@@ -63,7 +63,7 @@ fun TagColorSettings(knownTags: List<String>, chosen: Map<String, Int>, onChange
     }
 
     picking?.let { tag ->
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { picking = null },
             title = { Text(tag) },
             text = {
@@ -87,7 +87,7 @@ fun TagColorSettings(knownTags: List<String>, chosen: Map<String, Int>, onChange
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                ThemedTextButton(onClick = {
                     onChange(chosen - tag)
                     picking = null
                 }) { Text(stringResource(Res.string.settings_colour_from_name)) }

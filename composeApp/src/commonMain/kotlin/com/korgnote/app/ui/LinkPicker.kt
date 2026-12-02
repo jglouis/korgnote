@@ -73,12 +73,12 @@ fun LinkPickerDialog(
     val shown = remember(targets, query) { targets.matching(query, currentPath) }
     val focus = rememberAutoFocus()
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title ?: stringResource(Res.string.notes_link_to)) },
         text = {
             Column {
-                OutlinedTextField(
+                ThemedTextField(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text(stringResource(Res.string.notes_link_query_placeholder)) },
@@ -113,7 +113,7 @@ fun LinkPickerDialog(
             }
         },
         confirmButton = {
-            if (onTypeLink != null) TextButton(onClick = onTypeLink) { Text(stringResource(Res.string.notes_link_web_or_file)) }
+            if (onTypeLink != null) ThemedTextButton(onClick = onTypeLink) { Text(stringResource(Res.string.notes_link_web_or_file)) }
         },
         dismissButton = { CancelButton(onDismiss) },
     )

@@ -1,5 +1,6 @@
 package com.korgnote.app.ui
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -109,7 +109,7 @@ fun ConflictStatusIcon(conflicts: Map<String, List<String>>, onOpen: (path: Stri
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        ThemedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Text(
                 stringResource(Res.string.notes_conflict_menu_title),
                 style = MaterialTheme.typography.labelMedium,
@@ -117,7 +117,7 @@ fun ConflictStatusIcon(conflicts: Map<String, List<String>>, onOpen: (path: Stri
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             )
             for ((path, copies) in conflicts.entries.sortedBy { it.key }) {
-                DropdownMenuItem(
+                ThemedDropdownMenuItem(
                     text = { Text(if (copies.size == 1) path else stringResource(Res.string.notes_conflict_versions, path, copies.size)) },
                     onClick = { open = false; onOpen(path) },
                 )
@@ -196,11 +196,11 @@ fun ConflictBanner(
                 style = MaterialTheme.typography.bodySmall,
             )
             FlowRow(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = onCompare) { Text(stringResource(Res.string.notes_conflict_compare)) }
-                TextButton(onClick = if (viewingCopy) onUseCopy else onKeepNote) {
+                ThemedTextButton(onClick = onCompare) { Text(stringResource(Res.string.notes_conflict_compare)) }
+                ThemedTextButton(onClick = if (viewingCopy) onUseCopy else onKeepNote) {
                     Text(stringResource(if (viewingCopy) Res.string.notes_conflict_use_this else Res.string.notes_conflict_keep_this))
                 }
-                TextButton(onClick = if (viewingCopy) onKeepNote else onUseCopy) {
+                ThemedTextButton(onClick = if (viewingCopy) onKeepNote else onUseCopy) {
                     Text(stringResource(if (viewingCopy) Res.string.notes_conflict_discard_this else Res.string.notes_conflict_use_other))
                 }
             }
@@ -244,14 +244,7 @@ fun ConflictCompareDialog(
             Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp)) {
-                    Text(stringResource(Res.string.notes_conflict_compare_title), style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(12.dp))
+            val compared: @Composable ColumnScope.() -> Unit = {
                     LegendText(
                         stringResource(Res.string.notes_conflict_only_in_note, comparison.original.substringAfterLast('/'), keptSideName(keptSide)),
                         colors.note,
@@ -264,10 +257,10 @@ fun ConflictCompareDialog(
                     } else {
                         Text(stringResource(Res.string.notes_conflict_resolve_hint), style = MaterialTheme.typography.bodySmall)
                         FlowRow {
-                            TextButton(onClick = { choices.indices.forEach { choices[it] = ChunkChoice.Note } }) {
+                            ThemedTextButton(onClick = { choices.indices.forEach { choices[it] = ChunkChoice.Note } }) {
                                 Text(stringResource(Res.string.notes_conflict_all_note))
                             }
-                            TextButton(onClick = { choices.indices.forEach { choices[it] = ChunkChoice.Copy } }) {
+                            ThemedTextButton(onClick = { choices.indices.forEach { choices[it] = ChunkChoice.Copy } }) {
                                 Text(stringResource(Res.string.notes_conflict_all_copy))
                             }
                         }
@@ -290,11 +283,28 @@ fun ConflictCompareDialog(
                             color = MaterialTheme.colorScheme.outline,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) }
-                        TextButton(onClick = { onApply(choices.map { it!! }) }, enabled = left == 0) {
+                        ThemedTextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) }
+                        ThemedTextButton(onClick = { onApply(choices.map { it!! }) }, enabled = left == 0) {
                             Text(stringResource(Res.string.notes_conflict_apply))
                         }
                     }
+            }
+            if (LocalAppTheme.current == AppTheme.Standard) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp)) {
+                        Text(stringResource(Res.string.notes_conflict_compare_title), style = MaterialTheme.typography.headlineSmall)
+                        Spacer(Modifier.height(12.dp))
+                        compared()
+                    }
+                }
+            } else {
+                // The theme's own window, as its other dialogs are, laid out the same way.
+                Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+                    DialogWindow(title = { Text(stringResource(Res.string.notes_conflict_compare_title)) }, content = compared)
                 }
             }
         }
@@ -353,11 +363,11 @@ private fun ChunkChooser(chunk: ConflictChunk, choice: ChunkChoice?, colors: Dif
             }
         }
         if (choice is ChunkChoice.Edited) {
-            OutlinedTextField(
+            ThemedTextField(
                 value = choice.text,
                 onValueChange = { onChoose(ChunkChoice.Edited(it)) },
                 label = { Text(stringResource(Res.string.notes_conflict_edit_label)) },
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = ThemeFonts.monospace),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -366,7 +376,7 @@ private fun ChunkChooser(chunk: ConflictChunk, choice: ChunkChoice?, colors: Dif
 
 @Composable
 private fun ChoiceChip(label: StringResource, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(stringResource(label)) })
+    ThemedFilterChip(selected = selected, onClick = onClick, label = { Text(stringResource(label)) })
 }
 
 /** One line of a chunk; struck through and faded when the choice leaves it out. */
@@ -374,7 +384,7 @@ private fun ChoiceChip(label: StringResource, selected: Boolean, onClick: () -> 
 private fun DiffText(text: String, background: Color?, kept: Boolean) {
     Text(
         text,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = ThemeFonts.monospace,
         style = MaterialTheme.typography.bodySmall,
         textDecoration = if (kept) null else TextDecoration.LineThrough,
         modifier = Modifier

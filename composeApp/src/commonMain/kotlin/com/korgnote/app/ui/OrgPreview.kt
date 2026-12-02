@@ -91,7 +91,7 @@ private fun OrgEditorPreview(dark: Boolean) = PreviewSurface(dark) {
     var text by remember { mutableStateOf(OrgSampleDocument) }
     val headingColor = MaterialTheme.colorScheme.primary
     val transformation = remember(headingColor) { OrgSyntaxHighlightTransformation(headingColor) }
-    OutlinedTextField(
+    ThemedTextField(
         value = text,
         onValueChange = { text = it },
         modifier = Modifier.fillMaxWidth(),

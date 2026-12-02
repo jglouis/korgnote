@@ -18,14 +18,15 @@ import korgnote.composeapp.generated.resources.app_filter_files
 import korgnote.composeapp.generated.resources.app_filter_files_hint
 import korgnote.composeapp.generated.resources.app_new_note
 import korgnote.composeapp.generated.resources.app_todays_daily
+import korgnote.composeapp.generated.resources.notes_saved_searches
 import org.jetbrains.compose.resources.stringResource
 
 /** The drawer, which belongs to the tab whose button opens it: the note's lists the files, the search's its saved searches. */
 @Composable
 internal fun NotesAppState.NotesDrawerSheet() {
     val focusManager = LocalFocusManager.current
-    ModalDrawerSheet(modifier = Modifier.width(280.dp)) {
-        if (selectedScreen == BottomItem.SEARCH) {
+    if (selectedScreen == BottomItem.SEARCH) {
+        ThemedDrawerSheet(title = stringResource(Res.string.notes_saved_searches)) {
             SavedSearchList(
                 searches = vm.savedSearches.all,
                 onRun = { search ->
@@ -36,21 +37,27 @@ internal fun NotesAppState.NotesDrawerSheet() {
                 },
                 onRename = { dialog = NoteDialog.NamingSearch(it, renaming = true) },
                 onRemove = { vm.savedSearches.remove(it.query) },
-                modifier = Modifier.padding(8.dp),
             )
-        } else Column(modifier = Modifier.padding(8.dp)) {
+        }
+    } else {
+        ThemedDrawerSheet(
+            title = stringResource(Res.string.app_files),
             // What the drawer does besides opening notes, each a button that says what it does:
             // three bare icons in a row were not obvious, and more were coming.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(bottom = 4.dp),
-            ) {
-                DrawerAction(Icons.AutoMirrored.Filled.NoteAdd, stringResource(Res.string.app_new_note)) { dialog = NoteDialog.NewNote }
-                DrawerAction(Icons.Filled.Today, stringResource(Res.string.app_todays_daily)) { openToday() }
-            }
-            Text(
+            actions = {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (LocalAppTheme.current == AppTheme.Standard) 0.dp else 8.dp),
+                    modifier = Modifier.padding(bottom = if (LocalAppTheme.current == AppTheme.Standard) 4.dp else 10.dp),
+                ) {
+                    DrawerAction(Icons.AutoMirrored.Filled.NoteAdd, stringResource(Res.string.app_new_note)) { dialog = NoteDialog.NewNote }
+                    DrawerAction(Icons.Filled.Today, stringResource(Res.string.app_todays_daily)) { openToday() }
+                }
+            },
+        ) {
+            DrawerTitle(
                 stringResource(Res.string.app_files),
-                style = MaterialTheme.typography.titleMedium,
+                command = "ls ~/",
                 modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
             )
             // Above the filter, so it never scrolls away or filters out.
@@ -66,7 +73,7 @@ internal fun NotesAppState.NotesDrawerSheet() {
                 onUnpin = { vm.pins.toggle(it) },
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
+            ThemedTextField(
                 value = vm.search.filterQuery,
                 onValueChange = { vm.search.onFilterQueryChanged(it) },
                 label = { Text(stringResource(Res.string.app_filter_files)) },
@@ -94,19 +101,9 @@ internal fun NotesAppState.NotesDrawerSheet() {
                 onDeleteFile = { path ->
                     scope.launch { dialog = NoteDialog.DeletingNote(path, vm.noteFiles.hasUnsyncedChanges(path)) }
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).drawerWell()
             )
         }
-    }
-}
-
-/** One of the drawer's actions: an icon and what it does, as a button that looks like one. */
-@Composable
-private fun DrawerAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 

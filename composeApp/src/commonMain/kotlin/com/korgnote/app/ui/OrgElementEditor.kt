@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -42,7 +41,7 @@ internal fun OrgElementEditor(
     highlighting.fallbackKeywords = todoKeywords
     val interactionSource = remember { MutableInteractionSource() }
     val textStyle = LocalTextStyle.current.merge(
-        TextStyle(fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
+        TextStyle(fontFamily = ThemeFonts.monospace, color = MaterialTheme.colorScheme.onSurface)
     )
 
     val focusRequester = rememberAutoFocus(elementKey)

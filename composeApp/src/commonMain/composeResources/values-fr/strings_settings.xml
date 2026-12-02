@@ -50,7 +50,18 @@
     <string name="settings_appearance">Apparence</string>
     <string name="settings_appearance_subtitle">L’aspect de l’application sur cet appareil</string>
     <string name="settings_wallpaper_colours">Couleurs du fond d’écran</string>
-    <string name="settings_wallpaper_colours_hint">L’application et ses widgets prennent les couleurs qu’Android tire de votre fond d’écran. Les mots-clés TODO, les étiquettes et les liens gardent les leurs, et se lisent de même quel que soit le fond d’écran.</string>
+    <string name="settings_wallpaper_colours_hint">L’application et ses widgets prennent les couleurs qu’Android tire de votre fond d’écran : toutes dans le thème Standard, la couleur d’accent dans les autres. Les mots-clés TODO, les étiquettes et les liens gardent les leurs, et se lisent de même quel que soit le fond d’écran.</string>
+
+    <string name="theme_standard">Standard</string>
+    <string name="theme_standard_hint">Les couleurs de Material, claires ou sombres selon le système</string>
+    <string name="theme_terminal">Terminal</string>
+    <string name="theme_terminal_hint">Vert sur noir, dans une police à chasse fixe</string>
+    <string name="theme_glass">Verre</string>
+    <string name="theme_glass_hint">Des panneaux givrés sur un fond de couleurs douces</string>
+    <string name="theme_millennium">Millénium</string>
+    <string name="theme_millennium_hint">Barres de titre et des tâches, volets de tâches, comme les bureaux vers l’an 2000</string>
+    <string name="theme_classic">Classique</string>
+    <string name="theme_classic_hint">Fenêtres et boutons gris en relief, comme les bureaux des années 90</string>
 
     <string name="settings_tag_colours">Couleurs des étiquettes</string>
     <string name="settings_tag_colours_subtitle">Chaque étiquette tire sa couleur de son nom. Touchez-en une pour en choisir une autre ; ce choix reste sur cet appareil.</string>

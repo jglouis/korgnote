@@ -112,12 +112,12 @@ fun LinkEditorDialog(
         )
     }
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (edit.isNew) Res.string.notes_link_add else Res.string.notes_link_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                ThemedTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text(stringResource(Res.string.notes_link_label)) },
@@ -131,11 +131,11 @@ fun LinkEditorDialog(
                         LinkKind.NOTE to Res.string.notes_note,
                         LinkKind.FILE to Res.string.notes_link_file,
                     )) {
-                        FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(label)) })
+                        ThemedFilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(label)) })
                     }
                 }
                 when (kind) {
-                    LinkKind.WEB -> OutlinedTextField(
+                    LinkKind.WEB -> ThemedTextField(
                         value = address,
                         onValueChange = { address = it },
                         label = { Text(stringResource(Res.string.notes_link_address)) },
@@ -157,12 +157,12 @@ fun LinkEditorDialog(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { choosingNote = linkTargets() }) {
+                        ThemedTextButton(onClick = { choosingNote = linkTargets() }) {
                             Text(stringResource(if (noteShown == null) Res.string.notes_link_choose else Res.string.notes_link_change))
                         }
                     }
                     LinkKind.FILE -> Column {
-                        OutlinedTextField(
+                        ThemedTextField(
                             value = filePath,
                             onValueChange = {
                                 filePath = it
@@ -175,7 +175,7 @@ fun LinkEditorDialog(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         if (pickFile != null) {
-                            TextButton(onClick = pickFile) { Text(stringResource(Res.string.notes_link_choose_file)) }
+                            ThemedTextButton(onClick = pickFile) { Text(stringResource(Res.string.notes_link_choose_file)) }
                         }
                         fileProblem?.let {
                             Text(
@@ -190,7 +190,7 @@ fun LinkEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ThemedTextButton(
                 enabled = canSave,
                 onClick = {
                     when (kind) {
@@ -202,8 +202,8 @@ fun LinkEditorDialog(
             ) { Text(stringResource(Res.string.save)) }
         },
         dismissButton = {
-            Row {
-                if (!edit.isNew) TextButton(onClick = onRemove) { Text(stringResource(Res.string.notes_link_remove)) }
+            DismissButtons {
+                if (!edit.isNew) ThemedTextButton(onClick = onRemove) { Text(stringResource(Res.string.notes_link_remove)) }
                 CancelButton(onDismiss)
             }
         },

@@ -71,6 +71,7 @@
     <string name="notes_type_title">Saisissez un titre</string>
     <string name="notes_create">Créer</string>
     <string name="notes_tags">Étiquettes</string>
+    <string name="notes_tags_label">Étiquettes :</string>
     <string name="notes_tags_placeholder">travail ecam</string>
     <string name="notes_details">Détails de la note</string>
     <string name="notes_me">Moi</string>
@@ -131,6 +132,7 @@
     <string name="notes_folder_unreachable">Impossible d’utiliser le dossier des notes : %1$s Les modifications sont conservées jusqu’à ce qu’il soit de nouveau utilisable.</string>
     <string name="notes_sync_last">Dernière synchronisation %1$s, à %2$s.</string>
     <string name="notes_sync_running">Synchronisation avec le serveur…</string>
+    <string name="notes_sync_why">Pourquoi le serveur est injoignable</string>
     <string name="notes_sync_tap">Touchez pour synchroniser maintenant.</string>
     <string name="notes_sync_never">Pas encore synchronisé. Touchez pour synchroniser maintenant.</string>
     <string name="notes_sync_age_now">maint.</string>

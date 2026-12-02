@@ -36,7 +36,7 @@ internal fun EffortDialog(current: String?, onPick: (minutes: Int?) -> Unit, onD
     var typed by remember { mutableStateOf("") }
     val typedMinutes = effortMinutes(typed)?.takeIf { it > 0 }
     val currentMinutes = current?.let(::effortMinutes)
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.editor_effort_title)) },
         text = {
@@ -52,7 +52,7 @@ internal fun EffortDialog(current: String?, onPick: (minutes: Int?) -> Unit, onD
                         }
                     }
                 }
-                OutlinedTextField(
+                ThemedTextField(
                     value = typed,
                     onValueChange = { typed = it },
                     label = { Text(stringResource(Res.string.editor_effort_other)) },
@@ -61,14 +61,14 @@ internal fun EffortDialog(current: String?, onPick: (minutes: Int?) -> Unit, onD
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
                 if (current != null) {
-                    TextButton(onClick = { onPick(null) }, modifier = Modifier.padding(top = 8.dp)) {
+                    ThemedTextButton(onClick = { onPick(null) }, modifier = Modifier.padding(top = 8.dp)) {
                         Text(stringResource(Res.string.editor_remove_effort), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { typedMinutes?.let(onPick) }, enabled = typedMinutes != null) { Text(stringResource(Res.string.ok)) }
+            ThemedTextButton(onClick = { typedMinutes?.let(onPick) }, enabled = typedMinutes != null) { Text(stringResource(Res.string.ok)) }
         },
         dismissButton = { CancelButton(onDismiss) },
     )

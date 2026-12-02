@@ -8,8 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -251,7 +253,11 @@ private fun NotesAppState.NotesShell(
             // Edge to edge, the cutout and the three-button bar sit on a side in landscape; the
             // rail keeps the start one clear and the screen beside it the rest.
             val safeInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
-            Row {
+            val theme = LocalAppTheme.current
+            // In a theme of its own the calendar starts at the top of the window, with a bar of its
+            // own there as the note has, and frames its days itself.
+            val calendarOwnsFrame = theme != AppTheme.Standard && selectedScreen == BottomItem.CALENDAR
+            Row(Modifier.fillMaxSize().themeBackdrop(theme)) {
                 if (rail) {
                     NotesRail(safeInsets)
                 }
@@ -263,8 +269,9 @@ private fun NotesAppState.NotesShell(
                         ScaffoldDefaults.contentWindowInsets
                     },
                     snackbarHost = { SnackbarHost(snackbarHostState) },
+                    containerColor = if (theme == AppTheme.Glass) Color.Transparent else MaterialTheme.colorScheme.background,
                     topBar = {
-                        if (topBar) NotesTopBar(rail, safeInsets, statusIcons)
+                        if (topBar) NotesTopBar(rail, safeInsets, statusIcons) else if (!calendarOwnsFrame) StatusBarStrip()
                     },
                     floatingActionButton = {
                         NotesFloatingButtons()
@@ -290,11 +297,15 @@ private fun NotesAppState.NotesShell(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(paddingValues)
+                            .padding(if (calendarOwnsFrame) paddingValues.withoutTop() else paddingValues)
+                            .then(if (calendarOwnsFrame) Modifier else Modifier.contentWell(theme, note = selectedScreen == BottomItem.FILE))
                             // The calendar pads itself; above and below, as around an element being edited on a
                             // short screen, height is what is short.
                             .padding(
                                 when {
+                                    calendarOwnsFrame -> PaddingValues(0.dp)
+                                    // Where a theme frames each element of the note itself, its own margins.
+                                    selectedScreen == BottomItem.FILE && !editingShort && theme.notePadding() != null -> theme.notePadding()!!
                                     selectedScreen == BottomItem.CALENDAR -> PaddingValues(horizontal = 8.dp)
                                     editingShort -> PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                                     else -> PaddingValues(16.dp)
@@ -426,6 +437,11 @@ private fun NotesAppState.NotesShell(
                                         showNoteFromCalendar()
                                     },
                                     headerActions = statusIcons,
+                                    chromeInsets = if (calendarOwnsFrame) {
+                                        (if (rail) safeInsets else WindowInsets.systemBars).only(WindowInsetsSides.Top)
+                                    } else {
+                                        WindowInsets(0, 0, 0, 0)
+                                    },
                                     onOpenTodo = { todo ->
                                         vm.agenda.openTodo(todo)
                                         showNoteFromCalendar()
@@ -488,5 +504,16 @@ private fun OnBack(enabled: Boolean, onBack: () -> Unit) {
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = enabled,
         onBackCompleted = onBack,
+    )
+}
+
+/** These paddings but the top's, for a screen that starts at the top of the window with a bar of its own. */
+@Composable
+private fun PaddingValues.withoutTop(): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = calculateStartPadding(direction),
+        end = calculateEndPadding(direction),
+        bottom = calculateBottomPadding(),
     )
 }

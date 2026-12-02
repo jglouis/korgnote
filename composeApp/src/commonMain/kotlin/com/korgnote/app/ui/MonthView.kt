@@ -47,15 +47,17 @@ fun MonthView(
     val weeks = remember(anchorDate.year, anchorDate.month) { monthWeeks(anchorDate) }
     val keywordColors = rememberKeywordColors(agenda)
     val sizes = LocalCalendarSizes.current
+    val themed = LocalAppTheme.current != AppTheme.Standard
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth()) {
             for (d in DayOfWeek.entries) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                if (themed) ThemedWeekdayHeader(d.shortName().capitalised(), Modifier.weight(1f))
+                else Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text(d.shortName(), style = MaterialTheme.typography.labelMedium, fontSize = sizes.dayNumberFont, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
+        if (!themed) Spacer(Modifier.height(4.dp))
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             WeekRows(maxHeight, Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("monthWeeks")) {
                 for (dates in weeks) {
@@ -91,6 +93,8 @@ private fun MonthWeek(
     // A bar under the day numbers, with the gap above it.
     val sizes = LocalCalendarSizes.current
     val line = with(LocalDensity.current) { sizes.chipLine.toDp() } + 1.dp
+    val theme = LocalAppTheme.current
+    val outline = MaterialTheme.colorScheme.outlineVariant
     Box(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxSize()) {
             dates.forEachIndexed { col, date ->
@@ -100,6 +104,7 @@ private fun MonthWeek(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
+                        .monthCell(theme, isToday = date == today, inMonth = date.month == month, outline)
                         .padding(vertical = 1.dp)
                         .clickable { onDayClick(date) }
                         .testTag("monthDay-$date"),

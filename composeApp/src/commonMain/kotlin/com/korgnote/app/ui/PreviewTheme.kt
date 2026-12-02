@@ -27,7 +27,7 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 internal fun PreviewTheme(dark: Boolean, content: @Composable () -> Unit) {
-    KorgNoteTheme(dark = dark) {
+    KorgNoteTheme(theme = AppTheme.Standard, systemDark = dark) {
         Surface { content() }
     }
 }

@@ -8,3 +8,12 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 expect fun HideStatusBar(hidden: Boolean)
+
+/**
+ * Light or dark icons in the system's bars, to read over what the theme draws under them: the
+ * status bar's over the top of the screen, the navigation bar's over its foot. [fixedDark] is whether
+ * the theme is always dark or always light, null when it follows the system, for a platform whose
+ * bars can only follow the window's style.
+ */
+@Composable
+expect fun SystemBarIcons(lightStatusIcons: Boolean, lightNavigationIcons: Boolean, fixedDark: Boolean?)

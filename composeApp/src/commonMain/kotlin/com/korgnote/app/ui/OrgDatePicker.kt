@@ -1,5 +1,6 @@
 package com.korgnote.app.ui
 
+import korgnote.composeapp.generated.resources.editor_date
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -78,15 +79,16 @@ fun OrgDatePickerDialog(
     val pickedEnd = { shiftedEnd(initialTime, initialEndTime, pickedTime()) }
 
     when (step) {
-        PickerStep.DATE -> DatePickerDialog(
+        PickerStep.DATE -> ThemedDatePickerDialog(
             onDismissRequest = onDismiss,
+            title = stringResource(Res.string.editor_date),
             confirmButton = {
-                TextButton(onClick = { onPick(pickedDate(), initialTime, initialEndTime) }) { Text(stringResource(Res.string.ok)) }
+                ThemedTextButton(onClick = { onPick(pickedDate(), initialTime, initialEndTime) }) { Text(stringResource(Res.string.ok)) }
             },
             dismissButton = {
-                Row {
+                DismissButtons {
                     CancelButton(onDismiss)
-                    TextButton(onClick = { step = PickerStep.TIME }) {
+                    ThemedTextButton(onClick = { step = PickerStep.TIME }) {
                         Text(initialTime?.let { stringResource(Res.string.editor_at_time, timeRangeLabel(it, initialEndTime)) } ?: stringResource(Res.string.editor_add_time))
                     }
                 }
@@ -95,20 +97,20 @@ fun OrgDatePickerDialog(
             DatePicker(state = dateState)
         }
 
-        PickerStep.TIME -> AlertDialog(
+        PickerStep.TIME -> ThemedAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(pickedDate().toString()) },
-            text = { TimePicker(state = timeState) },
+            text = { DialogCentered { TimePicker(state = timeState) } },
             confirmButton = {
-                TextButton(onClick = { onPick(pickedDate(), pickedTime(), pickedEnd()) }) { Text(stringResource(Res.string.ok)) }
+                ThemedTextButton(onClick = { onPick(pickedDate(), pickedTime(), pickedEnd()) }) { Text(stringResource(Res.string.ok)) }
             },
             dismissButton = {
-                Row {
-                    TextButton(onClick = { step = PickerStep.DATE }) { Text(stringResource(Res.string.back)) }
+                DismissButtons {
+                    ThemedTextButton(onClick = { step = PickerStep.DATE }) { Text(stringResource(Res.string.back)) }
                     if (initialTime != null) {
-                        TextButton(onClick = { onPick(pickedDate(), null, null) }) { Text(stringResource(Res.string.editor_no_time)) }
+                        ThemedTextButton(onClick = { onPick(pickedDate(), null, null) }) { Text(stringResource(Res.string.editor_no_time)) }
                     }
-                    TextButton(onClick = { step = PickerStep.END }) {
+                    ThemedTextButton(onClick = { step = PickerStep.END }) {
                         Text(pickedEnd()?.let { stringResource(Res.string.editor_until_time, it.hhmm()) } ?: stringResource(Res.string.editor_add_end))
                     }
                 }
@@ -126,21 +128,21 @@ fun OrgDatePickerDialog(
                 is24Hour = true,
             )
             val end = LocalTime(endState.hour, endState.minute)
-            AlertDialog(
+            ThemedAlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(Res.string.editor_time_until, pickedDate().toString(), start.hhmm())) },
-                text = { TimePicker(state = endState) },
+                text = { DialogCentered { TimePicker(state = endState) } },
                 confirmButton = {
                     // An end before its start is not a range; Org would not read it as one.
-                    TextButton(enabled = end > start, onClick = { onPick(pickedDate(), start, end) }) {
+                    ThemedTextButton(enabled = end > start, onClick = { onPick(pickedDate(), start, end) }) {
                         Text(stringResource(Res.string.ok))
                     }
                 },
                 dismissButton = {
-                    Row {
-                        TextButton(onClick = { step = PickerStep.TIME }) { Text(stringResource(Res.string.back)) }
+                    DismissButtons {
+                        ThemedTextButton(onClick = { step = PickerStep.TIME }) { Text(stringResource(Res.string.back)) }
                         if (pickedEnd() != null) {
-                            TextButton(onClick = { onPick(pickedDate(), start, null) }) { Text(stringResource(Res.string.editor_no_end)) }
+                            ThemedTextButton(onClick = { onPick(pickedDate(), start, null) }) { Text(stringResource(Res.string.editor_no_end)) }
                         }
                     }
                 },

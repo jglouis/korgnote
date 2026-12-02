@@ -70,22 +70,22 @@ internal fun ElementMenu(
     onEffort: (() -> Unit)? = null,
 ) {
     @Composable
-    fun Item(label: String, action: (() -> Unit)?) = DropdownMenuItem(
+    fun Item(label: String, action: (() -> Unit)?) = ThemedDropdownMenuItem(
         text = { Text(label) },
         enabled = action != null,
         onClick = { onDismiss(); action?.invoke() },
     )
 
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (onAddHeadingBelow != null) {
-            DropdownMenuItem(
+            ThemedDropdownMenuItem(
                 text = { Text(stringResource(if (isPreamble) Res.string.editor_add_heading else Res.string.editor_add_heading_below)) },
                 onClick = { onDismiss(); onAddHeadingBelow() },
             )
         }
         // The preamble is not a heading, so there is nothing to put a child under.
         if (onAddSubheading != null && !isPreamble) {
-            DropdownMenuItem(
+            ThemedDropdownMenuItem(
                 text = { Text(stringResource(Res.string.editor_add_subheading)) },
                 onClick = { onDismiss(); onAddSubheading() },
             )
@@ -118,7 +118,7 @@ internal fun ElementMenu(
         }
         if (onDelete != null && !isPreamble) {
             HorizontalDivider()
-            DropdownMenuItem(
+            ThemedDropdownMenuItem(
                 text = { Text(stringResource(Res.string.editor_delete_heading), color = MaterialTheme.colorScheme.error) },
                 onClick = { onDismiss(); onDelete() },
             )
@@ -137,7 +137,7 @@ internal fun DeleteSectionDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.editor_delete_heading_title)) },
         text = {
@@ -151,7 +151,7 @@ internal fun DeleteSectionDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onDelete) { Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error) }
+            ThemedTextButton(onClick = onDelete) { Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { CancelButton(onDismiss) },
     )

@@ -61,9 +61,9 @@ fun SavedSearchList(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        Text(
+        DrawerTitle(
             stringResource(Res.string.notes_saved_searches),
-            style = MaterialTheme.typography.titleMedium,
+            command = "grep",
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
         )
         if (searches.isEmpty()) {
@@ -75,7 +75,7 @@ fun SavedSearchList(
             )
             return@Column
         }
-        LazyColumn {
+        LazyColumn(Modifier.drawerWell()) {
             items(searches, key = { it.query }) { search ->
                 SavedSearchRow(search, onRun, onRename, onRemove)
             }
@@ -96,6 +96,7 @@ private fun SavedSearchRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .drawerRow()
                 .combinedClickable(
                     onClick = { onRun(search) },
                     onLongClickLabel = stringResource(Res.string.notes_rename_or_remove),
@@ -104,7 +105,7 @@ private fun SavedSearchRow(
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Bookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            DrawerMarkIcon(DrawerMark.Search, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Column {
                 Text(search.name, style = MaterialTheme.typography.bodyMedium)
@@ -120,9 +121,9 @@ private fun SavedSearchRow(
                 }
             }
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(text = { Text(stringResource(Res.string.rename)) }, onClick = { menuOpen = false; onRename(search) })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.remove)) }, onClick = { menuOpen = false; onRemove(search) })
+        ThemedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.rename)) }, onClick = { menuOpen = false; onRename(search) })
+            ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.remove)) }, onClick = { menuOpen = false; onRemove(search) })
         }
     }
 }
@@ -142,12 +143,12 @@ fun SaveSearchDialog(
     var value by remember { mutableStateOf(TextFieldValue(name, TextRange(0, name.length))) }
     val focus = rememberAutoFocus()
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (renaming) Res.string.notes_rename_saved_search else Res.string.notes_save_search)) },
         text = {
             Column {
-                OutlinedTextField(
+                ThemedTextField(
                     value = value,
                     onValueChange = { value = it },
                     label = { Text(stringResource(Res.string.notes_name)) },
@@ -163,7 +164,7 @@ fun SaveSearchDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(value.text) }) { Text(stringResource(if (renaming) Res.string.rename else Res.string.save)) }
+            ThemedTextButton(onClick = { onSave(value.text) }) { Text(stringResource(if (renaming) Res.string.rename else Res.string.save)) }
         },
         dismissButton = { CancelButton(onDismiss) },
     )

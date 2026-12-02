@@ -1,6 +1,7 @@
 package com.korgnote.app.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -15,10 +16,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudQueue
@@ -38,18 +42,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.notes_sync_age_days
 import korgnote.composeapp.generated.resources.notes_sync_age_hours
 import korgnote.composeapp.generated.resources.notes_sync_age_minutes
 import korgnote.composeapp.generated.resources.notes_sync_age_now
+import korgnote.composeapp.generated.resources.notes_sync_why
 import korgnote.composeapp.generated.resources.notes_sync_ago_day
 import korgnote.composeapp.generated.resources.notes_sync_ago_days
 import korgnote.composeapp.generated.resources.notes_sync_ago_hours
@@ -123,6 +131,21 @@ fun ServerStatusIcon(
                 label = "sync state",
             ) { shown ->
                 Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    // A terminal says it in a character: in step, working, cut off, or not yet known.
+                    if (LocalAppTheme.current == AppTheme.Terminal) {
+                        Text(
+                            when (shown) {
+                                SyncState.SYNCING -> "~"
+                                SyncState.OFFLINE -> "!"
+                                SyncState.NEVER -> "?"
+                                SyncState.SYNCED -> "✓"
+                            },
+                            fontSize = 13.sp,
+                            color = if (shown == SyncState.OFFLINE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.semantics { contentDescription = description },
+                        )
+                        return@Box
+                    }
                     when (shown) {
                         SyncState.SYNCING -> SpinningSync(description)
                         SyncState.OFFLINE -> Icon(Icons.Filled.CloudOff, contentDescription = description)
@@ -148,9 +171,12 @@ fun ServerStatusIcon(
  * What [ServerStatusIcon] says on a long press, written out, for Settings: that is where one goes to
  * see whether the notes are in step with the server, so the answer should not need a gesture.
  *
- * When the last sync was comes first, on a line of its own. Why the server can't be reached comes
- * under it, smaller and fainter: being offline is expected, the app works without the server, and
- * the reason is only there for whoever wonders why the time is old.
+ * When the last sync was is on a line of its own. Why the server can't be reached opens under it
+ * from an information button at the line's end, as a setting's explanation does: being offline is
+ * expected, the app works without the server, and the reason is only there for whoever wonders why
+ * the time is old. Written out under the line by itself, it came and went with every try at
+ * reaching the server, a line or three at a time, and all of Settings below it moved up and down.
+ * The line is as tall with the button as without, for the same reason.
  *
  * A sync under way is only mentioned before the first one has got through: a save's push takes a
  * blink, and the line would flicker with every edit.
@@ -164,11 +190,31 @@ fun SyncStatusText(unreachable: String?, syncing: Boolean, lastSynced: Instant?,
         else -> stringResource(Res.string.settings_sync_never)
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // Kept open through the tries that follow: only a tap closes it, or the server answering.
+    var explained by rememberSaveable { mutableStateOf(false) }
+    // Closed for good once the server answers: left open, it opened by itself at the next outage.
+    LaunchedEffect(unreachable == null) { if (unreachable == null) explained = false }
     Column(modifier) {
-        Text(status, style = MaterialTheme.typography.bodySmall, color = muted)
-        if (unreachable != null && !syncing) {
+        Row(Modifier.heightIn(min = SYNC_LINE_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+            Text(status, style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.weight(1f))
+            if (unreachable != null) {
+                val why = stringResource(Res.string.notes_sync_why)
+                IconButton(onClick = { explained = !explained }, modifier = Modifier.size(SYNC_LINE_HEIGHT).semantics { contentDescription = why }) {
+                    Icon(
+                        if (explained) Icons.Filled.Info else Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = if (explained) MaterialTheme.colorScheme.primary else muted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+        AnimatedVisibility(visible = explained && unreachable != null) {
+            // The last reason there was, while it folds away once the server answers.
+            val reason = remember { mutableStateOf(unreachable.orEmpty()) }
+            if (unreachable != null) reason.value = unreachable
             Text(
-                unreachable,
+                reason.value,
                 style = MaterialTheme.typography.labelSmall,
                 color = muted.copy(alpha = 0.7f),
                 modifier = Modifier.padding(top = 2.dp),
@@ -176,6 +222,9 @@ fun SyncStatusText(unreachable: String?, syncing: Boolean, lastSynced: Instant?,
         }
     }
 }
+
+/** The height of the line the sync's state is written on, with or without its information button. */
+private val SYNC_LINE_HEIGHT = 32.dp
 
 /** The time now, brought up to date every [AGE_TICK] and whenever [lastSynced] changes. */
 @Composable

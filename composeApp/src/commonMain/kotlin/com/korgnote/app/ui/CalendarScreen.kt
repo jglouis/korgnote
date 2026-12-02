@@ -1,12 +1,12 @@
 package com.korgnote.app.ui
 
+import korgnote.composeapp.generated.resources.cal_go_to_date
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -54,6 +54,11 @@ fun CalendarScreen(
     onViewChanged: (CalendarMode, LocalDate) -> Unit = { _, _ -> },
     now: LocalDateTime? = null,
     headerActions: @Composable () -> Unit = {},
+    /**
+     * What the screen keeps clear of at its top when it starts at the top of the window, under the
+     * status bar: a theme of its own draws a bar there, as a note has one (see [ThemedCalendarHeader]).
+     */
+    chromeInsets: WindowInsets = WindowInsets(0, 0, 0, 0),
     /** Whether the notes are still being read, so that a day with nothing on it may yet have something. */
     stillReading: Boolean = false,
     /** What a long-press on an entry does to its heading — its clock, its keyword — and opening clocked time. */
@@ -131,17 +136,54 @@ fun CalendarScreen(
             onFilterChange = { filter = it },
             onBack = { todosOpen = false },
             onOpen = onOpenTodo,
-            modifier = modifier.background(MaterialTheme.colorScheme.surface).padding(8.dp),
+            // A theme's page has its bar under the status bar, and frames itself.
+            modifier = if (LocalAppTheme.current == AppTheme.Standard) modifier.background(screenBackground()).windowInsetsPadding(chromeInsets).padding(8.dp) else modifier,
+            insets = chromeInsets,
         )
         return@CompositionLocalProvider
     }
 
-    Column(modifier = modifier.background(MaterialTheme.colorScheme.surface).padding(8.dp)) {
-        CalendarHeader(
-            title = mode.title(anchorDate),
-            mode = mode,
-            filterActive = showDone || !filter.isEmpty,
-            onToday = {
+    // A theme of its own draws what is above the days, and the frame they sit in, its own way.
+    val theme = LocalAppTheme.current
+    val themed = theme != AppTheme.Standard
+    Column(modifier = modifier.background(screenBackground()).then(if (themed) Modifier else Modifier.padding(8.dp))) {
+        val title = mode.title(anchorDate)
+        // Its bars have less room for the period than a line to itself: this year goes without saying.
+        val shortTitle = if (anchorDate.year == today.year) title.removeSuffix(" ${today.year}") else title
+        val header: @Composable (onToday: () -> Unit) -> Unit = { onToday ->
+            if (themed) ThemedCalendarHeader(
+                title = when {
+                    theme != AppTheme.Terminal -> shortTitle
+                    // As typed at a prompt: `cal 10 2026`, and a range as a shell writes one.
+                    mode == CalendarMode.Month -> "cal ${anchorDate.month.number} ${anchorDate.year}"
+                    else -> shortTitle.replace(" – ", "..").replace("–", "..")
+                },
+                modes = CalendarMode.entries.map { it.label() },
+                selectedMode = mode.ordinal,
+                filterActive = showDone || !filter.isEmpty,
+                insets = chromeInsets,
+                onToday = onToday,
+                onPrevious = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                onMode = { show(CalendarMode.entries[it]) },
+                onPickDate = { pickingDate = true },
+                onFilter = { filtering = true },
+                actions = headerActions,
+            ) else CalendarHeader(
+                title = title,
+                mode = mode,
+                filterActive = showDone || !filter.isEmpty,
+                onToday = onToday,
+                onPrevious = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                onMode = { show(it) },
+                onPickDate = { pickingDate = true },
+                onFilter = { filtering = true },
+                actions = headerActions,
+            )
+        }
+        header(
+            {
                 // Slid to when today is a page away, or back to the middle; jumped to otherwise.
                 val near = (CALENDAR_MIDDLE_PAGE - 1..CALENDAR_MIDDLE_PAGE + 1).firstOrNull { page ->
                     val first = dateOf(page)
@@ -153,14 +195,8 @@ fun CalendarScreen(
                     else -> base = today
                 }
             },
-            onPrevious = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
-            onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
-            onMode = { show(it) },
-            onPickDate = { pickingDate = true },
-            onFilter = { filtering = true },
-            actions = headerActions,
         )
-        ActiveFilter(filter, onChange = { filter = it }, Modifier.padding(top = 4.dp))
+        ActiveFilter(filter, onChange = { filter = it }, Modifier.padding(top = 4.dp).then(if (themed) Modifier.padding(horizontal = 12.dp) else Modifier))
         if (pickingDate) {
             GoToDateDialog(
                 initial = anchorDate,
@@ -169,11 +205,11 @@ fun CalendarScreen(
             )
         }
 
-        Spacer(Modifier.height(8.dp))
+        if (!themed) Spacer(Modifier.height(8.dp))
 
         HorizontalPager(
             state = pager,
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f).calendarWell(theme, agenda = mode == CalendarMode.Agenda),
             verticalAlignment = Alignment.Top,
         ) { page ->
             val calendarMode = mode
@@ -255,6 +291,7 @@ private fun CalendarHeader(
     onFilter: () -> Unit,
     actions: @Composable () -> Unit,
 ) {
+    val theme = LocalAppTheme.current
     // A tap on the period picks a date to go to: a day, a month or a year away, without swiping
     // through everything between. The icon beside it says it is there to be tapped.
     val period: @Composable (Modifier) -> Unit = { modifier ->
@@ -265,7 +302,12 @@ private fun CalendarHeader(
                 .clickable(onClickLabel = stringResource(Res.string.cal_go_to_date), onClick = onPickDate)
                 .padding(vertical = 4.dp),
         ) {
-            Icon(Icons.Filled.CalendarMonth, contentDescription = null)
+            // A terminal's prompt in place of the icon.
+            if (theme == AppTheme.Terminal) {
+                Text("$", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            } else {
+                Icon(Icons.Filled.CalendarMonth, contentDescription = null)
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -282,7 +324,24 @@ private fun CalendarHeader(
         }
     }
     val navigation = @Composable {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // The theme's own buttons, as compact as the standard header's, which leaves the period room.
+        if (theme != AppTheme.Standard) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            ChromeButton(
+                onClick = onToday,
+                modifier = Modifier.height(36.dp),
+                prominent = theme == AppTheme.Classic,
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                val today = stringResource(Res.string.cal_today)
+                Text(if (theme == AppTheme.Terminal) today.lowercase() else today, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+            }
+            ChromeButton(onClick = onPrevious, modifier = Modifier.size(width = 32.dp, height = 36.dp), contentPadding = PaddingValues(0.dp)) {
+                Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(Res.string.cal_previous))
+            }
+            ChromeButton(onClick = onNext, modifier = Modifier.size(width = 32.dp, height = 36.dp), contentPadding = PaddingValues(0.dp)) {
+                Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(Res.string.cal_next))
+            }
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(Res.string.cal_today),
                 modifier = Modifier
@@ -308,15 +367,12 @@ private fun CalendarHeader(
         }
     }
     val modes: @Composable (Modifier) -> Unit = { modifier ->
-        Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (m in CalendarMode.entries) {
-                FilterChip(
-                    selected = mode == m,
-                    onClick = { onMode(m) },
-                    label = { Text(m.label()) }
-                )
-            }
-        }
+        ThemedModeTabs(
+            labels = CalendarMode.entries.map { it.label() },
+            selected = mode.ordinal,
+            onSelect = { onMode(CalendarMode.entries[it]) },
+            modifier = modifier,
+        )
     }
     // What the calendar leaves out, and done entries: one icon, which says when anything is hidden or
     // shown beyond the default. It replaced a ⋮ menu of two items that said neither.
@@ -361,14 +417,15 @@ private fun GoToDateDialog(initial: LocalDate, onPick: (LocalDate) -> Unit, onDi
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
     )
-    DatePickerDialog(
+    ThemedDatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onPick(state.selectedDateMillis?.toUtcDate() ?: initial) }) {
+            ThemedTextButton(onClick = { onPick(state.selectedDateMillis?.toUtcDate() ?: initial) }) {
                 Text(stringResource(Res.string.cal_go))
             }
         },
         dismissButton = { CancelButton(onDismiss) },
+        title = stringResource(Res.string.cal_go_to_date),
     ) {
         DatePicker(state = state)
     }
@@ -382,7 +439,14 @@ internal val OptionalCalendarTargetSaver = Saver<CalendarTarget?, String>(
     restore = { it.split(' ').let { (mode, date) -> CalendarTarget(CalendarMode.valueOf(mode), LocalDate.parse(date)) } },
 )
 
-private fun currentDateTime(): LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+/**
+ * The clock the calendar reads when it is not handed the time: the system's. Something to set only
+ * for drawing the whole app on a day of one's choosing, as the README's pictures are; a screen on
+ * its own is handed the time instead ([CalendarScreen]'s `now`).
+ */
+internal var calendarClock: () -> LocalDateTime = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()) }
+
+private fun currentDateTime(): LocalDateTime = calendarClock()
 
 @Composable
 private fun CalendarMode.label(): String = stringResource(

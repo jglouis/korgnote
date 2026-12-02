@@ -51,7 +51,18 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_appearance_subtitle">How the app looks on this device</string>
     <string name="settings_wallpaper_colours">Colours from the wallpaper</string>
-    <string name="settings_wallpaper_colours_hint">The app and its widgets take the colours Android picks from your wallpaper. TODO keywords, tags and links keep their own, so they read the same whatever the wallpaper.</string>
+    <string name="settings_wallpaper_colours_hint">The app and its widgets take the colours Android picks from your wallpaper: all of them in the Standard theme, the accent in the others. TODO keywords, tags and links keep their own, so they read the same whatever the wallpaper.</string>
+
+    <string name="theme_standard">Standard</string>
+    <string name="theme_standard_hint">Material’s colours, light or dark as the system is set</string>
+    <string name="theme_terminal">Terminal</string>
+    <string name="theme_terminal_hint">Green on black, in a monospaced font</string>
+    <string name="theme_glass">Glass</string>
+    <string name="theme_glass_hint">Frosted panes floating over soft colour</string>
+    <string name="theme_millennium">Millennium</string>
+    <string name="theme_millennium_hint">Title bars and a taskbar over task panes, after desktops around 2000</string>
+    <string name="theme_classic">Classic</string>
+    <string name="theme_classic_hint">Grey bevelled windows and buttons, after desktops of the 90s</string>
 
     <string name="settings_tag_colours">Tag colours</string>
     <string name="settings_tag_colours_subtitle">Each tag has a colour from its name. Tap one to choose another; it is kept on this device.</string>

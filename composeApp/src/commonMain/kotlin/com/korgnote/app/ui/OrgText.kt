@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -45,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -55,7 +58,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
@@ -218,7 +220,7 @@ private fun RenderNode(
         // Verbatim, as Org shows `: lines`: one line each, monospace, scrolling rather than wrapping.
         is OrgFixedWidth -> Text(
             text = node.contents.joinToString("\n"),
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ThemeFonts.monospace),
             softWrap = false,
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
         )
@@ -227,7 +229,7 @@ private fun RenderNode(
         is OrgLatexEnvironment -> Text(
             // Without the indent the whole environment shares, keeping what its body adds.
             text = node.lines.joinToString("\n").trimIndent(),
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ThemeFonts.monospace),
             softWrap = false,
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
         )
@@ -308,7 +310,12 @@ private fun RenderNode(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             } else if (!fileTags.isNullOrEmpty()) {
-                TagChips(fileTags, Modifier.padding(vertical = 2.dp))
+                // As a top heading's are, in a theme: they are the tags of all the note.
+                if (LocalAppTheme.current == AppTheme.Standard) {
+                    TagChips(fileTags, Modifier.padding(vertical = 2.dp))
+                } else {
+                    ThemedHeadingTags(fileTags, level = 1, Modifier.padding(vertical = 2.dp))
+                }
             } else if (keywords != null && (keywords.todo.isNotEmpty() || keywords.done.isNotEmpty())) {
                 TodoKeywordsView(keywords)
             } else if (title != null) {
@@ -379,7 +386,9 @@ private fun OrgHeading(node: OrgSection, todoConfig: OrgTodoConfig, onSetTodo: (
         3 -> typography.titleSmall
         else -> typography.bodyLarge
     }
-    val style = base.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    // A theme of its own writes its headings its own way: see [headingLook].
+    val look = headingLook(node.level)
+    val style = look?.style ?: base.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     var picking by remember { mutableStateOf(false) }
     var pickingPriority by remember { mutableStateOf(false) }
     val priorityEditing = LocalPriorityEditing.current
@@ -391,11 +400,14 @@ private fun OrgHeading(node: OrgSection, todoConfig: OrgTodoConfig, onSetTodo: (
     // with constraints so the tags can be held to a share of its width.
     BoxWithConstraints {
         val tagsMaxWidth = maxWidth * HEADING_TAGS_MAX_FRACTION
+        val tagsBelow = look?.tagsBelow == true && node.tags.isNotEmpty()
+        Column(Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(top = if (node.level == 1) 12.dp else 6.dp, bottom = 2.dp)
+            modifier = Modifier.fillMaxWidth().padding(look?.padding ?: PaddingValues(top = if (node.level == 1) 12.dp else 6.dp, bottom = 2.dp)),
         ) {
             val heading = buildAnnotatedString {
+                look?.prefix?.let { append(it) }
                 val todoColor = node.todo?.let { todoConfig.colorFor(it) }
                 if (!node.todo.isNullOrEmpty()) {
                     val keywordStyle = SpanStyle(color = todoColor ?: style.color)
@@ -436,29 +448,62 @@ private fun OrgHeading(node: OrgSection, todoConfig: OrgTodoConfig, onSetTodo: (
                 }
                 appendOrgInline(title, viewMode = true)
             }
-            Text(text = heading, style = style, modifier = Modifier.weight(1f, fill = false))
+            Text(
+                text = heading,
+                style = style,
+                modifier = Modifier.weight(1f, fill = false)
+                    .then(look?.titleBackground?.let { Modifier.background(it).padding(horizontal = 3.dp) } ?: Modifier),
+            )
             progress?.let { (cookie, value) ->
                 Spacer(Modifier.width(8.dp))
                 ProgressPill(value, percent = cookie.value.endsWith("%]"))
             }
-            if (node.tags.isNotEmpty()) {
-                Spacer(Modifier.width(8.dp))
+            if (node.tags.isNotEmpty() && !tagsBelow) {
+                Spacer(Modifier.width(if (look?.titleBackground != null) 2.dp else 8.dp))
                 // Wrapped onto more lines rather than laid out in one: in a single row, three tags
                 // took the width first and left the title a column a few letters wide.
-                TagChips(node.tags, Modifier.widthIn(max = tagsMaxWidth))
+                if (look != null) {
+                    ThemedHeadingTags(
+                        node.tags, node.level,
+                        Modifier.widthIn(max = tagsMaxWidth).then(look.titleBackground?.let { Modifier.background(it).padding(end = 3.dp) } ?: Modifier),
+                    )
+                } else {
+                    TagChips(node.tags, Modifier.widthIn(max = tagsMaxWidth))
+                }
             }
             // Where it happens, a tap away, without opening the property drawer to find the link.
             node.location()?.let { location ->
                 val uriHandler = LocalUriHandler.current
-                IconButton(onClick = { uriHandler.openUri(googleMapsUrl(location)) }, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        Icons.Filled.Place,
-                        contentDescription = stringResource(Res.string.editor_show_on_map, location),
-                        tint = OrgColors.link,
-                        modifier = Modifier.size(24.dp),
-                    )
+                // A theme sets its headings in a frame made to their line — a pane's band, a group
+                // box's rule — so there the pin takes a line's room and no more: as tall as the
+                // button, it pushed the title down out of its band. The button is as easy to hit
+                // as before: it reaches past the room it takes.
+                val line = look?.let { with(LocalDensity.current) { it.style.lineHeight.toDp() } }
+                if (line == null) {
+                    IconButton(onClick = { uriHandler.openUri(googleMapsUrl(location)) }, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            Icons.Filled.Place,
+                            contentDescription = stringResource(Res.string.editor_show_on_map, location),
+                            tint = OrgColors.link,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                } else {
+                    Box(Modifier.padding(start = 6.dp).size(line), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = { uriHandler.openUri(googleMapsUrl(location)) }, modifier = Modifier.requiredSize(40.dp)) {
+                            Icon(
+                                Icons.Filled.Place,
+                                contentDescription = stringResource(Res.string.editor_show_on_map, location),
+                                tint = OrgColors.link,
+                                modifier = Modifier.size(line.coerceAtMost(24.dp)),
+                            )
+                        }
+                    }
                 }
             }
+        }
+        if (look != null && look.below > 0.dp) Spacer(Modifier.height(look.below))
+        if (tagsBelow) ThemedHeadingTags(node.tags, node.level, Modifier.padding(bottom = 6.dp))
         }
         if (priorityEditing != null) {
             PriorityMenu(
@@ -536,9 +581,9 @@ fun PriorityMenu(
     onPick: (priority: OrgPriority?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         for (priority in priorities.range) {
-            DropdownMenuItem(
+            ThemedDropdownMenuItem(
                 text = { Text("[#${priority.text}]", color = OrgColors.priority, fontWeight = FontWeight.Bold) },
                 trailingIcon = if (priority == current) {
                     { Icon(Icons.Filled.Check, contentDescription = stringResource(Res.string.editor_current_priority)) }
@@ -547,7 +592,7 @@ fun PriorityMenu(
             )
         }
         HorizontalDivider()
-        DropdownMenuItem(
+        ThemedDropdownMenuItem(
             text = { Text(stringResource(Res.string.editor_no_priority)) },
             trailingIcon = if (current == null) {
                 { Icon(Icons.Filled.Check, contentDescription = stringResource(Res.string.editor_current_priority)) }
@@ -569,7 +614,7 @@ private fun TodoKeywordMenu(
     onPick: (keyword: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         TodoKeywordItems(current, todoConfig, onPick)
     }
 }
@@ -581,7 +626,7 @@ private fun TodoKeywordMenu(
 @Composable
 internal fun TodoKeywordItems(current: String?, todoConfig: OrgTodoConfig, onPick: (keyword: String?) -> Unit) {
     @Composable
-    fun Item(keyword: String) = DropdownMenuItem(
+    fun Item(keyword: String) = ThemedDropdownMenuItem(
         text = { Text(keyword, color = todoConfig.colorFor(keyword) ?: Color.Unspecified, fontWeight = FontWeight.Bold) },
         trailingIcon = if (keyword == current) {
             { Icon(Icons.Filled.Check, contentDescription = stringResource(Res.string.editor_current_keyword)) }
@@ -593,7 +638,7 @@ internal fun TodoKeywordItems(current: String?, todoConfig: OrgTodoConfig, onPic
     if (todoConfig.todo.isNotEmpty() && todoConfig.done.isNotEmpty()) HorizontalDivider()
     todoConfig.done.forEach { Item(it) }
     HorizontalDivider()
-    DropdownMenuItem(text = { Text(stringResource(Res.string.editor_no_keyword)) }, onClick = { onPick(null) })
+    ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.editor_no_keyword)) }, onClick = { onPick(null) })
 }
 
 /** The link annotation on a heading's TODO keyword, which offers the other keywords when tapped. */
@@ -617,6 +662,10 @@ fun TagChips(
     /** What a screen reader says a tap on [tag] does. */
     tagClickLabel: @Composable (tag: String) -> String? = { null },
 ) {
+    if (LocalAppTheme.current != AppTheme.Standard) {
+        ThemedTags(tags, modifier, TagPlace.Row, maxLines = maxLines, onTag = onTag, tagClickLabel = tagClickLabel)
+        return
+    }
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -652,6 +701,10 @@ private fun OrgTagChip(tag: String, onClick: (() -> Unit)? = null, clickLabel: S
 @Composable
 fun TagSuggestionChip(tag: String, colorOverride: Color? = null, onClick: () -> Unit) {
     val color = colorOverride ?: TagColors.of(tag)
+    if (LocalAppTheme.current != AppTheme.Standard) {
+        ThemedTag(tag, TagPlace.Pick, color = color, onClick = onClick)
+        return
+    }
     Surface(
         onClick = onClick,
         color = color.copy(alpha = 0.12f),
@@ -737,23 +790,33 @@ private fun OrgBlockView(
     lines: List<String>,
     todoConfig: OrgTodoConfig = DefaultOrgTodoConfig,
 ) {
-    val label = listOf(type, params).filter { it.isNotBlank() }.joinToString(" ")
+    // A theme of its own draws its blocks its own way: see [blockLook].
+    val look = blockLook(code = type in OrgSyntax.monospaceBlocks)
+    val label = when {
+        // As Org writes it, where the theme shows the block's own first and last lines.
+        look?.delimiters == true -> listOf("#+begin_$type", params.trim()).filter { it.isNotBlank() }.joinToString(" ")
+        // The language alone: what the block is shows from how it is drawn.
+        look != null && type == "src" && params.isNotBlank() -> srcLanguageOf(params) ?: params.trim()
+        else -> listOf(type, params).filter { it.isNotBlank() }.joinToString(" ")
+    }
     val body = lines.joinToString("\n")
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(6.dp),
+        color = look?.background ?: MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = look?.content ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = look?.shape ?: RoundedCornerShape(6.dp),
+        border = look?.border,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = if (look != null) 8.dp else 6.dp)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = look?.font ?: MaterialTheme.typography.labelSmall,
+                color = look?.content?.copy(alpha = 0.6f) ?: MaterialTheme.colorScheme.onSurfaceVariant
             )
             when (type) {
                 in OrgSyntax.monospaceBlocks -> Text(
                     text = buildSrcBlockString(body, if (type == "src") srcLanguageOf(params) else null),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                    style = look?.font ?: MaterialTheme.typography.bodyMedium.copy(fontFamily = ThemeFonts.monospace),
                     softWrap = false,
                     modifier = Modifier.horizontalScroll(rememberScrollState())
                 )
@@ -789,6 +852,7 @@ private fun OrgBlockView(
 
                 else -> Text(text = buildOrgInlineString(body), style = MaterialTheme.typography.bodyMedium)
             }
+            if (look?.delimiters == true) Text("#+end_$type", style = look.font, color = look.content.copy(alpha = 0.6f))
         }
     }
 }
@@ -893,13 +957,13 @@ private fun OrgDrawerView(name: String, lines: List<String>, showId: Boolean = f
                 )
                 Text(
                     text = id,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ThemeFonts.monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Text(
                     text = orgDrawerLabel(name),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ThemeFonts.monospace),
                     color = OrgColors.drawer
                 )
             }
@@ -915,7 +979,7 @@ private fun OrgDrawerView(name: String, lines: List<String>, showId: Boolean = f
                     MaterialTheme.colorScheme.primary,
                     viewMode = true
                 ),
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = ThemeFonts.monospace),
                 modifier = Modifier.padding(start = 16.dp)
             )
         }
@@ -931,7 +995,9 @@ private fun OrgDrawerView(name: String, lines: List<String>, showId: Boolean = f
 fun OrgTableView(table: OrgTable, modifier: Modifier = Modifier) {
     val cols = table.columnCount
     if (cols == 0) return
-    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    // A theme of its own draws its tables its own way: see [tableLook].
+    val look = tableLook()
+    val lineColor = look?.rule ?: MaterialTheme.colorScheme.outlineVariant
     val firstDataRow = table.rows.indexOfFirst { !it.isRule }
     val ruleAfterFirstData = table.rows.withIndex().indexOfFirst { (idx, row) -> idx > firstDataRow && row.isRule }
     val headerRange = if (firstDataRow >= 0 && ruleAfterFirstData > firstDataRow) firstDataRow until ruleAfterFirstData else IntRange.EMPTY
@@ -940,7 +1006,7 @@ fun OrgTableView(table: OrgTable, modifier: Modifier = Modifier) {
         modifier = modifier
             .padding(vertical = 4.dp)
             .horizontalScroll(rememberScrollState())
-            .border(1.dp, lineColor)
+            .then(look?.frame ?: Modifier.border(1.dp, lineColor))
     ) {
         Layout(
             content = {
@@ -954,8 +1020,11 @@ fun OrgTableView(table: OrgTable, modifier: Modifier = Modifier) {
                             TableCell(
                                 text = text,
                                 header = r in headerRange,
-                                drawRightBorder = c < cols - 1,
-                                lineColor = lineColor
+                                drawRightBorder = c < cols - 1 && (look == null || look.columnLine != null),
+                                lineColor = look?.columnLine ?: lineColor,
+                                look = look,
+                                // The line a theme rules its rows off with: not over the first, nor under a rule.
+                                lineAbove = r > firstDataRow && r !in headerRange && !table.rows[r - 1].isRule,
                             )
                         }
                     }
@@ -1001,20 +1070,31 @@ fun OrgTableView(table: OrgTable, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TableCell(text: String, header: Boolean, drawRightBorder: Boolean, lineColor: Color) {
+private fun TableCell(
+    text: String,
+    header: Boolean,
+    drawRightBorder: Boolean,
+    lineColor: Color,
+    look: TableLook? = null,
+    lineAbove: Boolean = false,
+) {
+    val rowLine = look?.rowLine?.takeIf { lineAbove }
     Box(
         modifier = Modifier
+            .then(if (header && look?.headerBackground != null) Modifier.background(look.headerBackground) else Modifier)
+            .then(if (header && look != null) look.headerFrame else Modifier)
             .drawBehind {
                 if (drawRightBorder) {
                     drawLine(lineColor, Offset(size.width, 0f), Offset(size.width, size.height))
                 }
+                if (rowLine != null) drawLine(rowLine, Offset(0f, 0f), Offset(size.width, 0f))
             }
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(look?.cellPadding ?: PaddingValues(horizontal = 8.dp, vertical = 4.dp)),
         contentAlignment = if (text.isNumeric()) Alignment.CenterEnd else Alignment.CenterStart
     ) {
         Text(
             text = buildOrgInlineString(text),
-            style = MaterialTheme.typography.bodyMedium.copy(
+            style = look?.let { if (header) it.header else it.cell } ?: MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = if (header) FontWeight.Bold else FontWeight.Normal
             ),
             softWrap = false
@@ -1054,7 +1134,7 @@ private fun CheckboxLine(
                 style = MaterialTheme.typography.bodyMedium.copy(color = OrgColors.bullet, fontWeight = FontWeight.Bold),
             )
         }
-        TriStateCheckbox(
+        ThemedTriStateCheckbox(
             state = when {
                 checked -> ToggleableState.On
                 partial -> ToggleableState.Indeterminate

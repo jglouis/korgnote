@@ -91,14 +91,14 @@ internal fun EntryMenu(
             onDismiss = { rescheduling = false },
         )
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (reschedule != null && entry != null) {
             val label = when (entry.kind) {
                 AgendaKind.Deadline -> Res.string.cal_change_deadline
                 AgendaKind.Scheduled -> Res.string.cal_reschedule
                 else -> Res.string.cal_change_date
             }
-            DropdownMenuItem(
+            ThemedDropdownMenuItem(
                 text = { Text(stringResource(label)) },
                 leadingIcon = { Icon(Icons.Filled.EditCalendar, contentDescription = null) },
                 onClick = { onDismiss(); rescheduling = true },
@@ -106,9 +106,9 @@ internal fun EntryMenu(
             HorizontalDivider()
         }
         if (actions.isRunning(file, headingOffset)) {
-            DropdownMenuItem(text = { Text(stringResource(Res.string.editor_clock_out)) }, onClick = { onDismiss(); actions.clockOut(file, headingOffset) })
+            ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.editor_clock_out)) }, onClick = { onDismiss(); actions.clockOut(file, headingOffset) })
         } else {
-            DropdownMenuItem(text = { Text(stringResource(Res.string.editor_clock_in)) }, onClick = { onDismiss(); actions.clockIn(file, headingOffset) })
+            ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.editor_clock_in)) }, onClick = { onDismiss(); actions.clockIn(file, headingOffset) })
         }
         HorizontalDivider()
         TodoKeywordItems(todo, remember(file, actions) { actions.keywords(file) }) { keyword ->

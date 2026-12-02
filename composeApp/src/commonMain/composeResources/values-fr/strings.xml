@@ -13,4 +13,6 @@
     <string name="remove">Retirer</string>
     <string name="title">Titre</string>
     <string name="author">Auteur</string>
+    <!-- On a button that adds something, in the themes that write it out: "+ New". -->
+    <string name="new_item">Nouveau</string>
 </resources>

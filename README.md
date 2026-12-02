@@ -45,6 +45,8 @@ phone: your notes are your calendar, and there is no separate one to keep in syn
   notes again. Reminders, the digest and the widgets come from the phone itself, so they work with
   no network.
 - **Conflicts settled by you.** Handle merge conflicts within the app itself.
+- **Themes.** Four looks besides the standard one, and your wallpaper's colours if you like: see
+  [Themes](#themes).
 
 ### What it doesn't do
 
@@ -221,6 +223,32 @@ port forwarding or a proxy in TCP passthrough mode.
   Your notes and paired devices are kept. To stay on one version, use its number instead of
   `latest`, for example `ghcr.io/jglouis/korgnote-server:1.1.0`.
 
+## Themes
+
+The app looks as at the top of this page unless you choose otherwise, in **Settings → Appearance**.
+There are four other themes. Each has its own bars, buttons, menus and dialogs, and draws your notes
+and your calendar its own way; the choice is kept on the device.
+
+**Terminal** — green on black in a monospaced font, your notes as Org writes them.
+
+![The Terminal theme: a note, the agenda, the week and the month, green on black](docs/screenshots/theme-terminal.png)
+
+**Glass** — frosted panes floating over soft colour.
+
+![The Glass theme: a note, the agenda, the week and the month, on frosted panes](docs/screenshots/theme-glass.png)
+
+**Millennium** — blue title bars, tabs and a taskbar, after desktops around 2000.
+
+![The Millennium theme: a note, the agenda, the week and the month, in blue-framed windows](docs/screenshots/theme-millennium.png)
+
+**Classic** — grey bevelled windows and buttons, after desktops of the 90s.
+
+![The Classic theme: a note, the agenda, the week and the month, in grey bevelled windows](docs/screenshots/theme-classic.png)
+
+On Android 12 and later, **Colours from the wallpaper** gives the standard theme the colours Android
+picks from your wallpaper, and the other themes its accent. TODO keywords, tags and links keep their
+own colours in every theme, so they read the same whatever the wallpaper.
+
 ## Security
 
 **Sync is not a backup.** Sync gives every device the same notes, so a note you delete or empty on
@@ -314,6 +342,9 @@ it, constructive feedback is welcome.
 ## License
 
 KorgNote is licensed under the [GNU General Public License v3.0](LICENSE) or later.
+
+The Terminal theme's font, [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), is bundled
+under the [SIL Open Font License 1.1](docs/licenses/JetBrainsMono-OFL.txt).
 
 ---
 

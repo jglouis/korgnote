@@ -10,7 +10,6 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
@@ -51,58 +50,175 @@ import androidx.compose.material3.HorizontalDivider
 
 /**
  * Colors used by both reading mode ([OrgText]) and editing mode ([OrgSyntaxHighlightTransformation])
- * so that the two views stay visually consistent. Each has a light and a dark value, after the
- * theme.
+ * so that the two views stay visually consistent. They come from the theme's [OrgPalette].
  */
 object OrgColors {
     /**
-     * Whether the dark values are in use; [KorgNoteTheme] sets it before anything is drawn. Not
-     * observable: the highlighting is built and cached outside composition, so a change of theme
-     * composes the content afresh instead.
+     * Whether the theme is dark, for the colours kept as a light and a dark value, such as tags'.
+     * [KorgNoteTheme] sets it, and [palette], before anything is drawn. Not observable: the
+     * highlighting is built and cached outside composition, so a change of theme composes the
+     * content afresh instead.
      *
-     * Public, not internal: the JVM name of an internal member carries the module's name, and
-     * Android Studio's preview, compiling some of the code itself under another, then failed to
-     * find it (`NoSuchMethodError: setDark$korgnote_composeApp`) in every preview.
+     * Public, not internal, as [palette] is: the JVM name of an internal member carries the
+     * module's name, and Android Studio's preview, compiling some of the code itself under another,
+     * then failed to find it (`NoSuchMethodError: setDark$korgnote_composeApp`) in every preview.
      */
     var dark = false
 
-    private fun pick(light: Long, dark: Long) = Color(if (this.dark) dark else light)
+    /** The theme's colours for Org's syntax; see [dark]. */
+    var palette: OrgPalette = OrgPalette.Light
 
-    val todo: Color get() = pick(0xFF2E7D32, 0xFF81C784)
-    val done: Color get() = pick(0xFF9E9E9E, 0xFF9E9E9E)
-    val planning: Color get() = pick(0xFF616161, 0xFFB0B0B0)
-    val keyword: Color get() = pick(0xFF9E9E9E, 0xFF9E9E9E)
-    val checkbox: Color get() = pick(0xFF1565C0, 0xFF90CAF9)
-    val stars: Color get() = pick(0xFFB0BEC5, 0xFF607D8B)
-    val tag: Color get() = pick(0xFF7B1FA2, 0xFFCE93D8)
-    val priority: Color get() = pick(0xFFC62828, 0xFFEF9A9A)
-    val statistics: Color get() = pick(0xFF757575, 0xFFA0A0A0)
-    val link: Color get() = pick(0xFF1565C0, 0xFF90CAF9)
-    val timestamp: Color get() = pick(0xFF00796B, 0xFF80CBC4)
-    val code: Color get() = pick(0xFFAD1457, 0xFFF48FB1)
-    val verbatim: Color get() = pick(0xFF5D4037, 0xFFBCAAA4)
-    val markup: Color get() = pick(0xFFB0BEC5, 0xFF607D8B)
-    val bullet: Color get() = pick(0xFF6D4C41, 0xFFBCAAA4)
-    val descriptionTerm: Color get() = pick(0xFF37474F, 0xFFB0BEC5)
-    val blockDelimiter: Color get() = pick(0xFF9E9E9E, 0xFF9E9E9E)
-    val blockBackground: Color get() = pick(0x1A9E9E9E, 0x1F9E9E9E)
-    val drawer: Color get() = pick(0xFF9E9E9E, 0xFF9E9E9E)
-    val comment: Color get() = pick(0xFF9E9E9E, 0xFF9E9E9E)
-    val table: Color get() = pick(0xFF546E7A, 0xFF90A4AE)
-    val tableRule: Color get() = pick(0xFFB0BEC5, 0xFF607D8B)
-    val footnote: Color get() = pick(0xFF6A1B9A, 0xFFCE93D8)
-    val horizontalRule: Color get() = pick(0xFFB0BEC5, 0xFF607D8B)
+    val todo: Color get() = palette.todo
+    val done: Color get() = palette.done
+    val planning: Color get() = palette.planning
+    val keyword: Color get() = palette.keyword
+    val checkbox: Color get() = palette.checkbox
+    val stars: Color get() = palette.stars
+    val tag: Color get() = palette.tag
+    val priority: Color get() = palette.priority
+    val statistics: Color get() = palette.statistics
+    val link: Color get() = palette.link
+    val timestamp: Color get() = palette.timestamp
+    val code: Color get() = palette.code
+    val verbatim: Color get() = palette.verbatim
+    val markup: Color get() = palette.markup
+    val bullet: Color get() = palette.bullet
+    val descriptionTerm: Color get() = palette.descriptionTerm
+    val blockDelimiter: Color get() = palette.blockDelimiter
+    val blockBackground: Color get() = palette.blockBackground
+    val drawer: Color get() = palette.drawer
+    val comment: Color get() = palette.comment
+    val table: Color get() = palette.table
+    val tableRule: Color get() = palette.tableRule
+    val footnote: Color get() = palette.footnote
+    val horizontalRule: Color get() = palette.horizontalRule
+    val codeKeyword: Color get() = palette.codeKeyword
+    val codeType: Color get() = palette.codeType
+    val codeBuiltin: Color get() = palette.codeBuiltin
+    val codeFunction: Color get() = palette.codeFunction
+    val codeVariable: Color get() = palette.codeVariable
+    val codeConstant: Color get() = palette.codeConstant
+    val codeString: Color get() = palette.codeString
+    val codeComment: Color get() = palette.codeComment
+    val codeTag: Color get() = palette.codeTag
+    val blockText: Color get() = palette.blockText
+}
 
-    // Src block tokens, after GitHub's light and dark themes
-    val codeKeyword: Color get() = pick(0xFFCF222E, 0xFFFF7B72)
-    val codeType: Color get() = pick(0xFF00796B, 0xFF80CBC4)
-    val codeBuiltin: Color get() = pick(0xFF0550AE, 0xFF79C0FF)
-    val codeFunction: Color get() = pick(0xFF8250DF, 0xFFD2A8FF)
-    val codeVariable: Color get() = pick(0xFF953800, 0xFFFFA657)
-    val codeConstant: Color get() = pick(0xFF0550AE, 0xFF79C0FF)
-    val codeString: Color get() = pick(0xFF0A3069, 0xFFA5D6FF)
-    val codeComment: Color get() = pick(0xFF6E7781, 0xFF8B949E)
-    val codeTag: Color get() = pick(0xFF116329, 0xFF7EE787)
+/**
+ * A theme's colours for Org's syntax. [Light] and [Dark] are the standard theme's; the source block
+ * tokens there are after GitHub's light and dark themes.
+ */
+@androidx.compose.runtime.Immutable
+data class OrgPalette(
+    val todo: Color,
+    val done: Color,
+    val planning: Color,
+    val keyword: Color,
+    val checkbox: Color,
+    val stars: Color,
+    val tag: Color,
+    val priority: Color,
+    val statistics: Color,
+    val link: Color,
+    val timestamp: Color,
+    val code: Color,
+    val verbatim: Color,
+    val markup: Color,
+    val bullet: Color,
+    val descriptionTerm: Color,
+    val blockDelimiter: Color,
+    val blockBackground: Color,
+    val drawer: Color,
+    val comment: Color,
+    val table: Color,
+    val tableRule: Color,
+    val footnote: Color,
+    val horizontalRule: Color,
+    val codeKeyword: Color,
+    val codeType: Color,
+    val codeBuiltin: Color,
+    val codeFunction: Color,
+    val codeVariable: Color,
+    val codeConstant: Color,
+    val codeString: Color,
+    val codeComment: Color,
+    val codeTag: Color,
+    /** What a block's text is written in where its background is not the page's; unspecified for the page's own. */
+    val blockText: Color = Color.Unspecified,
+) {
+    companion object {
+        val Light = OrgPalette(
+            todo = Color(0xFF2E7D32),
+            done = Color(0xFF9E9E9E),
+            planning = Color(0xFF616161),
+            keyword = Color(0xFF9E9E9E),
+            checkbox = Color(0xFF1565C0),
+            stars = Color(0xFFB0BEC5),
+            tag = Color(0xFF7B1FA2),
+            priority = Color(0xFFC62828),
+            statistics = Color(0xFF757575),
+            link = Color(0xFF1565C0),
+            timestamp = Color(0xFF00796B),
+            code = Color(0xFFAD1457),
+            verbatim = Color(0xFF5D4037),
+            markup = Color(0xFFB0BEC5),
+            bullet = Color(0xFF6D4C41),
+            descriptionTerm = Color(0xFF37474F),
+            blockDelimiter = Color(0xFF9E9E9E),
+            blockBackground = Color(0x1A9E9E9E),
+            drawer = Color(0xFF9E9E9E),
+            comment = Color(0xFF9E9E9E),
+            table = Color(0xFF546E7A),
+            tableRule = Color(0xFFB0BEC5),
+            footnote = Color(0xFF6A1B9A),
+            horizontalRule = Color(0xFFB0BEC5),
+            codeKeyword = Color(0xFFCF222E),
+            codeType = Color(0xFF00796B),
+            codeBuiltin = Color(0xFF0550AE),
+            codeFunction = Color(0xFF8250DF),
+            codeVariable = Color(0xFF953800),
+            codeConstant = Color(0xFF0550AE),
+            codeString = Color(0xFF0A3069),
+            codeComment = Color(0xFF6E7781),
+            codeTag = Color(0xFF116329),
+        )
+
+        val Dark = OrgPalette(
+            todo = Color(0xFF81C784),
+            done = Color(0xFF9E9E9E),
+            planning = Color(0xFFB0B0B0),
+            keyword = Color(0xFF9E9E9E),
+            checkbox = Color(0xFF90CAF9),
+            stars = Color(0xFF607D8B),
+            tag = Color(0xFFCE93D8),
+            priority = Color(0xFFEF9A9A),
+            statistics = Color(0xFFA0A0A0),
+            link = Color(0xFF90CAF9),
+            timestamp = Color(0xFF80CBC4),
+            code = Color(0xFFF48FB1),
+            verbatim = Color(0xFFBCAAA4),
+            markup = Color(0xFF607D8B),
+            bullet = Color(0xFFBCAAA4),
+            descriptionTerm = Color(0xFFB0BEC5),
+            blockDelimiter = Color(0xFF9E9E9E),
+            blockBackground = Color(0x1F9E9E9E),
+            drawer = Color(0xFF9E9E9E),
+            comment = Color(0xFF9E9E9E),
+            table = Color(0xFF90A4AE),
+            tableRule = Color(0xFF607D8B),
+            footnote = Color(0xFFCE93D8),
+            horizontalRule = Color(0xFF607D8B),
+            codeKeyword = Color(0xFFFF7B72),
+            codeType = Color(0xFF80CBC4),
+            codeBuiltin = Color(0xFF79C0FF),
+            codeFunction = Color(0xFFD2A8FF),
+            codeVariable = Color(0xFFFFA657),
+            codeConstant = Color(0xFF79C0FF),
+            codeString = Color(0xFFA5D6FF),
+            codeComment = Color(0xFF8B949E),
+            codeTag = Color(0xFF7EE787),
+        )
+    }
 }
 
 /** TODO keywords used when nothing better is known: Org's own, or those Settings names. */
@@ -149,8 +265,8 @@ private val emphasisStyles: Map<Char, EmphasisSpec> = mapOf(
     '/' to EmphasisSpec('/') { SpanStyle(fontStyle = FontStyle.Italic) },
     '_' to EmphasisSpec('_') { SpanStyle(textDecoration = TextDecoration.Underline) },
     '+' to EmphasisSpec('+') { SpanStyle(textDecoration = TextDecoration.LineThrough) },
-    '=' to EmphasisSpec('=') { SpanStyle(color = OrgColors.verbatim, fontFamily = FontFamily.Monospace) },
-    '~' to EmphasisSpec('~') { SpanStyle(color = OrgColors.code, fontFamily = FontFamily.Monospace) },
+    '=' to EmphasisSpec('=') { SpanStyle(color = OrgColors.verbatim, fontFamily = ThemeFonts.monospace) },
+    '~' to EmphasisSpec('~') { SpanStyle(color = OrgColors.code, fontFamily = ThemeFonts.monospace) },
 )
 
 private val linkStyle get() = SpanStyle(color = OrgColors.link, textDecoration = TextDecoration.Underline)
@@ -431,14 +547,14 @@ private fun spanStyleFor(
     OrgSpanKind.DrawerKey -> SpanStyle(fontWeight = FontWeight.Bold)
     OrgSpanKind.DrawerValue -> null
     OrgSpanKind.BlockDelimiter -> SpanStyle(color = OrgColors.blockDelimiter)
-    OrgSpanKind.BlockBody -> SpanStyle(background = OrgColors.blockBackground)
+    OrgSpanKind.BlockBody -> SpanStyle(background = OrgColors.blockBackground, color = OrgColors.blockText)
     OrgSpanKind.BlockBodyMonospace ->
-        SpanStyle(fontFamily = FontFamily.Monospace, background = OrgColors.blockBackground)
+        SpanStyle(fontFamily = ThemeFonts.monospace, background = OrgColors.blockBackground, color = OrgColors.blockText)
     OrgSpanKind.BlockBodyQuote -> SpanStyle(fontStyle = FontStyle.Italic)
     OrgSpanKind.Bullet -> SpanStyle(color = OrgColors.bullet)
     OrgSpanKind.Checkbox -> SpanStyle(color = OrgColors.checkbox, fontWeight = FontWeight.Bold)
     OrgSpanKind.DescriptionTerm -> SpanStyle(color = OrgColors.descriptionTerm, fontWeight = FontWeight.Bold)
-    OrgSpanKind.TableLine -> SpanStyle(fontFamily = FontFamily.Monospace)
+    OrgSpanKind.TableLine -> SpanStyle(fontFamily = ThemeFonts.monospace)
     OrgSpanKind.TablePipe -> SpanStyle(color = OrgColors.table)
     OrgSpanKind.TableRule -> SpanStyle(color = OrgColors.tableRule)
     OrgSpanKind.Timestamp -> SpanStyle(color = OrgColors.timestamp)
@@ -451,8 +567,8 @@ private fun spanStyleFor(
     OrgSpanKind.Italic -> SpanStyle(fontStyle = FontStyle.Italic)
     OrgSpanKind.Underline -> SpanStyle(textDecoration = TextDecoration.Underline)
     OrgSpanKind.StrikeThrough -> SpanStyle(textDecoration = TextDecoration.LineThrough)
-    OrgSpanKind.Verbatim -> SpanStyle(color = OrgColors.verbatim, fontFamily = FontFamily.Monospace)
-    OrgSpanKind.Code -> SpanStyle(color = OrgColors.code, fontFamily = FontFamily.Monospace)
+    OrgSpanKind.Verbatim -> SpanStyle(color = OrgColors.verbatim, fontFamily = ThemeFonts.monospace)
+    OrgSpanKind.Code -> SpanStyle(color = OrgColors.code, fontFamily = ThemeFonts.monospace)
     OrgSpanKind.CodeKeyword, OrgSpanKind.CodeType, OrgSpanKind.CodeBuiltin, OrgSpanKind.CodeFunction,
     OrgSpanKind.CodeVariable, OrgSpanKind.CodeConstant, OrgSpanKind.CodeNumber, OrgSpanKind.CodeString,
     OrgSpanKind.CodeComment, OrgSpanKind.CodeKey, OrgSpanKind.CodeTag, OrgSpanKind.CodeMeta,
@@ -475,7 +591,7 @@ private fun codeSpanStyle(kind: OrgSpanKind): SpanStyle? = when (kind) {
 
 private fun AnnotatedString.Builder.appendBlockBody(line: String, blockType: String) {
     val style = when (blockType) {
-        in OrgSyntax.monospaceBlocks -> SpanStyle(fontFamily = FontFamily.Monospace, background = OrgColors.blockBackground)
+        in OrgSyntax.monospaceBlocks -> SpanStyle(fontFamily = ThemeFonts.monospace, background = OrgColors.blockBackground, color = OrgColors.blockText)
         "quote", "verse" -> SpanStyle(fontStyle = FontStyle.Italic)
         else -> SpanStyle(background = OrgColors.blockBackground)
     }
@@ -647,7 +763,7 @@ private fun dateOfTimestamp(timestamp: String): LocalDate? =
     timestampDay.find(timestamp)?.let { runCatching { LocalDate.parse(it.value) }.getOrNull() }
 
 private fun AnnotatedString.Builder.appendTableLine(line: String, viewMode: Boolean) {
-    withStyle(SpanStyle(fontFamily = FontFamily.Monospace)) {
+    withStyle(SpanStyle(fontFamily = ThemeFonts.monospace)) {
         if (OrgSyntax.isTableRuleLine(line)) {
             withStyle(SpanStyle(color = OrgColors.tableRule)) { append(line) }
             return@withStyle
@@ -968,7 +1084,7 @@ private fun OrgHighlightingPreview(dark: Boolean) = PreviewTheme(dark) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(buildOrgHighlightedString(HighlightSample, headingColor, viewMode = true))
         HorizontalDivider()
-        Text(buildOrgHighlightedString(HighlightSample, headingColor), fontFamily = FontFamily.Monospace)
+        Text(buildOrgHighlightedString(HighlightSample, headingColor), fontFamily = ThemeFonts.monospace)
     }
 }
 

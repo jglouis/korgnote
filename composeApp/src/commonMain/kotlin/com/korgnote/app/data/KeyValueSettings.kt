@@ -69,6 +69,10 @@ abstract class KeyValueSettings : SettingsRepository {
 
     override fun setWallpaperColors(on: Boolean) = write(KEY_WALLPAPER_COLORS, on.toString())
 
+    override fun getTheme(): String? = read(KEY_THEME)?.takeIf { it.isNotEmpty() }
+
+    override fun setTheme(name: String?) = write(KEY_THEME, name.orEmpty())
+
     protected companion object {
         const val KEY_NOTES_SOURCE = "notes_source"
         const val KEY_REMINDERS = "reminders"
@@ -82,6 +86,7 @@ abstract class KeyValueSettings : SettingsRepository {
         const val KEY_LAST_SCREEN = "last_screen"
         const val KEY_ORG = "org"
         const val KEY_WALLPAPER_COLORS = "wallpaper_colors"
+        const val KEY_THEME = "theme"
     }
 }
 

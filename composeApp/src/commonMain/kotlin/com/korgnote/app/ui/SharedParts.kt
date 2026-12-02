@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 /** The way out of a dialog, leaving things as they were. */
 @Composable
 internal fun CancelButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick) { Text(stringResource(Res.string.cancel)) }
+    ThemedTextButton(onClick = onClick) { Text(stringResource(Res.string.cancel)) }
 }
 
 /**

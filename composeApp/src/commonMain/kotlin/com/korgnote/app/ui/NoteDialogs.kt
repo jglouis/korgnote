@@ -84,12 +84,12 @@ fun NewNoteDialog(
     val path = pathFor(title)
     val focus = rememberAutoFocus()
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.notes_new_note)) },
         text = {
             Column {
-                OutlinedTextField(
+                ThemedTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text(stringResource(Res.string.title)) },
@@ -108,7 +108,7 @@ fun NewNoteDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = path != null, onClick = { onCreate(title, parseTypedTags(tagsText.text)) }) {
+            ThemedTextButton(enabled = path != null, onClick = { onCreate(title, parseTypedTags(tagsText.text)) }) {
                 Text(stringResource(Res.string.notes_create))
             }
         },
@@ -133,7 +133,7 @@ fun TagsField(value: TextFieldValue, knownTags: List<String>, onValueChange: (Te
         .filter { it !in chosen && it.startsWith(partial, ignoreCase = true) && !it.equals(partial, ignoreCase = true) }
         .take(8)
 
-    OutlinedTextField(
+    ThemedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(stringResource(Res.string.notes_tags)) },
@@ -197,29 +197,29 @@ fun NoteDetailsDialog(
         )
     }
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.notes_details)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
+                ThemedTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text(stringResource(Res.string.title)) },
                     singleLine = true,
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                ThemedTextField(
                     value = author,
                     onValueChange = { author = it },
                     label = { Text(stringResource(Res.string.author)) },
                     singleLine = true,
                     trailingIcon = if (author.isBlank() && defaultAuthor.isNotBlank()) {
-                        { TextButton(onClick = { author = defaultAuthor }) { Text(stringResource(Res.string.notes_me)) } }
+                        { ThemedTextButton(onClick = { author = defaultAuthor }) { Text(stringResource(Res.string.notes_me)) } }
                     } else null,
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                ThemedTextField(
                     value = date,
                     onValueChange = { date = it },
                     label = { Text(stringResource(Res.string.notes_date)) },
@@ -235,7 +235,7 @@ fun NoteDetailsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            ThemedTextButton(onClick = {
                 onSave(FileKeywords(title, author, date, parseTypedTags(tagsText.text)))
             }) { Text(stringResource(Res.string.save)) }
         },
@@ -262,12 +262,12 @@ fun RenameNoteDialog(
     val target = NotePaths.normalize(value.text)
     val focus = rememberAutoFocus()
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.notes_rename_or_move)) },
         text = {
             Column {
-                OutlinedTextField(
+                ThemedTextField(
                     value = value,
                     onValueChange = { value = it },
                     label = { Text(stringResource(Res.string.notes_path)) },
@@ -285,7 +285,7 @@ fun RenameNoteDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = target != null && target != path, onClick = { onRename(value.text) }) {
+            ThemedTextButton(enabled = target != null && target != path, onClick = { onRename(value.text) }) {
                 Text(stringResource(Res.string.rename))
             }
         },
@@ -306,7 +306,7 @@ fun DeleteNoteDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.notes_delete_title, path)) },
         text = {
@@ -325,7 +325,7 @@ fun DeleteNoteDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDelete) {
+            ThemedTextButton(onClick = onDelete) {
                 Text(
                     stringResource(if (hasUnsyncedChanges) Res.string.notes_delete_anyway else Res.string.delete),
                     color = MaterialTheme.colorScheme.error,

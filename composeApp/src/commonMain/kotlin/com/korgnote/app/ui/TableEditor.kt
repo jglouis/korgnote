@@ -1,5 +1,7 @@
 package com.korgnote.app.ui
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -203,18 +205,14 @@ fun TableEditorDialog(
         // instead, under the keyboard, and they were out of sight whenever a cell was typed in.
         properties = cardDialogProperties(),
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.safeDrawingPadding()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.editor_discard_changes)) }
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    if (grid.formulas.isNotEmpty()) TextButton(onClick = ::recalculate) { Text(stringResource(Res.string.editor_recalculate)) }
-                    TextButton(onClick = { onSave(grid) }) { Text(stringResource(Res.string.save)) }
-                }
-                HorizontalDivider()
+        val discardButton = @Composable {
+            IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.editor_discard_changes)) }
+        }
+        val headerActions: @Composable RowScope.() -> Unit = {
+            if (grid.formulas.isNotEmpty()) ThemedTextButton(onClick = ::recalculate) { Text(stringResource(Res.string.editor_recalculate)) }
+            ThemedTextButton(onClick = { onSave(grid) }) { Text(stringResource(Res.string.save)) }
+        }
+        val body: @Composable ColumnScope.() -> Unit = {
                 (status?.text() ?: formulaSummary(notes))?.let { message ->
                     Text(
                         message,
@@ -266,30 +264,48 @@ fun TableEditorDialog(
                     modifier = Modifier.fillMaxWidth().padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(onClick = { update(grid.withRowInserted(grid.rows.size)) }) {
+                    ThemedOutlinedButton(onClick = { update(grid.withRowInserted(grid.rows.size)) }) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(Res.string.editor_row))
                     }
-                    OutlinedButton(onClick = { update(grid.withColumnInserted(grid.columnCount)) }) {
+                    ThemedOutlinedButton(onClick = { update(grid.withColumnInserted(grid.columnCount)) }) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(Res.string.editor_column))
                     }
-                    OutlinedButton(onClick = { showingFormulas = true }) {
+                    ThemedOutlinedButton(onClick = { showingFormulas = true }) {
                         Text(if (grid.formulas.isEmpty()) stringResource(Res.string.editor_formulas) else stringResource(Res.string.editor_formulas_count, grid.formulas.size))
                     }
                 }
+        }
+        if (LocalAppTheme.current == AppTheme.Standard) {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.safeDrawingPadding()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        discardButton()
+                        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        headerActions()
+                    }
+                    HorizontalDivider()
+                    body()
+                }
             }
+        } else {
+            // A window of the theme's, as the note's screen is: its bar, and the table in its frame.
+            ThemedPage(title = title, navigationIcon = discardButton, actions = headerActions, content = body)
         }
     }
     if (confirmingDiscard) {
-        AlertDialog(
+        ThemedAlertDialog(
             onDismissRequest = { confirmingDiscard = false },
             title = { Text(stringResource(Res.string.editor_discard_table_title)) },
             text = { Text(stringResource(Res.string.editor_discard_table_text)) },
-            confirmButton = { TextButton(onClick = { confirmingDiscard = false; onDismiss() }) { Text(stringResource(Res.string.editor_discard)) } },
-            dismissButton = { TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(Res.string.editor_keep_editing)) } },
+            confirmButton = { ThemedTextButton(onClick = { confirmingDiscard = false; onDismiss() }) { Text(stringResource(Res.string.editor_discard)) } },
+            dismissButton = { ThemedTextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(Res.string.editor_keep_editing)) } },
         )
     }
     if (showingFormulas) {
@@ -471,9 +487,9 @@ private fun RowMenu(row: Int, number: Int?, grid: TableGrid, onChange: (TableGri
             IconButton(onClick = { open = true }) {
                 Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.editor_row_actions, row + 1))
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ThemedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 fun item(label: String, enabled: Boolean = true, change: () -> TableGrid) = @Composable {
-                    DropdownMenuItem(
+                    ThemedDropdownMenuItem(
                         text = { Text(label) },
                         enabled = enabled,
                         onClick = { open = false; onChange(change()) },
@@ -497,9 +513,9 @@ private fun ColumnMenu(column: Int, grid: TableGrid, onChange: (TableGrid) -> Un
         IconButton(onClick = { open = true }) {
             Icon(Icons.Filled.MoreHoriz, contentDescription = stringResource(Res.string.editor_column_actions, column + 1))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        ThemedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun item(label: String, enabled: Boolean = true, change: () -> TableGrid) = @Composable {
-                DropdownMenuItem(
+                ThemedDropdownMenuItem(
                     text = { Text(label) },
                     enabled = enabled,
                     onClick = { open = false; onChange(change()) },
@@ -513,7 +529,7 @@ private fun ColumnMenu(column: Int, grid: TableGrid, onChange: (TableGrid) -> Un
             HorizontalDivider()
             item(stringResource(Res.string.editor_sum_at_bottom)) { grid.withSummary(column, "vsum") }()
             item(stringResource(Res.string.editor_average_at_bottom)) { grid.withSummary(column, "vmean") }()
-            DropdownMenuItem(text = { Text(stringResource(Res.string.editor_formula_for_column)) }, onClick = { open = false; onColumnFormula(column + 1) })
+            ThemedDropdownMenuItem(text = { Text(stringResource(Res.string.editor_formula_for_column)) }, onClick = { open = false; onColumnFormula(column + 1) })
         }
     }
 }

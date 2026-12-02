@@ -218,22 +218,13 @@ fun Onboarding(
         onBackCompleted = ::back,
     )
 
-    Surface(Modifier.fillMaxSize()) {
-        Box(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
-                Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                if (step != OnboardingStep.CHOOSE || onCancel != null) {
-                    IconButton(onClick = ::back) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
-                    }
-                } else {
-                    Spacer(Modifier.height(32.dp))
-                }
+    val canGoBack = step != OnboardingStep.CHOOSE || onCancel != null
+    val backButton = @Composable {
+        IconButton(onClick = ::back) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+        }
+    }
+    val steps: @Composable () -> Unit = {
                 when (step) {
                     OnboardingStep.CHOOSE -> ChooseStep(
                         changing = current != null,
@@ -261,6 +252,33 @@ fun Onboarding(
                         onDone = { step = OnboardingStep.TOUR },
                     )
                     OnboardingStep.TOUR -> TourStep(onAdd = { done(tour = true) }, onSkip = { done(tour = false) })
+                }
+    }
+    if (LocalAppTheme.current == AppTheme.Standard) {
+        Surface(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Column(
+                    Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    if (canGoBack) backButton() else Spacer(Modifier.height(32.dp))
+                    steps()
+                }
+            }
+        }
+    } else {
+        // A window of the theme's: the app's name in its bar, the way back with it, over the steps
+        // in its frame. Reached again from Settings, in whatever theme was chosen since.
+        ThemedPage(title = "KorgNote", navigationIcon = { if (canGoBack) backButton() }) {
+            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+                Column(
+                    Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    steps()
                 }
             }
         }
@@ -399,12 +417,12 @@ private fun FolderStep(initial: String?, folders: NoteFolderAccess?, onUse: (Str
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (location == null) {
-            if (pick != null) Button(onClick = pick) { Text(stringResource(Res.string.notes_onboarding_choose_folder)) }
+            if (pick != null) ThemedButton(onClick = pick) { Text(stringResource(Res.string.notes_onboarding_choose_folder)) }
         } else {
-            Button(onClick = { onUse(location) }, enabled = check is FolderCheck.Notes) {
+            ThemedButton(onClick = { onUse(location) }, enabled = check is FolderCheck.Notes) {
                 Text(stringResource(Res.string.notes_onboarding_use_folder))
             }
-            if (pick != null) OutlinedButton(onClick = pick) { Text(stringResource(Res.string.notes_onboarding_choose_another)) }
+            if (pick != null) ThemedOutlinedButton(onClick = pick) { Text(stringResource(Res.string.notes_onboarding_choose_another)) }
         }
     }
     if (pick == null) FaintHint(stringResource(Res.string.notes_onboarding_no_folder))
@@ -419,7 +437,7 @@ private fun ServerStep(repo: SettingsRepository, pairing: DevicePairing?, incomi
     Text(stringResource(Res.string.notes_onboarding_server_heading), style = MaterialTheme.typography.headlineSmall)
     if (!paired) {
         Numbered(1, stringResource(Res.string.notes_onboarding_server_step1))
-        TextButton(onClick = { uriHandler.openUri(INSTALL_URL) }) { Text(stringResource(Res.string.notes_onboarding_install_server)) }
+        ThemedTextButton(onClick = { uriHandler.openUri(INSTALL_URL) }) { Text(stringResource(Res.string.notes_onboarding_install_server)) }
         Numbered(2, stringResource(Res.string.notes_onboarding_server_step2, DEVICES_URL))
         Numbered(3, stringResource(Res.string.notes_onboarding_server_step3))
     }
@@ -433,8 +451,8 @@ private fun ServerStep(repo: SettingsRepository, pairing: DevicePairing?, incomi
         showHowTo = false,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onDone, enabled = paired) { Text(stringResource(Res.string.notes_onboarding_continue)) }
-        if (!paired) TextButton(onClick = onDone) { Text(stringResource(Res.string.notes_onboarding_pair_later)) }
+        ThemedButton(onClick = onDone, enabled = paired) { Text(stringResource(Res.string.notes_onboarding_continue)) }
+        if (!paired) ThemedTextButton(onClick = onDone) { Text(stringResource(Res.string.notes_onboarding_pair_later)) }
     }
     if (!paired) FaintHint(stringResource(Res.string.notes_onboarding_unpaired))
 }
@@ -460,7 +478,7 @@ private fun WebDavStep(repo: SettingsRepository, api: WebDavSyncApi, onDone: () 
 
     Text(stringResource(Res.string.notes_onboarding_webdav_heading), style = MaterialTheme.typography.headlineSmall)
     Text(stringResource(Res.string.notes_onboarding_webdav_intro))
-    OutlinedTextField(
+    ThemedTextField(
         value = url,
         onValueChange = { url = it },
         label = { Text(stringResource(Res.string.notes_onboarding_folder_address)) },
@@ -469,14 +487,14 @@ private fun WebDavStep(repo: SettingsRepository, api: WebDavSyncApi, onDone: () 
         modifier = Modifier.fillMaxWidth(),
     )
     FaintHint(stringResource(Res.string.notes_onboarding_nextcloud_address))
-    OutlinedTextField(
+    ThemedTextField(
         value = username,
         onValueChange = { username = it },
         label = { Text(stringResource(Res.string.notes_onboarding_user_name)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
+    ThemedTextField(
         value = password,
         onValueChange = { password = it },
         label = { Text(stringResource(Res.string.notes_onboarding_password)) },
@@ -510,12 +528,12 @@ private fun WebDavStep(repo: SettingsRepository, api: WebDavSyncApi, onDone: () 
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (result is WebDavCheck.Usable) {
-            Button(onClick = {
+            ThemedButton(onClick = {
                 repo.setWebDavAccount(account)
                 onDone()
             }) { Text(stringResource(Res.string.notes_onboarding_use_server)) }
         } else {
-            Button(
+            ThemedButton(
                 onClick = {
                     val trying = account
                     checking = true
@@ -550,10 +568,10 @@ private fun RemindersStep(permission: PermissionAsk?, onDone: () -> Unit) {
     }
     Text(stringResource(Res.string.notes_onboarding_reminders_intro))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { if (permission == null) onDone() else permission.request { onDone() } }) {
+        ThemedButton(onClick = { if (permission == null) onDone() else permission.request { onDone() } }) {
             Text(stringResource(Res.string.notes_onboarding_allow_notifications))
         }
-        TextButton(onClick = onDone) { Text(stringResource(Res.string.notes_onboarding_not_now)) }
+        ThemedTextButton(onClick = onDone) { Text(stringResource(Res.string.notes_onboarding_not_now)) }
     }
     FaintHint(stringResource(Res.string.notes_onboarding_reminders_later))
 }
@@ -570,8 +588,8 @@ private fun TourStep(onAdd: () -> Unit, onSkip: () -> Unit) {
     }
     Text(stringResource(Res.string.tour_offer_intro))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onAdd) { Text(stringResource(Res.string.tour_add)) }
-        TextButton(onClick = onSkip) { Text(stringResource(Res.string.tour_skip)) }
+        ThemedButton(onClick = onAdd) { Text(stringResource(Res.string.tour_add)) }
+        ThemedTextButton(onClick = onSkip) { Text(stringResource(Res.string.tour_skip)) }
     }
     FaintHint(stringResource(Res.string.tour_offer_ordinary))
 }
@@ -585,7 +603,7 @@ private fun LocalNetworkCard(permission: PermissionAsk, why: String) {
                 Icon(Icons.Filled.Wifi, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(why)
             }
-            Button(onClick = { permission.request { } }) { Text(stringResource(Res.string.notes_onboarding_allow_local_network)) }
+            ThemedButton(onClick = { permission.request { } }) { Text(stringResource(Res.string.notes_onboarding_allow_local_network)) }
         }
     }
 }

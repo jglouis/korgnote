@@ -85,7 +85,7 @@ fun SearchScreen(
                     Icon(Icons.Filled.Bookmarks, contentDescription = stringResource(Res.string.notes_saved_searches))
                 }
             }
-            OutlinedTextField(
+            ThemedTextField(
                 value = query,
                 onValueChange = onQueryChange,
                 modifier = Modifier.weight(1f).focusRequester(focus),

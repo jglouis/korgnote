@@ -1,5 +1,8 @@
 package com.korgnote.app.ui
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,7 +118,7 @@ internal fun ActiveFilter(filter: AgendaFilter, onChange: (AgendaFilter) -> Unit
 @Composable
 private fun RemovableChip(label: String, onRemove: () -> Unit) {
     val description = stringResource(Res.string.cal_filter_remove, label)
-    InputChip(
+    ThemedInputChip(
         selected = true,
         onClick = onRemove,
         label = { Text(label) },
@@ -145,7 +148,7 @@ internal fun AgendaFilterDialog(
         val used = tagsIn(whole)
         used + filter.tags.filter { tag -> used.none { it.equals(tag, ignoreCase = true) } }
     }
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.cal_filter)) },
         text = {
@@ -159,14 +162,14 @@ internal fun AgendaFilterDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(stringResource(Res.string.cal_show_done), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Switch(checked = showDone, onCheckedChange = null)
+                    ThemedSwitch(checked = showDone, onCheckedChange = null)
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 if (keywords.isNotEmpty()) {
                     Text(stringResource(Res.string.cal_filter_keywords), style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (keyword in keywords) {
-                            FilterChip(
+                            ThemedFilterChip(
                                 selected = keyword in filter.keywords,
                                 onClick = { onChange(filter.toggleKeyword(keyword)) },
                                 label = { Text(keyword) },
@@ -179,7 +182,7 @@ internal fun AgendaFilterDialog(
                     Text(stringResource(Res.string.cal_filter_tags), style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (tag in tags) {
-                            FilterChip(
+                            ThemedFilterChip(
                                 selected = filter.tags.any { it.equals(tag, ignoreCase = true) },
                                 onClick = { onChange(filter.toggleTag(tag)) },
                                 label = { Text(tag) },
@@ -189,9 +192,9 @@ internal fun AgendaFilterDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.ok)) } },
+        confirmButton = { ThemedTextButton(onClick = onDismiss) { Text(stringResource(Res.string.ok)) } },
         dismissButton = {
-            TextButton(onClick = { onChange(AgendaFilter.NONE); onShowDone(false) }, enabled = showDone || !filter.isEmpty) {
+            ThemedTextButton(onClick = { onChange(AgendaFilter.NONE); onShowDone(false) }, enabled = showDone || !filter.isEmpty) {
                 Text(stringResource(Res.string.cal_filter_clear))
             }
         },
@@ -257,51 +260,83 @@ internal fun TodoListPage(
     onBack: () -> Unit,
     onOpen: (TodoEntry) -> Unit,
     modifier: Modifier = Modifier,
+    /** What the page's bar keeps clear of at the top, in a theme of its own, where the page starts under the status bar. */
+    insets: WindowInsets = WindowInsets(0, 0, 0, 0),
 ) {
     val groups = remember(agenda) { agenda.todos.grouped() }
     val keywordColors = rememberKeywordColors(agenda)
-    Column(modifier.fillMaxSize().testTag("todoList")) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+    val theme = LocalAppTheme.current
+    val title = "${stringResource(Res.string.cal_todos)} · ${agenda.todos.size}"
+    val backButton = @Composable {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+        }
+    }
+    val list: @Composable ColumnScope.() -> Unit = {
+        ActiveFilter(filter, onFilterChange, Modifier.padding(horizontal = if (theme == AppTheme.Standard) 4.dp else 12.dp))
+        // In the frame the agenda's days are in, in a theme of its own: this is a page of the same calendar.
+        Column(Modifier.weight(1f).fillMaxWidth().calendarWell(theme, agenda = true)) {
+            if (groups.isEmpty()) {
+                Text(
+                    stringResource(Res.string.cal_todos_none),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(16.dp),
+                )
             }
-            Text(
-                "${stringResource(Res.string.cal_todos)} · ${agenda.todos.size}",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        ActiveFilter(filter, onFilterChange, Modifier.padding(horizontal = 4.dp))
-        if (groups.isEmpty()) {
-            Text(
-                stringResource(Res.string.cal_todos_none),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
-        LazyColumn(Modifier.fillMaxSize()) {
-            for (group in groups) {
-                item(key = "group-${group.keyword}") {
-                    val color = keywordColors.of(group.keyword) ?: MaterialTheme.colorScheme.primary
-                    val label = stringResource(Res.string.cal_filter_by, group.keyword)
-                    Text(
-                        "${group.keyword} · ${group.todos.size}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = color,
-                        modifier = Modifier
-                            .padding(top = 16.dp, bottom = 4.dp)
-                            .clickable(onClickLabel = label) { onFilterChange(filter.toggleKeyword(group.keyword)) }
-                            .padding(horizontal = 4.dp, vertical = 2.dp),
-                    )
-                }
-                items(group.todos, key = { "${it.file}-${it.headingOffset}" }) { todo ->
-                    TodoRow(todo, today, keywordColors.of(todo.todo), filter, onFilterChange) { onOpen(todo) }
+            LazyColumn(Modifier.fillMaxSize()) {
+                groups.forEachIndexed { groupIndex, group ->
+                    item(key = "group-${group.keyword}") {
+                        val label = stringResource(Res.string.cal_filter_by, group.keyword)
+                        val heading = "${group.keyword} · ${group.todos.size}"
+                        val narrow = { onFilterChange(filter.toggleKeyword(group.keyword)) }
+                        if (theme == AppTheme.Standard) {
+                            Text(
+                                heading,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = keywordColors.of(group.keyword) ?: MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .padding(top = 16.dp, bottom = 4.dp)
+                                    .clickable(onClickLabel = label, onClick = narrow)
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            )
+                        } else {
+                            // A keyword's TODOs as a day's entries are in the agenda: under the line a day starts with.
+                            Box(Modifier.clickable(onClickLabel = label, onClick = narrow)) {
+                                ThemedAgendaDayHeader(heading, isToday = false, overdue = false, first = groupIndex == 0)
+                            }
+                        }
+                    }
+                    itemsIndexed(group.todos, key = { _, todo -> "${todo.file}-${todo.headingOffset}" }) { index, todo ->
+                        Box(Modifier.todoRowFrame(theme, last = index == group.todos.lastIndex)) {
+                            TodoRow(todo, today, keywordColors.of(todo.todo), filter, onFilterChange) { onOpen(todo) }
+                        }
+                    }
                 }
             }
         }
     }
+    if (theme == AppTheme.Standard) {
+        Column(modifier.fillMaxSize().testTag("todoList")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                backButton()
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            }
+            list()
+        }
+    } else {
+        // The theme's bar, with the way back in it, where the calendar's own is: over the whole of the screen's top.
+        ThemedPage(title, modifier.testTag("todoList"), insets, navigationIcon = backButton, framed = false, backdrop = false, content = list)
+    }
+}
+
+/** A TODO's row in the frame of its keyword's group, where a theme draws a group as a pane: see [agendaGroup]. */
+private fun Modifier.todoRowFrame(theme: AppTheme, last: Boolean): Modifier = when (theme) {
+    AppTheme.Standard, AppTheme.Terminal -> this
+    AppTheme.Glass -> agendaGroup(theme, if (last) GroupPart.Bottom else GroupPart.Middle).padding(bottom = if (last) 10.dp else 0.dp)
+    AppTheme.Millennium -> padding(horizontal = 5.dp)
+    AppTheme.Classic -> padding(horizontal = 2.dp)
 }
 
 @Composable

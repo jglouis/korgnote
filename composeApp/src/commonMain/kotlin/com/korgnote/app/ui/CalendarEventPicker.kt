@@ -104,14 +104,14 @@ fun CalendarEventPicker(
         }
     }
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.capture_pick_event)) },
         text = {
             Column {
                 if (!granted) {
                     Text(stringResource(Res.string.capture_calendar_allow_text), style = MaterialTheme.typography.bodyMedium)
-                    Button(
+                    ThemedButton(
                         onClick = {
                             permission.request { ok ->
                                 granted = ok
@@ -127,7 +127,7 @@ fun CalendarEventPicker(
                     Text(stringResource(Res.string.capture_reading_calendar), style = MaterialTheme.typography.bodyMedium)
                     return@Column
                 }
-                OutlinedTextField(
+                ThemedTextField(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text(stringResource(Res.string.capture_calendar_search)) },
@@ -179,7 +179,7 @@ fun CalendarEventPicker(
         },
         confirmButton = {
             if (hidden && accountAccess != null) {
-                TextButton(onClick = { accountAccess.request { picked++ } }) { Text(stringResource(Res.string.capture_calendar_fetch)) }
+                ThemedTextButton(onClick = { accountAccess.request { picked++ } }) { Text(stringResource(Res.string.capture_calendar_fetch)) }
             }
         },
         dismissButton = { CancelButton(onDismiss) },

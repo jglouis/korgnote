@@ -166,7 +166,7 @@ fun CaptureSheet(
         val loaded = allDestinations
         if (loaded == null) {
             LaunchedEffect(Unit) { allDestinations = destinations() }
-            AlertDialog(
+            ThemedAlertDialog(
                 onDismissRequest = { picking = false },
                 text = { Text(stringResource(Res.string.capture_reading_notes)) },
                 confirmButton = {},
@@ -222,12 +222,12 @@ fun CaptureSheet(
         null -> path
     }
 
-    AlertDialog(
+    ThemedAlertDialog(
         onDismissRequest = onDismiss,
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SectionLabel(Res.string.capture_destination)
-                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                ThemedOutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
                     val icon = when (val chosen = destination) {
                         is Destination.Heading -> Icons.AutoMirrored.Filled.Notes
                         is Destination.Note -> if (chosen.isNew) Icons.AutoMirrored.Filled.NoteAdd else Icons.Outlined.Description
@@ -242,12 +242,12 @@ fun CaptureSheet(
                         SegmentedButton(
                             selected = addToHeading,
                             onClick = { addToHeading = true },
-                            shape = SegmentedButtonDefaults.itemShape(0, 2),
+                            shape = SegmentedButtonDefaults.itemShape(0, 2, segmentBaseShape()),
                         ) { Text(stringResource(Res.string.capture_add_to_it), maxLines = 1) }
                         SegmentedButton(
                             selected = !addToHeading,
                             onClick = { addToHeading = false },
-                            shape = SegmentedButtonDefaults.itemShape(1, 2),
+                            shape = SegmentedButtonDefaults.itemShape(1, 2, segmentBaseShape()),
                         ) { Text(stringResource(Res.string.capture_new_entry_under), maxLines = 1) }
                     }
                 }
@@ -274,7 +274,7 @@ fun CaptureSheet(
                     val current = entryKeyword(text, keywords.todo)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                         for (choice in listOf<String?>(null) + keywords.todo) {
-                            FilterChip(
+                            ThemedFilterChip(
                                 selected = choice == current,
                                 onClick = {
                                     val marked = withEntryKeyword(text, choice, keywords.todo)
@@ -307,7 +307,7 @@ fun CaptureSheet(
         },
         confirmButton = {
             val ready = if (adding) added != null else text.isNotBlank()
-            TextButton(
+            ThemedTextButton(
                 enabled = ready,
                 onClick = {
                     val chosen = destination
@@ -347,7 +347,7 @@ private fun SectionLabel(label: StringResource) {
 
 @Composable
 private fun AdditionChip(icon: ImageVector, label: StringResource, selected: Boolean, onChange: (Boolean) -> Unit) {
-    FilterChip(
+    ThemedFilterChip(
         selected = selected,
         onClick = { onChange(!selected) },
         label = { Text(stringResource(label)) },
@@ -366,7 +366,7 @@ private fun OrgShown(text: String, keywords: OrgTodoConfig, onClick: (() -> Unit
 
 @Composable
 private fun Modifier.orgSurface(): Modifier =
-    background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 8.dp)
+    background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small).padding(horizontal = 12.dp, vertical = 8.dp)
 
 /** [heading]'s line with what [additions] add under it: what the heading becomes, as far as the capture goes. */
 private fun previewOfAdditions(heading: LinkTarget, captured: Captured, additions: HeadingAdditions): String? {
