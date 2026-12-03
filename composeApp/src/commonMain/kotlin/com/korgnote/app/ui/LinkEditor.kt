@@ -48,6 +48,7 @@ import korgnote.composeapp.generated.resources.notes_note
 import korgnote.composeapp.generated.resources.save
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.common.org.edit.DraftLink
 
 /**
@@ -249,3 +250,8 @@ private fun LinkEditorDialogLightPreview() = LinkEditorDialogPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun LinkEditorDialogDarkPreview() = LinkEditorDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun LinkEditorDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { LinkEditorDialogPreview(dark = false) }

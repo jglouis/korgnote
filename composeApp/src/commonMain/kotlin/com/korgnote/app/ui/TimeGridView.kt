@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.common.org.agenda.AgendaIndex
 import com.korgnote.common.org.agenda.AgendaOccurrence
 import com.korgnote.common.org.agenda.on
@@ -598,6 +599,11 @@ private fun TimeGridDayLightPreview() = TimeGridDayPreview(dark = false)
 @Composable
 private fun TimeGridDayDarkPreview() = TimeGridDayPreview(dark = true)
 
+@Preview
+@Composable
+private fun TimeGridDayThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TimeGridDayPreview(dark = false) }
+
 /** The made-up week, Monday to Sunday: day headers, the all-day strip with the holidays as a bar, and the hours. */
 @Composable
 private fun TimeGridWeekPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -619,3 +625,8 @@ private fun TimeGridWeekLightPreview() = TimeGridWeekPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun TimeGridWeekDarkPreview() = TimeGridWeekPreview(dark = true)
+
+@Preview
+@Composable
+private fun TimeGridWeekThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TimeGridWeekPreview(dark = false) }

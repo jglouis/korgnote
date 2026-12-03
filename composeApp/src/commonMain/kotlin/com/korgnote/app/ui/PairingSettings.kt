@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.korgnote.app.data.DevicePairing
 import com.korgnote.app.data.InMemorySettingsRepository
@@ -336,6 +337,11 @@ private fun PairingSettingsUnpairedLightPreview() = PairingSettingsUnpairedPrevi
 @Composable
 private fun PairingSettingsUnpairedDarkPreview() = PairingSettingsUnpairedPreview(dark = true)
 
+@Preview
+@Composable
+private fun PairingSettingsUnpairedThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { PairingSettingsUnpairedPreview(dark = false) }
+
 /** Made up: no real computer, address or token. */
 private val previewPairedServer = PairedServer(
     serverId = "server-1",
@@ -362,3 +368,8 @@ private fun PairingSettingsPairedLightPreview() = PairingSettingsPairedPreview(d
 @Preview(name = "Dark")
 @Composable
 private fun PairingSettingsPairedDarkPreview() = PairingSettingsPairedPreview(dark = true)
+
+@Preview
+@Composable
+private fun PairingSettingsPairedThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { PairingSettingsPairedPreview(dark = false) }

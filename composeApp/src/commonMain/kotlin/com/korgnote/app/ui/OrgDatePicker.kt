@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.app.viewmodel.CompletionController
 import com.korgnote.common.org.complete.shiftedEnd
 import korgnote.composeapp.generated.resources.Res
@@ -206,3 +207,8 @@ private fun OrgDatePickerDialogLightPreview() = OrgDatePickerDialogPreview(dark 
 @Preview(name = "Dark")
 @Composable
 private fun OrgDatePickerDialogDarkPreview() = OrgDatePickerDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun OrgDatePickerDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgDatePickerDialogPreview(dark = false) }

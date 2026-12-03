@@ -112,6 +112,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 
 /**
  * A table edited cell by cell, over the whole screen.
@@ -577,3 +578,8 @@ private fun TableEditorDialogLightPreview() = TableEditorDialogPreview(dark = fa
 @Preview(name = "Dark")
 @Composable
 private fun TableEditorDialogDarkPreview() = TableEditorDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun TableEditorDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TableEditorDialogPreview(dark = false) }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.edit.effortMinutes
 import korgnote.composeapp.generated.resources.Res
@@ -87,3 +88,8 @@ private fun EffortDialogLightPreview() = EffortDialogPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun EffortDialogDarkPreview() = EffortDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun EffortDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { EffortDialogPreview(dark = false) }

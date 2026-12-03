@@ -83,6 +83,7 @@ import korgnote.composeapp.generated.resources.capture_where_to
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.app.capture.CaptureQueue
 import com.korgnote.app.capture.InMemoryCaptureQueueFolder
 import com.korgnote.app.data.NoteTemplateSettings
@@ -411,6 +412,11 @@ private fun CaptureSheetLightPreview() = CaptureSheetPreview(dark = false)
 @Composable
 private fun CaptureSheetDarkPreview() = CaptureSheetPreview(dark = true)
 
+@Preview
+@Composable
+private fun CaptureSheetThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CaptureSheetPreview(dark = false) }
+
 /** Nothing shared: the entry's heading open to type. */
 @Composable
 private fun CaptureSheetEmptyPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -431,3 +437,8 @@ private fun CaptureSheetEmptyLightPreview() = CaptureSheetEmptyPreview(dark = fa
 @Preview(name = "Dark")
 @Composable
 private fun CaptureSheetEmptyDarkPreview() = CaptureSheetEmptyPreview(dark = true)
+
+@Preview
+@Composable
+private fun CaptureSheetEmptyThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CaptureSheetEmptyPreview(dark = false) }

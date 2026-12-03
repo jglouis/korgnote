@@ -28,6 +28,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import korgnote.composeapp.generated.resources.editor_priority
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -199,6 +200,11 @@ private fun ElementMenuLightPreview() = ElementMenuPreview(dark = false)
 @Composable
 private fun ElementMenuDarkPreview() = ElementMenuPreview(dark = true)
 
+@Preview
+@Composable
+private fun ElementMenuThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ElementMenuPreview(dark = false) }
+
 @Composable
 private fun DeleteSectionDialogPreview(dark: Boolean) = PreviewTheme(dark) {
     DeleteSectionDialog(title = "Rebuild the compost bay", subheadings = 2, onDelete = {}, onDismiss = {})
@@ -211,3 +217,8 @@ private fun DeleteSectionDialogLightPreview() = DeleteSectionDialogPreview(dark 
 @Preview(name = "Dark")
 @Composable
 private fun DeleteSectionDialogDarkPreview() = DeleteSectionDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun DeleteSectionDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { DeleteSectionDialogPreview(dark = false) }

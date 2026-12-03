@@ -17,6 +17,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.notes_folder_unreachable
@@ -61,3 +62,8 @@ private fun FolderStatusIconLightPreview() = FolderStatusIconPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun FolderStatusIconDarkPreview() = FolderStatusIconPreview(dark = true)
+
+@Preview
+@Composable
+private fun FolderStatusIconThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { FolderStatusIconPreview(dark = false) }

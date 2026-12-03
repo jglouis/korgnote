@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.app.viewmodel.pinLabels
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.notes_pinned
@@ -101,3 +102,8 @@ private fun PinnedNotesLightPreview() = PinnedNotesPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun PinnedNotesDarkPreview() = PinnedNotesPreview(dark = true)
+
+@Preview
+@Composable
+private fun PinnedNotesThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { PinnedNotesPreview(dark = false) }

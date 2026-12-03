@@ -21,6 +21,7 @@ import korgnote.composeapp.generated.resources.editor_state_note_save
 import korgnote.composeapp.generated.resources.editor_state_note_title
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,3 +122,8 @@ private fun StateNoteDialogLightPreview() = StateNoteDialogPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun StateNoteDialogDarkPreview() = StateNoteDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun StateNoteDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { StateNoteDialogPreview(dark = false) }

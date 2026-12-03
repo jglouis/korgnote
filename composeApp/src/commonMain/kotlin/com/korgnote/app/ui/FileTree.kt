@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.delete
 import korgnote.composeapp.generated.resources.editor_collapse
@@ -370,3 +371,8 @@ private fun FileTreeLightPreview() = FileTreePreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun FileTreeDarkPreview() = FileTreePreview(dark = true)
+
+@Preview
+@Composable
+private fun FileTreeThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { FileTreePreview(dark = false) }

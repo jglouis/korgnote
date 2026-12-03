@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.korgnote.app.data.DevicePairing
 import com.korgnote.app.data.InMemorySettingsRepository
@@ -895,6 +896,11 @@ private fun SettingsScreenServerLightPreview() = SettingsScreenServerPreview(dar
 @Composable
 private fun SettingsScreenServerDarkPreview() = SettingsScreenServerPreview(dark = true)
 
+@Preview
+@Composable
+private fun SettingsScreenServerThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SettingsScreenServerPreview(dark = false) }
+
 /** Notes in a folder another app syncs: no server section. */
 @Composable
 private fun SettingsScreenFolderPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -914,3 +920,8 @@ private fun SettingsScreenFolderLightPreview() = SettingsScreenFolderPreview(dar
 @Preview(name = "Dark")
 @Composable
 private fun SettingsScreenFolderDarkPreview() = SettingsScreenFolderPreview(dark = true)
+
+@Preview
+@Composable
+private fun SettingsScreenFolderThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SettingsScreenFolderPreview(dark = false) }

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,3 +74,8 @@ private fun DisclosureChevronLightPreview() = DisclosureChevronPreview(dark = fa
 @Preview(name = "Dark")
 @Composable
 private fun DisclosureChevronDarkPreview() = DisclosureChevronPreview(dark = true)
+
+@Preview
+@Composable
+private fun DisclosureChevronThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { DisclosureChevronPreview(dark = false) }

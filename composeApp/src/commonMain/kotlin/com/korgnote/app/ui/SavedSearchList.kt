@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.app.data.SavedSearch
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.notes_name
@@ -191,6 +192,11 @@ private fun SavedSearchListLightPreview() = SavedSearchListPreview(dark = false)
 @Composable
 private fun SavedSearchListDarkPreview() = SavedSearchListPreview(dark = true)
 
+@Preview
+@Composable
+private fun SavedSearchListThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SavedSearchListPreview(dark = false) }
+
 @Composable
 private fun SavedSearchListEmptyPreview(dark: Boolean) = PreviewTheme(dark) {
     SavedSearchList(emptyList(), onRun = {}, onRename = {}, onRemove = {}, modifier = Modifier.padding(8.dp))
@@ -204,6 +210,11 @@ private fun SavedSearchListEmptyLightPreview() = SavedSearchListEmptyPreview(dar
 @Composable
 private fun SavedSearchListEmptyDarkPreview() = SavedSearchListEmptyPreview(dark = true)
 
+@Preview
+@Composable
+private fun SavedSearchListEmptyThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SavedSearchListEmptyPreview(dark = false) }
+
 @Composable
 private fun SaveSearchDialogPreview(dark: Boolean) = PreviewTheme(dark) {
     SaveSearchDialog(query = "tag:travel -todo:DONE", name = "Travel", renaming = false, onSave = {}, onDismiss = {})
@@ -216,3 +227,8 @@ private fun SaveSearchDialogLightPreview() = SaveSearchDialogPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun SaveSearchDialogDarkPreview() = SaveSearchDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun SaveSearchDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SaveSearchDialogPreview(dark = false) }

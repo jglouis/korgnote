@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -510,6 +511,11 @@ private fun CalendarAgendaLightPreview() = CalendarAgendaPreview(dark = false)
 @Composable
 private fun CalendarAgendaDarkPreview() = CalendarAgendaPreview(dark = true)
 
+@Preview
+@Composable
+private fun CalendarAgendaThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarAgendaPreview(dark = false) }
+
 @Composable
 private fun CalendarDayPreview(dark: Boolean) = PreviewTheme(dark) {
     CalendarScreen(agenda = previewSampleAgenda(), initialMode = CalendarMode.Day, now = previewNow)
@@ -522,6 +528,11 @@ private fun CalendarDayLightPreview() = CalendarDayPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun CalendarDayDarkPreview() = CalendarDayPreview(dark = true)
+
+@Preview
+@Composable
+private fun CalendarDayThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarDayPreview(dark = false) }
 
 @Composable
 private fun CalendarWeekPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -536,6 +547,11 @@ private fun CalendarWeekLightPreview() = CalendarWeekPreview(dark = false)
 @Composable
 private fun CalendarWeekDarkPreview() = CalendarWeekPreview(dark = true)
 
+@Preview
+@Composable
+private fun CalendarWeekThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarWeekPreview(dark = false) }
+
 @Composable
 private fun CalendarMonthPreview(dark: Boolean) = PreviewTheme(dark) {
     CalendarScreen(agenda = previewSampleAgenda(), initialMode = CalendarMode.Month, now = previewNow)
@@ -548,3 +564,8 @@ private fun CalendarMonthLightPreview() = CalendarMonthPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun CalendarMonthDarkPreview() = CalendarMonthPreview(dark = true)
+
+@Preview
+@Composable
+private fun CalendarMonthThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarMonthPreview(dark = false) }

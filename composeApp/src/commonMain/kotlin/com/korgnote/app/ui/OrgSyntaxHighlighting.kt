@@ -38,6 +38,7 @@ import com.korgnote.common.org.todoKeywordsOf
 import io.ktor.http.encodeURLQueryComponent
 import kotlinx.datetime.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -1095,3 +1096,8 @@ private fun OrgHighlightingLightPreview() = OrgHighlightingPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun OrgHighlightingDarkPreview() = OrgHighlightingPreview(dark = true)
+
+@Preview
+@Composable
+private fun OrgHighlightingThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgHighlightingPreview(dark = false) }

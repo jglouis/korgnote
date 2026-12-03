@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.foundation.layout.Box
 import com.korgnote.common.org.OrgDocument
 import com.korgnote.common.org.OrgKeyword
@@ -133,3 +134,8 @@ private fun NoteBylineViewLightPreview() = NoteBylineViewPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun NoteBylineViewDarkPreview() = NoteBylineViewPreview(dark = true)
+
+@Preview
+@Composable
+private fun NoteBylineViewThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { NoteBylineViewPreview(dark = false) }

@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -640,6 +641,11 @@ private fun ChooseStepLightPreview() = ChooseStepPreview(dark = false)
 @Composable
 private fun ChooseStepDarkPreview() = ChooseStepPreview(dark = true)
 
+@Preview
+@Composable
+private fun ChooseStepThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ChooseStepPreview(dark = false) }
+
 /** On the desktop and the web, where notes cannot be kept in a folder: the server is all there is. */
 @Composable
 private fun ChooseStepDesktopPreview(dark: Boolean) = OnboardingStepPreview(dark) {
@@ -653,6 +659,11 @@ private fun ChooseStepDesktopLightPreview() = ChooseStepDesktopPreview(dark = fa
 @Preview(name = "Dark")
 @Composable
 private fun ChooseStepDesktopDarkPreview() = ChooseStepDesktopPreview(dark = true)
+
+@Preview
+@Composable
+private fun ChooseStepDesktopThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ChooseStepDesktopPreview(dark = false) }
 
 /** A folder picked, found empty: there is no folder access in a preview to count its notes. */
 @Composable
@@ -668,6 +679,11 @@ private fun FolderStepLightPreview() = FolderStepPreview(dark = false)
 @Composable
 private fun FolderStepDarkPreview() = FolderStepPreview(dark = true)
 
+@Preview
+@Composable
+private fun FolderStepThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { FolderStepPreview(dark = false) }
+
 @Composable
 private fun ServerStepPreview(dark: Boolean) = OnboardingStepPreview(dark) {
     val repo = remember { InMemorySettingsRepository() }
@@ -682,6 +698,11 @@ private fun ServerStepLightPreview() = ServerStepPreview(dark = false)
 @Composable
 private fun ServerStepDarkPreview() = ServerStepPreview(dark = true)
 
+@Preview
+@Composable
+private fun ServerStepThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ServerStepPreview(dark = false) }
+
 @Composable
 private fun RemindersStepPreview(dark: Boolean) = OnboardingStepPreview(dark) {
     RemindersStep(permission = null, onDone = {})
@@ -695,6 +716,11 @@ private fun RemindersStepLightPreview() = RemindersStepPreview(dark = false)
 @Composable
 private fun RemindersStepDarkPreview() = RemindersStepPreview(dark = true)
 
+@Preview
+@Composable
+private fun RemindersStepThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { RemindersStepPreview(dark = false) }
+
 @Composable
 private fun TourStepPreview(dark: Boolean) = OnboardingStepPreview(dark) {
     TourStep(onAdd = {}, onSkip = {})
@@ -707,3 +733,8 @@ private fun TourStepLightPreview() = TourStepPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun TourStepDarkPreview() = TourStepPreview(dark = true)
+
+@Preview
+@Composable
+private fun TourStepThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TourStepPreview(dark = false) }

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.fs.NotePaths
 import com.korgnote.common.org.agenda.parseOrgTimestamp
@@ -364,6 +365,11 @@ private fun TagsFieldLightPreview() = TagsFieldPreview(dark = false)
 @Composable
 private fun TagsFieldDarkPreview() = TagsFieldPreview(dark = true)
 
+@Preview
+@Composable
+private fun TagsFieldThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TagsFieldPreview(dark = false) }
+
 @Composable
 private fun TagsFieldTypingPreview(dark: Boolean) = PreviewTheme(dark) {
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -378,6 +384,11 @@ private fun TagsFieldTypingLightPreview() = TagsFieldTypingPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun TagsFieldTypingDarkPreview() = TagsFieldTypingPreview(dark = true)
+
+@Preview
+@Composable
+private fun TagsFieldTypingThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TagsFieldTypingPreview(dark = false) }
 
 @Composable
 private fun NewNoteDialogPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -396,6 +407,11 @@ private fun NewNoteDialogLightPreview() = NewNoteDialogPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun NewNoteDialogDarkPreview() = NewNoteDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun NewNoteDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { NewNoteDialogPreview(dark = false) }
 
 @Composable
 private fun NoteDetailsDialogPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -417,6 +433,11 @@ private fun NoteDetailsDialogLightPreview() = NoteDetailsDialogPreview(dark = fa
 @Composable
 private fun NoteDetailsDialogDarkPreview() = NoteDetailsDialogPreview(dark = true)
 
+@Preview
+@Composable
+private fun NoteDetailsDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { NoteDetailsDialogPreview(dark = false) }
+
 @Composable
 private fun RenameNoteDialogPreview(dark: Boolean) = PreviewTheme(dark) {
     RenameNoteDialog(path = "projects/garden.org", onRename = {}, onDismiss = {})
@@ -429,6 +450,11 @@ private fun RenameNoteDialogLightPreview() = RenameNoteDialogPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun RenameNoteDialogDarkPreview() = RenameNoteDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun RenameNoteDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { RenameNoteDialogPreview(dark = false) }
 
 /** With edits the server has not seen yet, which is when it warns. */
 @Composable
@@ -449,3 +475,8 @@ private fun DeleteNoteDialogLightPreview() = DeleteNoteDialogPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun DeleteNoteDialogDarkPreview() = DeleteNoteDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun DeleteNoteDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { DeleteNoteDialogPreview(dark = false) }

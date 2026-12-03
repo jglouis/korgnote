@@ -75,6 +75,7 @@ import korgnote.composeapp.generated.resources.editor_row_number
 import korgnote.composeapp.generated.resources.editor_rows_above
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.common.org.table.reviewFormulas
 
 /**
@@ -391,6 +392,11 @@ private fun TableFormulasDialogLightPreview() = TableFormulasDialogPreview(dark 
 @Composable
 private fun TableFormulasDialogDarkPreview() = TableFormulasDialogPreview(dark = true)
 
+@Preview
+@Composable
+private fun TableFormulasDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TableFormulasDialogPreview(dark = false) }
+
 @Composable
 private fun FormulaEditorDialogPreview(dark: Boolean) = PreviewTheme(dark) {
     FormulaEditorDialog(grid = PreviewFormulaGrid, index = 0, initial = PreviewFormulaGrid.formulas[0], onSave = {}, onDismiss = {})
@@ -403,3 +409,8 @@ private fun FormulaEditorDialogLightPreview() = FormulaEditorDialogPreview(dark 
 @Preview(name = "Dark")
 @Composable
 private fun FormulaEditorDialogDarkPreview() = FormulaEditorDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun FormulaEditorDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { FormulaEditorDialogPreview(dark = false) }

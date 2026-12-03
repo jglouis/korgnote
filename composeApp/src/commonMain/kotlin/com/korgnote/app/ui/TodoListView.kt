@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.common.org.agenda.AgendaFilter
 import com.korgnote.common.org.agenda.AgendaIndex
 import com.korgnote.common.org.agenda.TodoEntry
@@ -429,6 +430,11 @@ private fun TodoListPageLightPreview() = TodoListPagePreview(dark = false)
 @Composable
 private fun TodoListPageDarkPreview() = TodoListPagePreview(dark = true)
 
+@Preview
+@Composable
+private fun TodoListPageThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TodoListPagePreview(dark = false) }
+
 /** A filter on a keyword and a tag, each a chip to take it away. */
 @Composable
 private fun ActiveFilterPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -442,6 +448,11 @@ private fun ActiveFilterLightPreview() = ActiveFilterPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun ActiveFilterDarkPreview() = ActiveFilterPreview(dark = true)
+
+@Preview
+@Composable
+private fun ActiveFilterThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ActiveFilterPreview(dark = false) }
 
 /** The filter dialog over the made-up notes, narrowed to the travel tag, done entries hidden. */
 @Composable
@@ -463,3 +474,8 @@ private fun AgendaFilterDialogLightPreview() = AgendaFilterDialogPreview(dark = 
 @Preview(name = "Dark")
 @Composable
 private fun AgendaFilterDialogDarkPreview() = AgendaFilterDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun AgendaFilterDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { AgendaFilterDialogPreview(dark = false) }

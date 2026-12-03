@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.app.viewmodel.ClockRecent
 import com.korgnote.app.viewmodel.ClockRunning
 import korgnote.composeapp.generated.resources.Res
@@ -365,6 +366,11 @@ private fun RunningClockBarLightPreview() = RunningClockBarPreview(dark = false)
 @Composable
 private fun RunningClockBarDarkPreview() = RunningClockBarPreview(dark = true)
 
+@Preview
+@Composable
+private fun RunningClockBarThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { RunningClockBarPreview(dark = false) }
+
 /** A clock left running overnight, and a second one from another device: the warning. */
 @Composable
 private fun RunningClockBarLeftOnPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -388,6 +394,11 @@ private fun RunningClockBarLeftOnLightPreview() = RunningClockBarLeftOnPreview(d
 @Composable
 private fun RunningClockBarLeftOnDarkPreview() = RunningClockBarLeftOnPreview(dark = true)
 
+@Preview
+@Composable
+private fun RunningClockBarLeftOnThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { RunningClockBarLeftOnPreview(dark = false) }
+
 /** Stopped a quarter of an hour ago: back in with a tap. */
 @Composable
 private fun RunningClockBarStoppedPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -408,3 +419,8 @@ private fun RunningClockBarStoppedLightPreview() = RunningClockBarStoppedPreview
 @Preview(name = "Dark")
 @Composable
 private fun RunningClockBarStoppedDarkPreview() = RunningClockBarStoppedPreview(dark = true)
+
+@Preview
+@Composable
+private fun RunningClockBarStoppedThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { RunningClockBarStoppedPreview(dark = false) }

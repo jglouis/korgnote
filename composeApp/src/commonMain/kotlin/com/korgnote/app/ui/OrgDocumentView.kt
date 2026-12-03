@@ -87,6 +87,7 @@ import com.korgnote.common.org.prioritiesOf
 import com.korgnote.common.org.OrgPriorities
 import com.korgnote.common.org.OrgPriority
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 
 /**
  * What can be done to a note from its reading view, given by the app. An action left out is one not
@@ -776,6 +777,11 @@ private fun OrgDocumentViewLightPreview() = OrgDocumentViewPreview(dark = false)
 @Composable
 private fun OrgDocumentViewDarkPreview() = OrgDocumentViewPreview(dark = true)
 
+@Preview
+@Composable
+private fun OrgDocumentViewThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgDocumentViewPreview(dark = false) }
+
 @Composable
 private fun OrgDocumentViewEditingPreview(dark: Boolean) = PreviewTheme(dark) {
     // The first heading open in its editor, and the compost bay folded.
@@ -796,3 +802,8 @@ private fun OrgDocumentViewEditingLightPreview() = OrgDocumentViewEditingPreview
 @Preview(name = "Dark")
 @Composable
 private fun OrgDocumentViewEditingDarkPreview() = OrgDocumentViewEditingPreview(dark = true)
+
+@Preview
+@Composable
+private fun OrgDocumentViewEditingThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgDocumentViewEditingPreview(dark = false) }

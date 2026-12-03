@@ -46,6 +46,7 @@ import korgnote.composeapp.generated.resources.notes_link_web_or_file
 import korgnote.composeapp.generated.resources.notes_note
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 
 /**
  * Finds where a link goes, among every note and every heading in them, as org-roam's node finder
@@ -173,3 +174,8 @@ private fun LinkPickerDialogLightPreview() = LinkPickerDialogPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun LinkPickerDialogDarkPreview() = LinkPickerDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun LinkPickerDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { LinkPickerDialogPreview(dark = false) }

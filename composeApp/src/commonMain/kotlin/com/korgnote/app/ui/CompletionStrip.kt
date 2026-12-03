@@ -64,6 +64,7 @@ import korgnote.composeapp.generated.resources.editor_make_active
 import korgnote.composeapp.generated.resources.editor_make_inactive
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 
@@ -337,6 +338,11 @@ private fun CompletionStripInsertsLightPreview() = CompletionStripInsertsPreview
 @Composable
 private fun CompletionStripInsertsDarkPreview() = CompletionStripInsertsPreview(dark = true)
 
+@Preview
+@Composable
+private fun CompletionStripInsertsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CompletionStripInsertsPreview(dark = false) }
+
 @Composable
 private fun CompletionStripSuggestionsPreview(dark: Boolean) = PreviewTheme(dark) {
     // Keywords offered at the start of a heading, the first one picked: Tab would accept it.
@@ -358,3 +364,8 @@ private fun CompletionStripSuggestionsLightPreview() = CompletionStripSuggestion
 @Preview(name = "Dark")
 @Composable
 private fun CompletionStripSuggestionsDarkPreview() = CompletionStripSuggestionsPreview(dark = true)
+
+@Preview
+@Composable
+private fun CompletionStripSuggestionsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CompletionStripSuggestionsPreview(dark = false) }

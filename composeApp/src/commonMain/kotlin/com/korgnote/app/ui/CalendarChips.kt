@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.agenda.AgendaKind
 import com.korgnote.common.org.agenda.AgendaOccurrence
@@ -276,3 +277,8 @@ private fun CalendarChipsLightPreview() = CalendarChipsPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun CalendarChipsDarkPreview() = CalendarChipsPreview(dark = true)
+
+@Preview
+@Composable
+private fun CalendarChipsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarChipsPreview(dark = false) }

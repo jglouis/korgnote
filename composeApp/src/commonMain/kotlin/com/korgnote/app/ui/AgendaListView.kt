@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.agenda.*
@@ -342,6 +343,11 @@ private fun AgendaListLightPreview() = AgendaListPreview(dark = false)
 @Composable
 private fun AgendaListDarkPreview() = AgendaListPreview(dark = true)
 
+@Preview
+@Composable
+private fun AgendaListThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { AgendaListPreview(dark = false) }
+
 /** The week's clock report, at the foot of the agenda: a finished clock and one still running. */
 @Composable
 private fun ClockReportPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -359,3 +365,8 @@ private fun ClockReportLightPreview() = ClockReportPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun ClockReportDarkPreview() = ClockReportPreview(dark = true)
+
+@Preview
+@Composable
+private fun ClockReportThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ClockReportPreview(dark = false) }

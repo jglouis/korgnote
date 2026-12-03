@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.app.ui.*
 import kotlinx.coroutines.launch
 import korgnote.composeapp.generated.resources.Res
@@ -126,3 +127,8 @@ private fun DrawerActionsLightPreview() = DrawerActionsPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun DrawerActionsDarkPreview() = DrawerActionsPreview(dark = true)
+
+@Preview
+@Composable
+private fun DrawerActionsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { DrawerActionsPreview(dark = false) }

@@ -18,6 +18,7 @@ import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.editor_editing_element
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 
 /**
  * Editor for a single element — the only editing surface there is.
@@ -102,3 +103,8 @@ private fun OrgElementEditorLightPreview() = OrgElementEditorPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun OrgElementEditorDarkPreview() = OrgElementEditorPreview(dark = true)
+
+@Preview
+@Composable
+private fun OrgElementEditorThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgElementEditorPreview(dark = false) }

@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.korgnote.app.viewmodel.ConflictComparison
@@ -430,6 +431,11 @@ private fun ConflictStatusIconLightPreview() = ConflictStatusIconPreview(dark = 
 @Composable
 private fun ConflictStatusIconDarkPreview() = ConflictStatusIconPreview(dark = true)
 
+@Preview
+@Composable
+private fun ConflictStatusIconThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ConflictStatusIconPreview(dark = false) }
+
 /** On the note, with a second copy waiting its turn. */
 @Composable
 private fun ConflictBannerNotePreview(dark: Boolean) = PreviewTheme(dark) {
@@ -449,6 +455,11 @@ private fun ConflictBannerNoteLightPreview() = ConflictBannerNotePreview(dark = 
 @Preview(name = "Dark")
 @Composable
 private fun ConflictBannerNoteDarkPreview() = ConflictBannerNotePreview(dark = true)
+
+@Preview
+@Composable
+private fun ConflictBannerNoteThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ConflictBannerNotePreview(dark = false) }
 
 /** On the copy, with the notes in a folder. */
 @Composable
@@ -470,6 +481,11 @@ private fun ConflictBannerCopyLightPreview() = ConflictBannerCopyPreview(dark = 
 @Preview(name = "Dark")
 @Composable
 private fun ConflictBannerCopyDarkPreview() = ConflictBannerCopyPreview(dark = true)
+
+@Preview
+@Composable
+private fun ConflictBannerCopyThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ConflictBannerCopyPreview(dark = false) }
 
 private val previewNoteText = """
     * Garden
@@ -514,6 +530,11 @@ private fun ChunkChooserLightPreview() = ChunkChooserPreview(dark = false)
 @Composable
 private fun ChunkChooserDarkPreview() = ChunkChooserPreview(dark = true)
 
+@Preview
+@Composable
+private fun ChunkChooserThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ChunkChooserPreview(dark = false) }
+
 @Composable
 private fun ConflictCompareDialogPreview(dark: Boolean) = PreviewTheme(dark) {
     ConflictCompareDialog(
@@ -536,3 +557,8 @@ private fun ConflictCompareDialogLightPreview() = ConflictCompareDialogPreview(d
 @Preview(name = "Dark")
 @Composable
 private fun ConflictCompareDialogDarkPreview() = ConflictCompareDialogPreview(dark = true)
+
+@Preview
+@Composable
+private fun ConflictCompareDialogThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ConflictCompareDialogPreview(dark = false) }

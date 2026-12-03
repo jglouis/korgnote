@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import kotlinx.datetime.LocalDateTime
 import com.korgnote.app.capture.DeviceCalendar
 import com.korgnote.app.capture.DeviceEvent
@@ -281,6 +282,11 @@ private fun CalendarEventRowsLightPreview() = CalendarEventRowsPreview(dark = fa
 @Composable
 private fun CalendarEventRowsDarkPreview() = CalendarEventRowsPreview(dark = true)
 
+@Preview
+@Composable
+private fun CalendarEventRowsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarEventRowsPreview(dark = false) }
+
 /** The made-up events as the phone's calendar. */
 private object PreviewDeviceCalendar : DeviceCalendar {
     override suspend fun events(from: LocalDate, days: Int): List<DeviceEvent> = previewEvents
@@ -306,6 +312,11 @@ private fun CalendarEventPickerLightPreview() = CalendarEventPickerPreview(dark 
 @Composable
 private fun CalendarEventPickerDarkPreview() = CalendarEventPickerPreview(dark = true)
 
+@Preview
+@Composable
+private fun CalendarEventPickerThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarEventPickerPreview(dark = false) }
+
 /** The calendar not yet allowed: the picker asks for it first. */
 private object PreviewCalendarNotAllowed : PermissionAsk {
     override val granted = false
@@ -324,3 +335,8 @@ private fun CalendarEventPickerAskLightPreview() = CalendarEventPickerAskPreview
 @Preview(name = "Dark")
 @Composable
 private fun CalendarEventPickerAskDarkPreview() = CalendarEventPickerAskPreview(dark = true)
+
+@Preview
+@Composable
+private fun CalendarEventPickerAskThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { CalendarEventPickerAskPreview(dark = false) }

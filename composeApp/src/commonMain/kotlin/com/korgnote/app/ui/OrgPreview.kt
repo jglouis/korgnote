@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.toOrgDocument
 
@@ -86,6 +87,11 @@ private fun OrgTextLightPreview() = OrgTextPreview(dark = false)
 @Composable
 private fun OrgTextDarkPreview() = OrgTextPreview(dark = true)
 
+@Preview
+@Composable
+private fun OrgTextThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgTextPreview(dark = false) }
+
 @Composable
 private fun OrgEditorPreview(dark: Boolean) = PreviewSurface(dark) {
     var text by remember { mutableStateOf(OrgSampleDocument) }
@@ -108,6 +114,11 @@ private fun OrgEditorLightPreview() = OrgEditorPreview(dark = false)
 @Composable
 private fun OrgEditorDarkPreview() = OrgEditorPreview(dark = true)
 
+@Preview
+@Composable
+private fun OrgEditorThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgEditorPreview(dark = false) }
+
 @Composable
 private fun OrgTablePreview(dark: Boolean) = PreviewSurface(dark) {
     OrgText(
@@ -127,3 +138,8 @@ private fun OrgTableLightPreview() = OrgTablePreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun OrgTableDarkPreview() = OrgTablePreview(dark = true)
+
+@Preview
+@Composable
+private fun OrgTableThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgTablePreview(dark = false) }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.settings_colour_from_name
@@ -133,3 +134,8 @@ private fun TagColorSettingsLightPreview() = TagColorSettingsPreview(dark = fals
 @Preview(name = "Dark")
 @Composable
 private fun TagColorSettingsDarkPreview() = TagColorSettingsPreview(dark = true)
+
+@Preview
+@Composable
+private fun TagColorSettingsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TagColorSettingsPreview(dark = false) }

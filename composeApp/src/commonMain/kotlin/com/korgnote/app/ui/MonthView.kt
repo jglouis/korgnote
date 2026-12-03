@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -196,3 +197,8 @@ private fun MonthViewLightPreview() = MonthViewPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun MonthViewDarkPreview() = MonthViewPreview(dark = true)
+
+@Preview
+@Composable
+private fun MonthViewThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { MonthViewPreview(dark = false) }

@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -373,6 +374,11 @@ private fun ServerStatusIconLightPreview() = ServerStatusIconPreview(dark = fals
 @Composable
 private fun ServerStatusIconDarkPreview() = ServerStatusIconPreview(dark = true)
 
+@Preview
+@Composable
+private fun ServerStatusIconThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { ServerStatusIconPreview(dark = false) }
+
 /** In step a few minutes ago, then offline with the reason under the time. */
 @Composable
 private fun SyncStatusTextPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -390,3 +396,8 @@ private fun SyncStatusTextLightPreview() = SyncStatusTextPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun SyncStatusTextDarkPreview() = SyncStatusTextPreview(dark = true)
+
+@Preview
+@Composable
+private fun SyncStatusTextThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SyncStatusTextPreview(dark = false) }

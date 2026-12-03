@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.common.org.OrgSyntax
 import com.korgnote.common.org.search.SearchHit
 import korgnote.composeapp.generated.resources.Res
@@ -248,6 +249,11 @@ private fun SearchScreenEmptyLightPreview() = SearchScreenEmptyPreview(dark = fa
 @Composable
 private fun SearchScreenEmptyDarkPreview() = SearchScreenEmptyPreview(dark = true)
 
+@Preview
+@Composable
+private fun SearchScreenEmptyThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SearchScreenEmptyPreview(dark = false) }
+
 @Composable
 private fun SearchScreenResultsPreview(dark: Boolean) = PreviewTheme(dark) {
     SearchScreen(
@@ -269,3 +275,8 @@ private fun SearchScreenResultsLightPreview() = SearchScreenResultsPreview(dark 
 @Preview(name = "Dark")
 @Composable
 private fun SearchScreenResultsDarkPreview() = SearchScreenResultsPreview(dark = true)
+
+@Preview
+@Composable
+private fun SearchScreenResultsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SearchScreenResultsPreview(dark = false) }

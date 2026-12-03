@@ -114,6 +114,7 @@ import korgnote.composeapp.generated.resources.editor_current_priority
 import korgnote.composeapp.generated.resources.editor_no_priority
 import com.korgnote.common.org.OrgPriority
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.korgnote.common.org.prioritiesOf
 
 
@@ -1136,6 +1137,11 @@ private fun OrgBodyLightPreview() = OrgBodyPreview(dark = false)
 @Composable
 private fun OrgBodyDarkPreview() = OrgBodyPreview(dark = true)
 
+@Preview
+@Composable
+private fun OrgBodyThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { OrgBodyPreview(dark = false) }
+
 @Composable
 private fun TagChipsPreview(dark: Boolean) = PreviewTheme(dark) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -1153,6 +1159,11 @@ private fun TagChipsLightPreview() = TagChipsPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun TagChipsDarkPreview() = TagChipsPreview(dark = true)
+
+@Preview
+@Composable
+private fun TagChipsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TagChipsPreview(dark = false) }
 
 @Composable
 private fun TodoKeywordItemsPreview(dark: Boolean) = PreviewTheme(dark) {
@@ -1183,6 +1194,11 @@ private fun TodoKeywordItemsLightPreview() = TodoKeywordItemsPreview(dark = fals
 @Composable
 private fun TodoKeywordItemsDarkPreview() = TodoKeywordItemsPreview(dark = true)
 
+@Preview
+@Composable
+private fun TodoKeywordItemsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { TodoKeywordItemsPreview(dark = false) }
+
 @Composable
 private fun PriorityMenuPreview(dark: Boolean) = PreviewTheme(dark) {
     // The menu drops from a small anchor under the heading, as it does from what was tapped.
@@ -1209,3 +1225,8 @@ private fun PriorityMenuLightPreview() = PriorityMenuPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun PriorityMenuDarkPreview() = PriorityMenuPreview(dark = true)
+
+@Preview
+@Composable
+private fun PriorityMenuThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { PriorityMenuPreview(dark = false) }

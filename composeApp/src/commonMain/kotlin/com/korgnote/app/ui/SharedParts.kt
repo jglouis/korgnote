@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
@@ -57,3 +58,8 @@ private fun SharedPartsLightPreview() = SharedPartsPreview(dark = false)
 @Preview(name = "Dark")
 @Composable
 private fun SharedPartsDarkPreview() = SharedPartsPreview(dark = true)
+
+@Preview
+@Composable
+private fun SharedPartsThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
+    InPreviewTheme(theme) { SharedPartsPreview(dark = false) }
