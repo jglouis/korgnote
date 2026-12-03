@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
@@ -35,7 +34,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -95,7 +93,6 @@ import com.korgnote.common.org.todoSequencesOf
 import com.korgnote.common.org.srcLanguageOf
 import com.korgnote.common.org.toOrgDocument
 import com.korgnote.common.org.toOrgString
-import com.korgnote.common.org.edit.Progress
 import com.korgnote.common.org.edit.STATISTICS_COOKIE
 import com.korgnote.common.org.edit.progressOf
 import korgnote.composeapp.generated.resources.Res
@@ -106,11 +103,11 @@ import korgnote.composeapp.generated.resources.editor_expand_drawer
 import korgnote.composeapp.generated.resources.editor_keywords
 import korgnote.composeapp.generated.resources.editor_keywords_with_done
 import korgnote.composeapp.generated.resources.editor_no_keyword
-import korgnote.composeapp.generated.resources.editor_progress_done
 import korgnote.composeapp.generated.resources.editor_show_on_map
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.compositionLocalOf
 import com.korgnote.common.org.OrgPriorities
 import korgnote.composeapp.generated.resources.editor_current_priority
@@ -455,7 +452,8 @@ private fun OrgHeading(node: OrgSection, todoConfig: OrgTodoConfig, onSetTodo: (
                     .then(look?.titleBackground?.let { Modifier.background(it).padding(horizontal = 3.dp) } ?: Modifier),
             )
             progress?.let { (cookie, value) ->
-                Spacer(Modifier.width(8.dp))
+                // On a theme's backing of its own, as the title is: Classic's group box edge runs behind both.
+                Spacer(look?.titleBackground?.let { Modifier.width(2.dp).height(14.dp).background(it) } ?: Modifier.width(8.dp))
                 ProgressPill(value, percent = cookie.value.endsWith("%]"))
             }
             if (node.tags.isNotEmpty() && !tagsBelow) {
@@ -527,43 +525,6 @@ private fun OrgHeading(node: OrgSection, todoConfig: OrgTodoConfig, onSetTodo: (
                     if (keyword != node.todo) onSetTodo(node, keyword)
                 },
                 onDismiss = { picking = false },
-            )
-        }
-    }
-}
-
-/**
- * A heading's statistics cookie as a short bar and its count, `2/5` or `40%` as it was written; green
- * once everything under it is done.
- */
-@Composable
-private fun ProgressPill(progress: Progress, percent: Boolean) {
-    val complete = progress.total > 0 && progress.done >= progress.total
-    val color = if (complete) OrgColors.todo else MaterialTheme.colorScheme.primary
-    val label = if (percent) "${progress.percent}%" else "${progress.done}/${progress.total}"
-    val description = stringResource(Res.string.editor_progress_done, label)
-    Surface(
-        color = color.copy(alpha = 0.10f),
-        shape = RoundedCornerShape(50),
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-        ) {
-            LinearProgressIndicator(
-                progress = { if (progress.total == 0) 0f else progress.done.toFloat() / progress.total },
-                color = color,
-                trackColor = color.copy(alpha = 0.2f),
-                drawStopIndicator = {},
-                modifier = Modifier.width(32.dp).height(4.dp),
-            )
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                color = color,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 6.dp),
             )
         }
     }
