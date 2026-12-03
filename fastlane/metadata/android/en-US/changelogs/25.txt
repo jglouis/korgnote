@@ -1,0 +1,3 @@
+* A heading's progress bar is drawn in each theme's own style.
+* Classic and Millennium: the top bar's actions sit in a tray, with the sync state as a small cloud.
+* Agenda: times and day counts are no longer cut or split in the themes.
