@@ -49,9 +49,9 @@
     <string name="cal_kind_scheduled">Prévu</string>
     <string name="cal_kind_closed">Terminé</string>
     <string name="cal_kind_timestamp">Événement</string>
-    <string name="cal_status_due_in">Dans %1$d j</string>
-    <string name="cal_status_overdue">%1$d j de retard</string>
-    <string name="cal_status_scheduled_ago">Prévu il y a %1$d j</string>
+    <string name="cal_status_due_in">Dans %1$d&#160;j</string>
+    <string name="cal_status_overdue">%1$d&#160;j de retard</string>
+    <string name="cal_status_scheduled_ago">Prévu il y a %1$d&#160;j</string>
     <string name="cal_status_starts">Début</string>
     <string name="cal_status_continues">En cours</string>
     <string name="cal_status_ends">Fin</string>

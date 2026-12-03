@@ -94,7 +94,7 @@ class AgendaFilterAndTodosTest {
         assertEquals(true, shown("TODO · 2"))
         assertEquals(true, shown("NEXT · 1"))
         assertEquals(true, shown("Buy seeds"))
-        assertEquals(true, shown("3 d. overdue"))
+        assertEquals(true, shown("3\u00A0d. overdue"))
         onNodeWithText("Buy seeds").performClick()
         assertEquals(listOf("Buy seeds"), opened.map { it.title })
 

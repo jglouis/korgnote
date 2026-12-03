@@ -38,6 +38,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -423,14 +426,15 @@ internal fun ThemedAgendaRow(
 
         AppTheme.Terminal -> Row(row.padding(vertical = 4.dp)) {
             Menu()
+            val whenStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
             Text(
                 terminalWhen(occurrence, status),
-                fontSize = 13.sp,
+                style = whenStyle,
                 color = if (warning) colors.error else colors.onSurfaceVariant,
                 fontWeight = if (warning) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.width(64.dp),
+                modifier = Modifier.width(terminalWhenWidth(whenStyle)),
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -549,9 +553,26 @@ private fun AnnotatedString.boldKeyword(keyword: String?): AnnotatedString {
     }
 }
 
+/** The longest [terminalWhen] gives, a range of hours and minutes: what the column is as wide as. */
+private const val TERMINAL_WHEN_WIDEST = "00:00-00:00"
+
 /**
- * When an entry is, in the eight characters a terminal's column gives it: `09:30`, `10-13` for
- * hours on the hour, `!! +7d` for a deadline a week off.
+ * The width of the terminal's time column: [TERMINAL_WHEN_WIDEST] set in [style], in bold as a
+ * deadline's is, so that every row's column is the same and none is cut short.
+ */
+@Composable
+private fun terminalWhenWidth(style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(style, density) {
+        val width = measurer.measure(TERMINAL_WHEN_WIDEST, style.copy(fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false).size.width
+        with(density) { width.toDp() }
+    }
+}
+
+/**
+ * When an entry is, in the column a terminal gives it: `09:30`, `10-13` for hours on the hour,
+ * `9:30-9:45`, `!! +7d` for a deadline a week off.
  */
 private fun terminalWhen(occurrence: AgendaOccurrence, status: AgendaStatus?): String {
     when (status) {

@@ -58,9 +58,9 @@
     <string name="cal_kind_scheduled">Scheduled</string>
     <string name="cal_kind_closed">Closed</string>
     <string name="cal_kind_timestamp">Timestamp</string>
-    <string name="cal_status_due_in">Due in %1$d d.</string>
-    <string name="cal_status_overdue">%1$d d. overdue</string>
-    <string name="cal_status_scheduled_ago">Scheduled %1$d d. ago</string>
+    <string name="cal_status_due_in">Due in %1$d&#160;d.</string>
+    <string name="cal_status_overdue">%1$d&#160;d. overdue</string>
+    <string name="cal_status_scheduled_ago">Scheduled %1$d&#160;d. ago</string>
     <string name="cal_status_starts">Starts</string>
     <string name="cal_status_continues">Continues</string>
     <string name="cal_status_ends">Ends</string>
