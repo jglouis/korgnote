@@ -63,8 +63,8 @@ ORG_GRADLE_PROJECT_KORGNOTE_KEY_PASSWORD="$key_password" \
   ./gradlew :androidApp:assembleRelease --no-configuration-cache
 
 apk=androidApp/build/outputs/apk/release/androidApp-release.apk
-sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
-apksigner=$(ls -d "$sdk"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+source scripts/android-sdk.sh
+apksigner=$(android_apksigner)
 if [[ -n $apksigner ]]; then
   "$apksigner" verify --print-certs "$apk" 2>/dev/null | grep 'SHA-256'
 fi
