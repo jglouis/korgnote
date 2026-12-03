@@ -4,6 +4,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,8 +80,10 @@ fun SearchScreen(
     val focus = rememberAutoFocus(enabled = query.isBlank())
     Column(modifier = modifier.fillMaxSize()) {
         // [actions] beside the field: there is no bar above it for them. The saved searches open
-        // from the start of the row, where the note's bar opens its drawer.
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // from the start of the row, where the note's bar opens its drawer. As tall as the field: the
+        // desktop themes' status fills the height it is given, as in their taskbar, and would
+        // otherwise take the whole screen and push the results off it.
+        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             if (onShowSaved != null) {
                 IconButton(onClick = onShowSaved) {
                     Icon(Icons.Filled.Bookmarks, contentDescription = stringResource(Res.string.notes_saved_searches))
