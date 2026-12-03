@@ -12,7 +12,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
@@ -123,6 +127,10 @@ fun ServerStatusIcon(
         tooltip = { PlainTooltip { Text(description) } },
         state = rememberTooltipState(),
     ) {
+        if (LocalAppTheme.current.hasTray) {
+            TrayStatus(state, description, lastSynced, now, onRetry)
+            return@TooltipBox
+        }
         IconButton(onClick = onRetry) {
             AnimatedContent(
                 targetState = state,
@@ -241,8 +249,37 @@ private fun rememberNow(lastSynced: Instant?): Instant {
 
 private enum class SyncState { SYNCING, OFFLINE, SYNCED, NEVER }
 
+/**
+ * The state as a taskbar's notification area shows it, for the desktop themes: a small cloud and,
+ * once a sync has got through, how long ago, side by side as the tray's clock is written.
+ */
 @Composable
-private fun SpinningSync(description: String) {
+private fun TrayStatus(state: SyncState, description: String, lastSynced: Instant?, now: Instant, onRetry: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxHeight()
+            .widthIn(min = TRAY_HEIGHT)
+            .clickable(role = Role.Button, onClick = onRetry)
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+    ) {
+        val icon = Modifier.size(16.dp)
+        when (state) {
+            SyncState.SYNCING -> SpinningSync(null, icon)
+            SyncState.OFFLINE -> Icon(Icons.Filled.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = icon)
+            SyncState.NEVER -> Icon(Icons.Outlined.CloudQueue, contentDescription = null, modifier = icon)
+            SyncState.SYNCED -> Icon(Icons.Outlined.CloudDone, contentDescription = null, modifier = icon)
+        }
+        if (state == SyncState.SYNCED) {
+            Text(syncAgeOf(lastSynced!!, now).label(), fontSize = 12.sp, lineHeight = 12.sp, maxLines = 1, color = LocalContentColor.current)
+        }
+    }
+}
+
+@Composable
+private fun SpinningSync(description: String?, modifier: Modifier = Modifier) {
     val angle by rememberInfiniteTransition(label = "sync spin").animateFloat(
         initialValue = 0f,
         // Counter-clockwise, the way the arrows of the icon point.
@@ -254,7 +291,7 @@ private fun SpinningSync(description: String) {
         Icons.Filled.Sync,
         contentDescription = description,
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.rotate(angle),
+        modifier = modifier.rotate(angle),
     )
 }
 

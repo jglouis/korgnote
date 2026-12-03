@@ -55,6 +55,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -356,12 +358,9 @@ fun ThemedTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
-            val tray = RoundedCornerShape(4.dp)
-            Row(
-                Modifier.clip(tray).background(Color(0xFFE8F0FF)).border(1.dp, Color.White, tray),
-                verticalAlignment = Alignment.CenterVertically,
-                content = actions,
-            )
+            // The notification area of the taskbar: a light well, held off the bar's edges.
+            val tray = RoundedCornerShape(3.dp)
+            Tray(Modifier.clip(tray).background(Color(0xFFE8F0FF)).border(1.dp, MillenniumColors.taskDark, tray), actions)
         }
         AppTheme.Classic -> Row(
             Modifier.fillMaxWidth().background(ClassicColors.titleBar).windowInsetsPadding(windowInsets).height(52.dp).padding(horizontal = 4.dp),
@@ -377,11 +376,43 @@ fun ThemedTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
-            Row(
-                Modifier.background(ClassicColors.face).bevel(Bevel.Raised),
-                verticalAlignment = Alignment.CenterVertically,
-                content = actions,
-            )
+            // The notification area of the taskbar: a grey well sunk into the bar, held off its edges.
+            Tray(Modifier.background(ClassicColors.face).bevel(Bevel.ThinSunken), actions)
+        }
+    }
+}
+
+/** The height of the desktop themes' tray, where the top bar's actions sit. */
+internal val TRAY_HEIGHT = 36.dp
+
+/** Whether the theme draws the top bar's actions in a taskbar's notification area. */
+internal val AppTheme.hasTray: Boolean get() = this == AppTheme.Millennium || this == AppTheme.Classic
+
+/**
+ * The desktop themes' notification area: [actions] in a [well], held off the bar's end. Nothing at
+ * all when there is nothing in it, as with notes in a folder that can be read: an empty well
+ * showed as a sliver at the bar's end.
+ */
+@Composable
+private fun Tray(well: Modifier, actions: @Composable RowScope.() -> Unit) {
+    Layout(
+        content = {
+            Box(well)
+            Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+        },
+    ) { (wellMeasurable, rowMeasurable), constraints ->
+        val inner = 2.dp.roundToPx()
+        val margin = 4.dp.roundToPx()
+        val height = TRAY_HEIGHT.roundToPx()
+        val row = rowMeasurable.measure(
+            Constraints(maxWidth = (constraints.maxWidth - 2 * inner - margin).coerceAtLeast(0), minHeight = height, maxHeight = height),
+        )
+        if (row.width == 0) return@Layout layout(0, 0) {}
+        val width = row.width + 2 * inner
+        val drawn = wellMeasurable.measure(Constraints.fixed(width, height))
+        layout(width + margin, height) {
+            drawn.place(0, 0)
+            row.place(inner, 0)
         }
     }
 }
