@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -141,9 +140,9 @@ private val MIN_DAY_WIDTH = 96.dp
  * Two fingers pulled apart or together on the grid stretch or squeeze the hours, [hourHeight] each,
  * around the time between the fingers; Ctrl and the wheel do the same where there is no touch.
  *
- * [daysScrolled], when given, is how far the days are scrolled sideways instead of to today: for
- * the weeks either side to keep in step with the one in view. The one in view, [leadsTheDays], tells
- * [onDaysScrolled] where it is scrolled to; the others follow.
+ * Where the days do not fit across, [shownDays] says which of them to show (see [DaysInView]); the
+ * days open on today, or on the first if today is not among them. [onTodayShown] is called once
+ * [DaysInView.Today] has brought today into view.
  */
 @Composable
 fun TimeGridView(
@@ -157,9 +156,8 @@ fun TimeGridView(
     dayStartHour: Int = 7,
     hourHeight: Dp = DEFAULT_HOUR_HEIGHT,
     onHourHeightChange: (Dp) -> Unit = {},
-    daysScrolled: Int? = null,
-    onDaysScrolled: (Int) -> Unit = {},
-    leadsTheDays: Boolean = true,
+    shownDays: DaysInView = DaysInView.Kept,
+    onTodayShown: () -> Unit = {},
 ) {
     val today = now.date
     val byDate = remember(agenda, dates, today, showDone) { dates.associateWith { agenda.shownOn(it, today, showDone) } }
@@ -175,15 +173,26 @@ fun TimeGridView(
         // One scroll for the headers, the all-day strip and the grid, so that they stay in line. A
         // swipe that goes on past either end goes on to the pager, and so to the week before or
         // after (see TurnPastTheDays).
+        val todayAt = with(LocalDensity.current) { (dayWidth * dates.indexOf(today).coerceAtLeast(0)).roundToPx() }
+        // The end is as far as it goes: the scroll holds a value past its end at its end.
         val sideways = rememberScrollState(
-            daysScrolled ?: with(LocalDensity.current) { (dayWidth * dates.indexOf(today).coerceAtLeast(0)).roundToPx() },
+            when (shownDays) {
+                DaysInView.Start -> 0
+                DaysInView.End -> Int.MAX_VALUE
+                DaysInView.Kept, DaysInView.Today -> todayAt
+            },
         )
-        val currentOnDaysScrolled by rememberUpdatedState(onDaysScrolled)
-        val leads by rememberUpdatedState(leadsTheDays)
-        LaunchedEffect(sideways) { snapshotFlow { sideways.value to leads }.collect { (value, leads) -> if (leads) currentOnDaysScrolled(value) } }
-        // A week beside the one in view, half in view as the pager turns, follows it.
-        LaunchedEffect(sideways, daysScrolled, leadsTheDays) {
-            if (!leadsTheDays && daysScrolled != null && daysScrolled != sideways.value) sideways.scrollTo(daysScrolled)
+        val currentOnTodayShown by rememberUpdatedState(onTodayShown)
+        LaunchedEffect(sideways, shownDays) {
+            when (shownDays) {
+                DaysInView.Start -> sideways.scrollTo(0)
+                DaysInView.End -> sideways.scrollTo(sideways.maxValue)
+                DaysInView.Today -> {
+                    if (today in dates) sideways.animateScrollTo(todayAt)
+                    currentOnTodayShown()
+                }
+                DaysInView.Kept -> Unit
+            }
         }
         val days = if (daysWidth > maxWidth - gutter) Modifier.horizontalScroll(sideways).width(daysWidth) else Modifier
         val allDayMax = maxHeight / 3
@@ -623,3 +632,17 @@ private fun TimeGridWeekDarkPreview() = TimeGridWeekPreview(dark = true)
 @Composable
 private fun TimeGridWeekThemesPreview(@PreviewParameter(DesignedThemes::class) theme: AppTheme) =
     InPreviewTheme(theme) { TimeGridWeekPreview(dark = false) }
+
+/**
+ * Which of a week's days to show where they do not all fit across, as the pager turns: the week
+ * after the one in view opens on its first day and the week before on its last, so that the days
+ * run on from one week into the next as on a strip.
+ */
+enum class DaysInView {
+    /** Where they were scrolled to: the week in view. */
+    Kept,
+    /** Today, brought into view once: the Today button. */
+    Today,
+    Start,
+    End,
+}

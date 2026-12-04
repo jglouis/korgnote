@@ -376,12 +376,63 @@ class CalendarScreenTest {
 
         onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
         assertShown("28 Sep – 4 Oct 2026")
-        // The days in view stay the days in view: the end of the week, where a flick turns it again.
-        onNodeWithTag("weekDay-2026-10-04").assertIsDisplayed()
-        onNodeWithTag("weekDay-2026-09-28").assertIsNotDisplayed()
+    }
 
+    /** Past Sunday comes the Monday after, as on a strip of days: the week after opens on its Monday. */
+    @Test
+    fun theWeekAfterOpensOnItsMonday() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput { swipeLeft(startX = 380f, endX = 60f) }
         onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
-        assertShown("5–11 Oct 2026")
+        assertShown("28 Sep – 4 Oct 2026")
+        onNodeWithTag("weekDay-2026-09-28").assertIsDisplayed()
+        onNodeWithTag("weekDay-2026-10-04").assertIsNotDisplayed()
+
+        // From Monday, a swipe on scrolls the days, and does not turn the week.
+        onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
+        assertShown("28 Sep – 4 Oct 2026")
+    }
+
+    /**
+     * A flick that catches the days a few pixels short of Sunday, still gliding there from the last
+     * swipe, turns the week all the same: so little of it scrolled the days.
+     */
+    @Test
+    fun aFlickJustShortOfTheEndTurnsTheWeek() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput { swipeLeft(startX = 380f, endX = 60f) }
+        onRoot().performTouchInput {
+            down(Offset(200f, 500f))
+            repeat(6) { moveBy(Offset(5f, 0f), delayMillis = 50) }
+            up()
+        }
+        onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
+        assertShown("28 Sep – 4 Oct 2026")
+    }
+
+    /** Before Monday comes the Sunday before: the week before opens on its Sunday. */
+    @Test
+    fun theWeekBeforeOpensOnItsSunday() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput { swipeRight(startX = 60f, endX = 380f) }
+        onNodeWithTag("weekDay-2026-09-21").assertIsDisplayed()
+        onRoot().performTouchInput { swipeRight(startX = 200f, endX = 300f, durationMillis = 100) }
+        assertShown("14–20 Sep 2026")
+        onNodeWithTag("weekDay-2026-09-20").assertIsDisplayed()
+        onNodeWithTag("weekDay-2026-09-14").assertIsNotDisplayed()
+    }
+
+    /** Swiped away from today's week and back with the Today button, the days open on today again. */
+    @Test
+    fun todayBringsTodayBackIntoView() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput { swipeLeft(startX = 380f, endX = 60f) }
+        onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
+        assertShown("28 Sep – 4 Oct 2026")
+
+        onNodeWithText("Today").performClick()
+        assertShown("21–27 Sep 2026")
+        onNodeWithTag("weekDay-2026-09-23").assertIsDisplayed()
     }
 
     /** One long drag goes through the rest of the days and on into the next week, turning it once past halfway. */

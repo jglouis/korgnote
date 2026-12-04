@@ -114,13 +114,13 @@ fun CalendarScreen(
     // How far the hours are pinched, kept from one day or week to the next and between the two.
     var hourHeight by rememberSaveable { mutableStateOf(DEFAULT_HOUR_HEIGHT.value) }
     val pager = key(mode, base) { rememberPagerState(initialPage = CALENDAR_MIDDLE_PAGE) { CALENDAR_PAGES } }
-    // How far the week's days are scrolled sideways, where they do not fit: the weeks before and
-    // after follow, so that the days in view stay the days in view, and a swipe from the end just
-    // reached turns the week again. Today's week opens on today when the calendar opens on it.
-    var weekSideways by remember(mode, base) { mutableStateOf<Int?>(null) }
+    // Where the week's days do not fit across, the week after opens on Monday and the week before on
+    // Sunday, so that a swipe past Sunday goes on to the Monday after (see DaysInView). Today's
+    // week opens on today; the Today button brings today into view once it is there.
+    var showToday by remember(mode, base) { mutableStateOf(false) }
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val turn = remember(pager, density, rtl) { TurnPastTheDays(pager, with(density) { PAGE_FLICK_VELOCITY.toPx() }, rtl) }
+    val turn = remember(pager, density, rtl) { TurnPastTheDays(pager, with(density) { PAGE_FLICK_VELOCITY.toPx() }, with(density) { DAYS_SCROLLED.toPx() }, rtl) }
     val scope = rememberCoroutineScope()
     fun dateOf(page: Int) = mode.shift(base, page - CALENDAR_MIDDLE_PAGE)
     val anchorDate = dateOf(pager.currentPage)
@@ -208,10 +208,9 @@ fun CalendarScreen(
                     val first = dateOf(page)
                     today >= first && today < mode.next(first)
                 }
-                weekSideways = null
                 when {
-                    base == today -> scope.launch { pager.animateScrollToPage(CALENDAR_MIDDLE_PAGE) }
-                    near != null -> scope.launch { pager.animateScrollToPage(near) }
+                    base == today -> scope.launch { pager.animateScrollToPage(CALENDAR_MIDDLE_PAGE); showToday = true }
+                    near != null -> scope.launch { pager.animateScrollToPage(near); showToday = true }
                     else -> base = today
                 }
             },
@@ -272,9 +271,13 @@ fun CalendarScreen(
                             onDayClick = { show(CalendarMode.Day, it) },
                             hourHeight = hourHeight.dp,
                             onHourHeightChange = { hourHeight = it.value },
-                            daysScrolled = weekSideways,
-                            onDaysScrolled = { weekSideways = it },
-                            leadsTheDays = page == pager.settledPage,
+                            shownDays = when {
+                                page > pager.settledPage -> DaysInView.Start
+                                page < pager.settledPage -> DaysInView.End
+                                showToday -> DaysInView.Today
+                                else -> DaysInView.Kept
+                            },
+                            onTodayShown = { showToday = false },
                         )
 
                         CalendarMode.Month -> MonthView(
@@ -300,6 +303,12 @@ private const val CALENDAR_MIDDLE_PAGE = CALENDAR_PAGES / 2
 private val PAGE_FLICK_VELOCITY = 400.dp
 
 /**
+ * How far a swipe must scroll the days for it to count as scrolling them: a flick from the end just
+ * reached, while the days still glide the last few pixels there, catches them short of it.
+ */
+private val DAYS_SCROLLED = 24.dp
+
+/**
  * Turns the page when a swipe goes on past the end of what scrolls sideways in it — the week's days,
  * where they do not fit across — and settles the pager as a swipe of its own would.
  *
@@ -316,18 +325,20 @@ internal class TurnPastTheDays(
     private val pager: PagerState,
     /** In pixels a second. */
     private val flickVelocity: Float,
+    /** In pixels: what the days must be scrolled for a swipe to have scrolled them. */
+    private val daysScrolledAtLeast: Float,
     private val rtl: Boolean,
 ) : NestedScrollConnection {
-    private var scrolledDays = false
+    private var daysScrolledBy = 0f
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (source == NestedScrollSource.UserInput && consumed.x != 0f) scrolledDays = true
+        if (source == NestedScrollSource.UserInput) daysScrolledBy += abs(consumed.x)
         return Offset.Zero
     }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
-        val scrolled = scrolledDays
-        scrolledDays = false
+        val scrolled = daysScrolledBy >= daysScrolledAtLeast
+        daysScrolledBy = 0f
         val offset = pager.currentPageOffsetFraction
         if (abs(offset) < 0.001f) return Velocity.Zero
         val position = pager.currentPage + offset
