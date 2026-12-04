@@ -63,6 +63,78 @@ class OrgFillTests {
         )
     }
 
+    // Expected results below are what `org-fill-paragraph' gives in Emacs 31 (`emacs -Q`) on the same text.
+
+    @Test
+    fun anItemIsFilledOnePastItsBulletWhateverSpacesFollowIt() {
+        // Two or three spaces after the bullet, as a phone keyboard can leave: the lines after the
+        // first went in as far as the text, blanks Emacs does not put there.
+        assertEquals("-   one two three\n  four five six\n", fill("-   one two three four five six\n"))
+        assertEquals("1.  [ ] one two\n   three four five\n", fill("1.  [ ] one two three four five\n"))
+    }
+
+    @Test
+    fun anItemIndentedWithATabIsFilledToItsColumn() {
+        // A tab is 8 columns: its lines went in 3 spaces, which ended the item in Org.
+        val under = " ".repeat(10)
+        assertEquals(
+            "\t- one two\n${under}three four\n${under}five six\n${under}seven\n",
+            fill("\t- one two three four five six seven\n"),
+        )
+        val deeper = " ".repeat(14)
+        assertEquals(
+            "\t  10.   one\n${deeper}two\n${deeper}three\n${deeper}four\n${deeper}five\n${deeper}six\n",
+            fill("\t  10.   one two three four five six\n"),
+        )
+    }
+
+    @Test
+    fun aDescriptionTermIsNeverBroken() {
+        assertEquals(
+            "- a long term :: one\n  two three four\n  five\n",
+            fill("- a long term :: one two three four five\n"),
+        )
+        // Broken in the term, its second half became a paragraph and the item lost its description.
+        assertEquals("- a much longer term :: one\n  two three\n", fill("- a much longer term :: one two three\n"))
+    }
+
+    @Test
+    fun aParagraphFurtherDownAnItemIsFilledToTheItemsText() {
+        assertEquals(
+            "- item\n\n    one two three\n  four five six\n  seven\n",
+            fill("- item\n\n    one two three four five six seven\n"),
+        )
+        // Two blank lines end the item: the paragraph keeps its own indentation.
+        assertEquals(
+            "- item\n\n\n    one two three\n    four five six\n    seven\n",
+            fill("- item\n\n\n    one two three four five six seven\n"),
+        )
+        // A line back at the bullet's column ends the item, and the paragraph with it.
+        assertEquals(
+            "- item\n\n  one two three four\n  five six\nseven eight nine ten\neleven twelve\n",
+            fill("- item\n\n  one two three four five six\nseven eight nine ten eleven twelve\n"),
+        )
+    }
+
+    @Test
+    fun windowsLineEndsStayOnEveryLine() {
+        assertEquals(
+            "one two three four\r\nfive six seven eight\r\nnine\r\n* H\r\n",
+            fill("one two three four five six seven eight nine\r\n* H\r\n"),
+        )
+        // Two lines joined: no `\r` left inside the text.
+        assertEquals(
+            "one two three four\r\nfive six seven\r\n",
+            fill("one two three four five\r\nsix seven\r\n"),
+        )
+    }
+
+    @Test
+    fun noFilledLineEndsInBlanks() {
+        val filled = fill("one two three four   \n  five six seven eight nine ten   \n- item one two three four five   \n")
+        assertTrue(filled.lines().none { it.endsWith(" ") || it.endsWith("\t") }, filled)
+    }
+
     @Test
     fun aFootnoteIsFilled() {
         assertEquals("[fn:1] one two three\nfour five six\n", fill("[fn:1] one two three four five six\n"))

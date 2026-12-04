@@ -17,18 +17,30 @@ const val MAX_FILL_COLUMN = 200
  * on purpose stay as they are. Headings, planning lines, drawers, blocks, tables, keywords, comments
  * and fixed-width lines are never filled.
  *
+ * Lines after the first are indented as Emacs indents them: an item's one column past its bullet,
+ * as is a paragraph further down an item; any other paragraph's as its second line is, or as its
+ * only line is. Columns count a tab as 8, as Emacs does.
+ *
  * Within a paragraph, a line ending in `\\` stays a line break; a link or a time stamp is never
  * broken; and a line is never broken where what follows would start something else — a heading, a
  * list item, a table — rather than carry on the paragraph. A line that cannot be broken stays long.
  */
 fun fillChangedOrgText(before: String, after: String, column: Int): String {
-    val lines = after.split('\n')
-    val untouched = fillUnitsOf(before.split('\n')).map { it.raw }.groupingBy { it }.eachCount().toMutableMap()
+    // A line's `\r`, in a file with Windows line ends, is no part of its text: it goes back on
+    // every line made of it, and a line that was not filled keeps its own.
+    val rawLines = after.split('\n')
+    val ends = rawLines.map { if (it.endsWith('\r')) "\r" else "" }
+    val lines = rawLines.map { it.removeSuffix("\r") }
+    val untouched = fillUnitsOf(before.split('\n').map { it.removeSuffix("\r") })
+        .map { it.raw }.groupingBy { it }.eachCount().toMutableMap()
     val out = mutableListOf<String>()
     var next = 0
+    fun keep(until: Int) {
+        for (i in next until until) out.add(lines[i] + ends[i])
+        next = until
+    }
     for (unit in fillUnitsOf(lines)) {
-        out.addAll(lines.subList(next, unit.first))
-        next = unit.end
+        keep(unit.first)
         val raw = unit.raw
         val seen = untouched[raw] ?: 0
         val kept = when {
@@ -39,9 +51,11 @@ fun fillChangedOrgText(before: String, after: String, column: Int): String {
             unit.lines.none { it.columns() > column } -> true
             else -> false
         }
-        out.addAll(if (kept) unit.lines else unit.filled(column) ?: unit.lines)
+        val filled = if (kept) null else unit.filled(column)
+        if (filled == null) keep(unit.end) else filled.forEach { out.add(it + ends[unit.first]) }
+        next = unit.end
     }
-    out.addAll(lines.subList(next, lines.size))
+    keep(lines.size)
     return out.joinToString("\n")
 }
 
@@ -59,7 +73,7 @@ private class FillUnit(
 
     /** The unit filled to [column]; null when that would make a line read as something else. */
     fun filled(column: Int): List<String>? {
-        val text = listOf(lines[0].substring(lead.length)) + lines.drop(1).map { it.trim() }
+        val text = listOf(lines[0].substring(lead.length)) + lines.drop(1).map { it.trim(' ', '\t') }
         val out = mutableListOf<String>()
         var line = StringBuilder(lead)
         var hasWord = false
@@ -155,6 +169,18 @@ private fun isFillable(line: String): Boolean =
 private val DYNAMIC_BEGIN = Regex("^\\s*#\\+BEGIN:", RegexOption.IGNORE_CASE)
 private val LATEX_BEGIN = Regex("^\\s*\\\\begin\\{([^}]+)\\}")
 
+/** [this]'s indentation: the spaces and tabs it starts with, and nothing else Emacs would not indent with. */
+private fun String.indentation(): String = takeWhile { it == ' ' || it == '\t' }
+
+/** The column [this]'s text starts at, a tab counting as Emacs counts it. */
+private fun String.indentColumn(): Int = indentation().columns()
+
+/**
+ * A list item [lines] are inside of, while they are: its bullet's column, and the column its text
+ * starts at — Org's `org-list-item-body-column`, one past the bullet, whatever spaces follow it.
+ */
+private class OpenItem(val bulletColumn: Int, val bodyColumn: Int)
+
 /** The paragraphs, list items and footnotes of [lines], in order, leaving out what is never filled. */
 private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
     val units = mutableListOf<FillUnit>()
@@ -162,13 +188,17 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
     // While inside a block or a drawer, what ends it.
     var closing: Regex? = null
     var inDrawer = false
+    // The items the line being read is inside of, innermost last; and the blank lines just read,
+    // two of which end every item.
+    val items = mutableListOf<OpenItem>()
+    var blanks = 0
 
-    fun unit(start: Int, minIndent: Int, lead: String, indent: (List<String>) -> String) {
+    fun unit(start: Int, minColumn: Int, lead: String, indent: (List<String>) -> String) {
         var end = start + 1
         while (end < lines.size) {
             val line = lines[end]
             if (!isFillable(line) || OrgSyntax.listItem.containsMatchIn(line)) break
-            if (line.length - line.trimStart().length < minIndent) break
+            if (line.indentColumn() < minColumn) break
             end++
         }
         val taken = lines.subList(start, end)
@@ -190,6 +220,16 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
             }
             continue
         }
+        if (line.isBlank()) {
+            if (++blanks >= 2) items.clear()
+            i++
+            continue
+        }
+        blanks = 0
+        // A line no further in than an item's bullet ends that item; a heading ends them all.
+        val at = if (OrgSyntax.heading.containsMatchIn(line)) -1 else line.indentColumn()
+        while (items.isNotEmpty() && items.last().bulletColumn >= at) items.removeAt(items.lastIndex)
+
         val block = OrgSyntax.blockBegin.find(line)
         val latex = LATEX_BEGIN.find(line)
         val bullet = if (OrgSyntax.heading.containsMatchIn(line)) null else OrgSyntax.listItem.find(line)
@@ -213,21 +253,37 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
                 i++
             }
             bullet != null -> {
-                val textAt = bullet.range.last + 1 + line.substring(bullet.range.last + 1).let { it.length - it.trimStart().length }
-                val bulletIndent = bullet.groupValues[1].length
-                // Org lines an item's text up after its bullet, not after its checkbox.
-                val column = bulletIndent + bullet.groupValues[2].length + bullet.groupValues[3].length
+                val bulletColumn = line.indentColumn()
+                // Org lines an item's text up one past its bullet: not after the spaces that follow
+                // it, nor after its checkbox. Columns, not characters: a tab before the bullet is 8.
+                val bodyColumn = line.substring(0, bullet.groupValues[1].length + bullet.groupValues[2].length).columns() + 1
+                items.add(OpenItem(bulletColumn, bodyColumn))
+                var textAt = bullet.range.last + 1
+                textAt += line.substring(textAt).indentation().length
+                // A description item's term, up to its `::`, is never broken: a line break in it
+                // would leave an item without a description, and the term as a paragraph.
+                OrgSyntax.descriptionTerm.find(line.substring(textAt))?.let { term ->
+                    textAt += term.range.last + 1
+                    textAt += line.substring(textAt).indentation().length
+                }
                 if (line.substring(textAt).isBlank()) i++
-                else unit(i, bulletIndent + 1, line.substring(0, textAt)) { " ".repeat(column) }
+                else unit(i, bulletColumn + 1, line.substring(0, textAt)) { " ".repeat(bodyColumn) }
             }
             footnote != null -> {
                 val lead = line.substring(0, footnote.range.last + 1 - footnote.groupValues[2].length)
                 if (footnote.groupValues[2].isBlank()) i++
-                else unit(i, 0, lead) { taken -> taken.getOrNull(1)?.let { it.substring(0, it.length - it.trimStart().length) }.orEmpty() }
+                else unit(i, 0, lead) { taken -> taken.getOrNull(1)?.indentation().orEmpty() }
             }
             isFillable(line) -> {
-                val lead = line.substring(0, line.length - line.trimStart().length)
-                unit(i, 0, lead) { taken -> taken.getOrNull(1)?.let { it.substring(0, it.length - it.trimStart().length) } ?: lead }
+                val lead = line.indentation()
+                val item = items.lastOrNull()
+                if (item != null) {
+                    // A paragraph further down an item, after a blank line: Emacs fills it to the
+                    // item's text, and it ends where the item does.
+                    unit(i, item.bulletColumn + 1, lead) { " ".repeat(item.bodyColumn) }
+                } else {
+                    unit(i, 0, lead) { taken -> taken.getOrNull(1)?.indentation() ?: lead }
+                }
             }
             else -> i++
         }
