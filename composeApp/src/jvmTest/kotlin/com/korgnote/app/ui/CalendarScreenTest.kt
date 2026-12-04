@@ -463,6 +463,52 @@ class CalendarScreenTest {
         onNodeWithTag("weekDay-2026-09-21").assertIsNotDisplayed()
     }
 
+    /**
+     * The hours scrolled while the week is still turning, from its arrow, leave it turning: a finger
+     * laid on the turning page used to catch it, and let go it went back where it came from.
+     */
+    @Test
+    fun scrollingTheHoursWhileTheWeekTurnsLeavesItTurning() = runComposeUiTest {
+        show(CalendarMode.Week)
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription("Next").performClick()
+        mainClock.advanceTimeBy(48)
+        onRoot().performTouchInput {
+            down(Offset(200f, 600f))
+            repeat(3) { moveBy(Offset(0f, -30f), delayMillis = 16) }
+            up()
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertShown("28 Sep – 4 Oct 2026")
+
+        // And the pager is swiped again as before, once the turn is over.
+        onRoot().performTouchInput { swipeRight(startX = 200f, endX = 300f, durationMillis = 100) }
+        assertShown("21–27 Sep 2026")
+    }
+
+    /** A date picked to go to is the day its week opens on: it used to open on today, or on Monday. */
+    @Test
+    fun aDatePickedIsTheDayItsWeekOpensOn() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onNodeWithTag("weekDay-2026-09-23").assertIsDisplayed()
+
+        onNodeWithText("21–27 Sep 2026").performClick()
+        onNodeWithText("Saturday, September 26, 2026", substring = true).performClick()
+        onNodeWithText("Go").performClick()
+        assertShown("21–27 Sep 2026")
+        onNodeWithTag("weekDay-2026-09-26").assertIsDisplayed()
+        onNodeWithTag("weekDay-2026-09-23").assertIsNotDisplayed()
+
+        // Picked again once the days have been scrolled away from it, it comes back into view.
+        onRoot().performTouchInput { swipeRight(startX = 60f, endX = 380f) }
+        onNodeWithTag("weekDay-2026-09-21").assertIsDisplayed()
+        onNodeWithText("21–27 Sep 2026").performClick()
+        onNodeWithText("Go").performClick()
+        onNodeWithTag("weekDay-2026-09-26").assertIsDisplayed()
+        onNodeWithTag("weekDay-2026-09-21").assertIsNotDisplayed()
+    }
+
     /** One long drag goes through the rest of the days and on into the next week, turning it once past halfway. */
     @Test
     fun aLongDragGoesOnPastTheDaysIntoTheNextWeek() = runComposeUiTest {

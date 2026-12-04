@@ -115,20 +115,40 @@ fun CalendarScreen(
     val pager = key(mode, base) { rememberPagerState(initialPage = CALENDAR_MIDDLE_PAGE) { CALENDAR_PAGES } }
     // Where the week's days do not fit across, the week after opens on Monday and the week before on
     // Sunday, so that a swipe past Sunday goes on to the Monday after (see DaysInView). Today's
-    // week opens on today; the Today button brings today into view once it is there.
-    var showToday by remember(mode, base) { mutableStateOf(false) }
+    // week opens on today; the Today button, or a date picked in the week already there, brings
+    // its day into view once the page is.
+    var dayAsked by remember(mode, base) { mutableStateOf(false) }
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val turn = remember(pager, density, rtl) { TurnPastTheDays(pager, with(density) { PAGE_FLICK_VELOCITY.toPx() }, with(density) { DAYS_SCROLLED.toPx() }, rtl) }
+    // A date picked to go to: its week opens on it, rather than on today or on Monday.
+    var opensOn by remember { mutableStateOf<LocalDate?>(null) }
+    // Turns of the page asked for by a button and still on their way. The pager is not to be swiped
+    // meanwhile: a finger laid on a page that is turning catches it, as it catches any pager that is
+    // moving, and let go it settled on the page nearest — the one it was leaving, as often as not,
+    // so that scrolling the hours just after pressing an arrow undid the arrow.
+    var turns by remember(pager) { mutableIntStateOf(0) }
+    val turn = remember(pager, density, rtl) {
+        TurnPastTheDays(pager, with(density) { PAGE_FLICK_VELOCITY.toPx() }, with(density) { DAYS_SCROLLED.toPx() }, rtl, turning = { turns > 0 })
+    }
     val scope = rememberCoroutineScope()
+    fun turnTo(page: Int, then: () -> Unit = {}) = scope.launch {
+        turns++
+        try {
+            pager.animateScrollToPage(page)
+        } finally {
+            turns--
+        }
+        then()
+    }
     fun dateOf(page: Int) = mode.shift(base, page - CALENDAR_MIDDLE_PAGE)
     val anchorDate = dateOf(pager.currentPage)
     val currentOnViewChanged by rememberUpdatedState(onViewChanged)
     LaunchedEffect(mode, anchorDate) { currentOnViewChanged(mode, anchorDate) }
 
-    fun show(newMode: CalendarMode, date: LocalDate = anchorDate) {
+    fun show(newMode: CalendarMode, date: LocalDate = anchorDate, openOn: LocalDate? = null) {
         mode = newMode
         base = date
+        opensOn = openOn
     }
 
     if (filtering) {
@@ -181,8 +201,8 @@ fun CalendarScreen(
                 filterActive = showDone || !filter.isEmpty,
                 insets = chromeInsets,
                 onToday = onToday,
-                onPrevious = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
-                onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                onPrevious = { turnTo(pager.currentPage - 1) },
+                onNext = { turnTo(pager.currentPage + 1) },
                 onMode = { show(CalendarMode.entries[it]) },
                 onPickDate = { pickingDate = true },
                 onFilter = { filtering = true },
@@ -192,8 +212,8 @@ fun CalendarScreen(
                 mode = mode,
                 filterActive = showDone || !filter.isEmpty,
                 onToday = onToday,
-                onPrevious = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
-                onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                onPrevious = { turnTo(pager.currentPage - 1) },
+                onNext = { turnTo(pager.currentPage + 1) },
                 onMode = { show(it) },
                 onPickDate = { pickingDate = true },
                 onFilter = { filtering = true },
@@ -208,9 +228,12 @@ fun CalendarScreen(
                     today >= first && today < mode.next(first)
                 }
                 when {
-                    base == today -> scope.launch { pager.animateScrollToPage(CALENDAR_MIDDLE_PAGE); showToday = true }
-                    near != null -> scope.launch { pager.animateScrollToPage(near); showToday = true }
-                    else -> base = today
+                    base == today -> turnTo(CALENDAR_MIDDLE_PAGE) { opensOn = null; dayAsked = true }
+                    near != null -> turnTo(near) { opensOn = null; dayAsked = true }
+                    else -> {
+                        base = today
+                        opensOn = null
+                    }
                 }
             },
         )
@@ -218,7 +241,13 @@ fun CalendarScreen(
         if (pickingDate) {
             GoToDateDialog(
                 initial = anchorDate,
-                onPick = { date -> pickingDate = false; show(mode, date) },
+                onPick = { date ->
+                    pickingDate = false
+                    // The date the pages are counted from already: nothing is put on a page, and
+                    // the day is brought into view on the one that is there.
+                    if (date == base) turnTo(CALENDAR_MIDDLE_PAGE) { opensOn = date; dayAsked = true }
+                    else show(mode, date, openOn = date)
+                },
                 onDismiss = { pickingDate = false },
             )
         }
@@ -229,6 +258,7 @@ fun CalendarScreen(
             state = pager,
             modifier = Modifier.fillMaxWidth().weight(1f).calendarWell(theme, agenda = mode == CalendarMode.Agenda),
             verticalAlignment = Alignment.Top,
+            userScrollEnabled = turns == 0,
         ) { page ->
             val calendarMode = mode
             val aDate = dateOf(page)
@@ -278,10 +308,11 @@ fun CalendarScreen(
                             shownDays = when {
                                 page > pager.settledPage -> DaysInView.Start
                                 page < pager.settledPage -> DaysInView.End
-                                showToday -> DaysInView.Today
+                                dayAsked -> DaysInView.Asked
                                 else -> DaysInView.Kept
                             },
-                            onTodayShown = { showToday = false },
+                            onDayShown = { dayAsked = false },
+                            opensOn = opensOn ?: today,
                         )
 
                         CalendarMode.Month -> MonthView(
@@ -333,6 +364,8 @@ internal class TurnPastTheDays(
     /** In pixels: what the days must be scrolled for a swipe to have scrolled them. */
     private val daysScrolledAtLeast: Float,
     private val rtl: Boolean,
+    /** Whether the page is being turned by a button: that turn is then left to finish. */
+    private val turning: () -> Boolean = { false },
 ) : NestedScrollConnection {
     private var daysScrolledBy = 0f
 
@@ -344,6 +377,7 @@ internal class TurnPastTheDays(
     override suspend fun onPreFling(available: Velocity): Velocity {
         val scrolled = daysScrolledBy >= daysScrolledAtLeast
         daysScrolledBy = 0f
+        if (turning()) return Velocity.Zero
         val offset = pager.currentPageOffsetFraction
         if (abs(offset) < 0.001f) return Velocity.Zero
         val position = pager.currentPage + offset

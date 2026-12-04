@@ -139,8 +139,8 @@ private val MIN_DAY_WIDTH = 96.dp
  * around the time between the fingers; Ctrl and the wheel do the same where there is no touch.
  *
  * Where the days do not fit across, [shownDays] says which of them to show (see [DaysInView]); the
- * days open on today, or on the first if today is not among them. [onTodayShown] is called once
- * [DaysInView.Today] has brought today into view.
+ * days open on [opensOn], today unless a date was asked for, or on the first if that is not among
+ * them. [onDayShown] is called once [DaysInView.Asked] has brought that day into view.
  */
 @Composable
 fun TimeGridView(
@@ -155,7 +155,8 @@ fun TimeGridView(
     hourHeight: Dp = DEFAULT_HOUR_HEIGHT,
     onHourHeightChange: (Dp) -> Unit = {},
     shownDays: DaysInView = DaysInView.Kept,
-    onTodayShown: () -> Unit = {},
+    onDayShown: () -> Unit = {},
+    opensOn: LocalDate = now.date,
 ) {
     val today = now.date
     val byDate = remember(agenda, dates, today, showDone) { dates.associateWith { agenda.shownOn(it, today, showDone) } }
@@ -171,23 +172,25 @@ fun TimeGridView(
         // One scroll for the headers, the all-day strip and the grid, so that they stay in line. A
         // swipe that goes on past either end goes on to the pager, and so to the week before or
         // after (see TurnPastTheDays).
-        val todayAt = with(LocalDensity.current) { (dayWidth * dates.indexOf(today).coerceAtLeast(0)).roundToPx() }
+        val opensAt = with(LocalDensity.current) { (dayWidth * dates.indexOf(opensOn).coerceAtLeast(0)).roundToPx() }
         // The end is as far as it goes: the scroll holds a value past its end at its end.
         val sideways = rememberScrollState(
             when (shownDays) {
                 DaysInView.Start -> 0
                 DaysInView.End -> Int.MAX_VALUE
-                DaysInView.Kept, DaysInView.Today -> todayAt
+                DaysInView.Kept, DaysInView.Asked -> opensAt
             },
         )
-        val currentOnTodayShown by rememberUpdatedState(onTodayShown)
+        val currentOnDayShown by rememberUpdatedState(onDayShown)
         LaunchedEffect(sideways, shownDays) {
             when (shownDays) {
                 DaysInView.Start -> sideways.scrollTo(0)
                 DaysInView.End -> sideways.scrollTo(sideways.maxValue)
-                DaysInView.Today -> {
-                    if (today in dates) sideways.animateScrollTo(todayAt)
-                    currentOnTodayShown()
+                // Told it is done even when a finger stops it on the way: it was asked for once.
+                DaysInView.Asked -> try {
+                    if (opensOn in dates) sideways.animateScrollTo(opensAt)
+                } finally {
+                    currentOnDayShown()
                 }
                 DaysInView.Kept -> Unit
             }
@@ -639,8 +642,8 @@ private fun TimeGridWeekThemesPreview(@PreviewParameter(DesignedThemes::class) t
 enum class DaysInView {
     /** Where they were scrolled to: the week in view. */
     Kept,
-    /** Today, brought into view once: the Today button. */
-    Today,
+    /** The day asked for, brought into view once: the Today button, or a date picked. */
+    Asked,
     Start,
     End,
 }
