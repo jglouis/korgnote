@@ -209,8 +209,8 @@ internal fun ThemedCalendarHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).then(pickDate).padding(vertical = 12.dp),
                 )
-                val tray = RoundedCornerShape(4.dp)
-                Row(Modifier.clip(tray).background(Color(0xFFE8F0FF)).border(1.dp, Color.White, tray), verticalAlignment = Alignment.CenterVertically) { actions() }
+                // The same tray as over a note, so the sync's state is the same size on both screens.
+                ThemedTray { actions() }
             }
             Row(
                 Modifier.fillMaxWidth().bottomLine(Color(0xFFC5C2B2)).padding(horizontal = 8.dp, vertical = 6.dp),
@@ -246,7 +246,7 @@ internal fun ThemedCalendarHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).then(pickDate).padding(vertical = 12.dp),
                 )
-                Row(Modifier.background(ClassicColors.face).bevel(Bevel.Raised), verticalAlignment = Alignment.CenterVertically) { actions() }
+                ThemedTray { actions() }
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),

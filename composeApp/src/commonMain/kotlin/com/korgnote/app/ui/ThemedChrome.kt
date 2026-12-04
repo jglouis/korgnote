@@ -358,9 +358,7 @@ fun ThemedTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
-            // The notification area of the taskbar: a light well, held off the bar's edges.
-            val tray = RoundedCornerShape(3.dp)
-            Tray(Modifier.clip(tray).background(Color(0xFFE8F0FF)).border(1.dp, MillenniumColors.taskDark, tray), actions)
+            ThemedTray(actions)
         }
         AppTheme.Classic -> Row(
             Modifier.fillMaxWidth().background(ClassicColors.titleBar).windowInsetsPadding(windowInsets).height(52.dp).padding(horizontal = 4.dp),
@@ -376,8 +374,7 @@ fun ThemedTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
-            // The notification area of the taskbar: a grey well sunk into the bar, held off its edges.
-            Tray(Modifier.background(ClassicColors.face).bevel(Bevel.ThinSunken), actions)
+            ThemedTray(actions)
         }
     }
 }
@@ -387,6 +384,23 @@ internal val TRAY_HEIGHT = 36.dp
 
 /** Whether the theme draws the top bar's actions in a taskbar's notification area. */
 internal val AppTheme.hasTray: Boolean get() = this == AppTheme.Millennium || this == AppTheme.Classic
+
+/**
+ * The desktop themes' notification area, at the end of any title bar: the note's and the
+ * calendar's, so the sync's state is the same size in both. Millennium's is a light well, Classic's
+ * a grey one sunk into the bar; nothing for the other themes, whose bars hold [actions] as they are.
+ */
+@Composable
+internal fun ThemedTray(actions: @Composable RowScope.() -> Unit) {
+    when (LocalAppTheme.current) {
+        AppTheme.Millennium -> {
+            val tray = RoundedCornerShape(3.dp)
+            Tray(Modifier.clip(tray).background(Color(0xFFE8F0FF)).border(1.dp, MillenniumColors.taskDark, tray), actions)
+        }
+        AppTheme.Classic -> Tray(Modifier.background(ClassicColors.face).bevel(Bevel.ThinSunken), actions)
+        else -> Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
+}
 
 /**
  * The desktop themes' notification area: [actions] in a [well], held off the bar's end. Nothing at
