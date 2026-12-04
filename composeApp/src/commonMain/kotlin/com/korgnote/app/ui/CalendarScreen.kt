@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -16,6 +17,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +43,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
@@ -103,6 +114,13 @@ fun CalendarScreen(
     // How far the hours are pinched, kept from one day or week to the next and between the two.
     var hourHeight by rememberSaveable { mutableStateOf(DEFAULT_HOUR_HEIGHT.value) }
     val pager = key(mode, base) { rememberPagerState(initialPage = CALENDAR_MIDDLE_PAGE) { CALENDAR_PAGES } }
+    // How far the week's days are scrolled sideways, where they do not fit: the weeks before and
+    // after follow, so that the days in view stay the days in view, and a swipe from the end just
+    // reached turns the week again. Today's week opens on today when the calendar opens on it.
+    var weekSideways by remember(mode, base) { mutableStateOf<Int?>(null) }
+    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val turn = remember(pager, density, rtl) { TurnPastTheDays(pager, with(density) { PAGE_FLICK_VELOCITY.toPx() }, rtl) }
     val scope = rememberCoroutineScope()
     fun dateOf(page: Int) = mode.shift(base, page - CALENDAR_MIDDLE_PAGE)
     val anchorDate = dateOf(pager.currentPage)
@@ -190,6 +208,7 @@ fun CalendarScreen(
                     val first = dateOf(page)
                     today >= first && today < mode.next(first)
                 }
+                weekSideways = null
                 when {
                     base == today -> scope.launch { pager.animateScrollToPage(CALENDAR_MIDDLE_PAGE) }
                     near != null -> scope.launch { pager.animateScrollToPage(near) }
@@ -215,7 +234,7 @@ fun CalendarScreen(
         ) { page ->
             val calendarMode = mode
             val aDate = dateOf(page)
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+            BoxWithConstraints(Modifier.fillMaxSize().nestedScroll(turn)) {
                 val open = { occurrence: AgendaOccurrence -> onOpenEntry(occurrence.entry) }
                 // Larger where there is room: a tablet, a browser window.
                 CompositionLocalProvider(LocalCalendarSizes provides CalendarSizes.fitting(maxWidth, maxHeight)) {
@@ -253,6 +272,9 @@ fun CalendarScreen(
                             onDayClick = { show(CalendarMode.Day, it) },
                             hourHeight = hourHeight.dp,
                             onHourHeightChange = { hourHeight = it.value },
+                            daysScrolled = weekSideways,
+                            onDaysScrolled = { weekSideways = it },
+                            leadsTheDays = page == pager.settledPage,
                         )
 
                         CalendarMode.Month -> MonthView(
@@ -272,6 +294,55 @@ fun CalendarScreen(
 /** Pages either way of the middle one: further than anyone swipes, so the pager never seems to end. */
 private const val CALENDAR_PAGES = 20_001
 private const val CALENDAR_MIDDLE_PAGE = CALENDAR_PAGES / 2
+
+/** As fast as a finger must be going when let go for a swipe to turn the page however short: the pager's own. */
+private val PAGE_FLICK_VELOCITY = 400.dp
+
+/**
+ * Turns the page when a swipe goes on past the end of what scrolls sideways in it — the week's days,
+ * where they do not fit across — and settles the pager as a swipe of its own would.
+ *
+ * What is left of a drag at the end of the days goes on to the pager, as nested scrolling has it,
+ * and pulls the next week in under the finger. Let go, though, the pager would settle on the page
+ * nearest, the speed of the finger lost on the way (the pager's own connection takes it), so that a
+ * flick from the end of the days turned the week only when it had been dragged more than halfway.
+ * Here the release is judged as the pager judges a swipe of its own: a flick turns the page, a slow
+ * one settles on the nearer. A swipe that scrolled the days first turns the week only once it has
+ * pulled more of the next week in than is left of this one, however fast it went, so that a hard
+ * swipe meant to see the end of the days does not turn the week as well.
+ */
+internal class TurnPastTheDays(
+    private val pager: PagerState,
+    /** In pixels a second. */
+    private val flickVelocity: Float,
+    private val rtl: Boolean,
+) : NestedScrollConnection {
+    private var scrolledDays = false
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (source == NestedScrollSource.UserInput && consumed.x != 0f) scrolledDays = true
+        return Offset.Zero
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        val scrolled = scrolledDays
+        scrolledDays = false
+        val offset = pager.currentPageOffsetFraction
+        if (abs(offset) < 0.001f) return Velocity.Zero
+        val position = pager.currentPage + offset
+        val before = floor(position).toInt()
+        // Towards the later pages: the finger moving left, or right where the pages run that way.
+        val forward = if (rtl) available.x else -available.x
+        val target = when {
+            !scrolled && abs(forward) >= flickVelocity -> if (forward > 0) before + 1 else before
+            position - before >= 0.5f -> before + 1
+            else -> before
+        }
+        pager.animateScrollToPage(target)
+        // All of it sideways: the days do not fling on under the turning page.
+        return Velocity(available.x, 0f)
+    }
+}
 
 /**
  * The period shown and the way through it, the mode switcher, and whether done entries show. Two

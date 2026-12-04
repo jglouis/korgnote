@@ -269,8 +269,8 @@ class CalendarScreenTest {
         onNodeWithTag("weekDay-2026-09-23").assertIsDisplayed()
         onNodeWithTag("weekDay-2026-09-21").assertIsNotDisplayed()
 
-        // A long drag right brings Monday into view and stops there: the week stays where it is,
-        // though the finger went further than half the width.
+        // A long slow drag right brings Monday into view, and what is left of it pulls the week
+        // before in only a little: let go, the week stays where it is.
         onRoot().performTouchInput {
             down(Offset(100f, 500f))
             repeat(27) { moveBy(Offset(10f, 0f), delayMillis = 50) }
@@ -346,6 +346,51 @@ class CalendarScreenTest {
 
         onRoot().performTouchInput { swipeLeft(startX = 380f, endX = 60f) }
         assertShown("28 Sep – 4 Oct 2026")
+    }
+
+    /**
+     * From the end of the days, a quick short swipe turns the week, as a pager's own does: it used to
+     * settle back unless dragged past halfway, the finger's speed lost on the way through the days.
+     */
+    @Test
+    fun aFlickFromTheEndOfTheDaysTurnsTheWeek() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput { swipeLeft(startX = 380f, endX = 60f) }
+        onNodeWithTag("weekDay-2026-09-27").assertIsDisplayed()
+
+        onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
+        assertShown("28 Sep – 4 Oct 2026")
+        // The days in view stay the days in view: the end of the week, where a flick turns it again.
+        onNodeWithTag("weekDay-2026-10-04").assertIsDisplayed()
+        onNodeWithTag("weekDay-2026-09-28").assertIsNotDisplayed()
+
+        onRoot().performTouchInput { swipeLeft(startX = 300f, endX = 200f, durationMillis = 100) }
+        assertShown("5–11 Oct 2026")
+    }
+
+    /** One long drag goes through the rest of the days and on into the next week, turning it once past halfway. */
+    @Test
+    fun aLongDragGoesOnPastTheDaysIntoTheNextWeek() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput {
+            down(Offset(375f, 500f))
+            repeat(37) { moveBy(Offset(-10f, 0f), delayMillis = 50) }
+            up()
+        }
+        assertShown("28 Sep – 4 Oct 2026")
+    }
+
+    /**
+     * A quick swipe that scrolls the days to their end and pulls the next week in less than halfway
+     * stops at the end: the week turns with a swipe that scrolled the days only once it is more than
+     * half in, however fast the finger.
+     */
+    @Test
+    fun aQuickSwipeThroughTheDaysDoesNotTurnTheWeek() = runComposeUiTest {
+        show(CalendarMode.Week)
+        onRoot().performTouchInput { swipeLeft(startX = 360f, endX = 60f, durationMillis = 100) }
+        onNodeWithTag("weekDay-2026-09-27").assertIsDisplayed()
+        assertShown("21–27 Sep 2026")
     }
 
     @Test

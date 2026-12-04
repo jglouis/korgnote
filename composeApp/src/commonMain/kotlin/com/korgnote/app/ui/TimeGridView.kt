@@ -41,13 +41,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
@@ -58,7 +56,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -143,6 +140,10 @@ private val MIN_DAY_WIDTH = 96.dp
  *
  * Two fingers pulled apart or together on the grid stretch or squeeze the hours, [hourHeight] each,
  * around the time between the fingers; Ctrl and the wheel do the same where there is no touch.
+ *
+ * [daysScrolled], when given, is how far the days are scrolled sideways instead of to today: for
+ * the weeks either side to keep in step with the one in view. The one in view, [leadsTheDays], tells
+ * [onDaysScrolled] where it is scrolled to; the others follow.
  */
 @Composable
 fun TimeGridView(
@@ -156,6 +157,9 @@ fun TimeGridView(
     dayStartHour: Int = 7,
     hourHeight: Dp = DEFAULT_HOUR_HEIGHT,
     onHourHeightChange: (Dp) -> Unit = {},
+    daysScrolled: Int? = null,
+    onDaysScrolled: (Int) -> Unit = {},
+    leadsTheDays: Boolean = true,
 ) {
     val today = now.date
     val byDate = remember(agenda, dates, today, showDone) { dates.associateWith { agenda.shownOn(it, today, showDone) } }
@@ -169,11 +173,21 @@ fun TimeGridView(
         val dayWidth = maxOf((maxWidth - gutter) / dates.size, MIN_DAY_WIDTH)
         val daysWidth = dayWidth * dates.size
         // One scroll for the headers, the all-day strip and the grid, so that they stay in line. A
-        // swipe that starts at either end goes on to the pager, and so to the week before or after.
-        val sideways = rememberScrollState(with(LocalDensity.current) { (dayWidth * dates.indexOf(today).coerceAtLeast(0)).roundToPx() })
+        // swipe that goes on past either end goes on to the pager, and so to the week before or
+        // after (see TurnPastTheDays).
+        val sideways = rememberScrollState(
+            daysScrolled ?: with(LocalDensity.current) { (dayWidth * dates.indexOf(today).coerceAtLeast(0)).roundToPx() },
+        )
+        val currentOnDaysScrolled by rememberUpdatedState(onDaysScrolled)
+        val leads by rememberUpdatedState(leadsTheDays)
+        LaunchedEffect(sideways) { snapshotFlow { sideways.value to leads }.collect { (value, leads) -> if (leads) currentOnDaysScrolled(value) } }
+        // A week beside the one in view, half in view as the pager turns, follows it.
+        LaunchedEffect(sideways, daysScrolled, leadsTheDays) {
+            if (!leadsTheDays && daysScrolled != null && daysScrolled != sideways.value) sideways.scrollTo(daysScrolled)
+        }
         val days = if (daysWidth > maxWidth - gutter) Modifier.horizontalScroll(sideways).width(daysWidth) else Modifier
         val allDayMax = maxHeight / 3
-        Column(Modifier.fillMaxSize().nestedScroll(remember { StopAtTheEdge() })) {
+        Column(Modifier.fillMaxSize()) {
             ClockedSummary(agenda, dates.first(), dates.last(), now)
             if (dates.size > 1) {
                 Row(Modifier.fillMaxWidth()) {
@@ -286,27 +300,6 @@ fun TimeGridView(
                 }
             }
         }
-    }
-}
-
-/**
- * Keeps a swipe that scrolled the days from also turning the week: what is left of it at the end of
- * the days stops there, and only a swipe that starts at the end goes on to the pager. The pager
- * judges a swipe by how far the finger went, so without this a long one that mostly scrolled the
- * days would turn the week as well.
- */
-private class StopAtTheEdge : NestedScrollConnection {
-    private var scrolledDays = false
-
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (consumed.x != 0f) scrolledDays = true
-        return if (scrolledDays) Offset(available.x, 0f) else Offset.Zero
-    }
-
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        val stopped = if (scrolledDays) Velocity(available.x, 0f) else Velocity.Zero
-        scrolledDays = false
-        return stopped
     }
 }
 
