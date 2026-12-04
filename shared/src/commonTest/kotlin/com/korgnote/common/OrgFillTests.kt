@@ -99,6 +99,49 @@ class OrgFillTests {
     }
 
     @Test
+    fun aNumberedItemHasNoTermToKeepWhole() {
+        // Org has descriptions in plain lists only: after a number, `::` is text like any other.
+        assertEquals("1. a much longer\n   term :: one two\n   three\n", fill("1. a much longer term :: one two three\n"))
+    }
+
+    @Test
+    fun aLineIsNotBrokenAfterAFullStopWithOneSpace() {
+        // Emacs takes a full stop for the end of a sentence only with two spaces after it, or at
+        // the end of its line: broken after `Mr.`, the next fill would put two spaces there.
+        assertEquals(
+            "Ask Mr. Smith about\nit e.g. tomorrow or\nlater\n",
+            fill("Ask Mr. Smith about it e.g. tomorrow or later\n"),
+        )
+        // Only a full stop: a question mark, or a bracket after the stop, is a place to break.
+        assertEquals(
+            "Is it so? Yes (it\nis.) And so on and\non it goes\n",
+            fill("Is it so? Yes (it is.) And so on and on it goes\n"),
+        )
+    }
+
+    @Test
+    fun twoSpacesAfterASentenceAreKept() {
+        // Two, however many were typed; a line may be broken there.
+        assertEquals(
+            "It is done.  Next\ncomes the rest of\nit.  Then more.\n",
+            fill("It is done.  Next comes the rest of it.   Then more.\n"),
+        )
+        // A sentence that ended its line gets them when the next line is joined to it.
+        assertEquals("It ends.  Next one\ngoes on and on here\n", fill("It ends.\nNext one goes on and on here\n"))
+    }
+
+    @Test
+    fun aTabAfterASpaceIsAsWideAsOrgHasIt() {
+        // Org counts that tab as 8 to tell what is inside the item, 9 with the space, though the
+        // bullet stands at column 8: a line 9 spaces in is not the item's, and keeps its own indent.
+        val nine = " ".repeat(9)
+        assertEquals(
+            " \t- one two three\n${nine}four five six seven\n${nine}eight nine\n",
+            fill(" \t- one two three\n${nine}four five six seven eight nine\n", column = 30),
+        )
+    }
+
+    @Test
     fun aParagraphFurtherDownAnItemIsFilledToTheItemsText() {
         assertEquals(
             "- item\n\n    one two three\n  four five six\n  seven\n",

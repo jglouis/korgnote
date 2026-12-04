@@ -23,7 +23,9 @@ const val MAX_FILL_COLUMN = 200
  *
  * Within a paragraph, a line ending in `\\` stays a line break; a link or a time stamp is never
  * broken; and a line is never broken where what follows would start something else — a heading, a
- * list item, a table — rather than carry on the paragraph. A line that cannot be broken stays long.
+ * list item, a table — rather than carry on the paragraph. Nor after a full stop with one space
+ * after it, which Emacs does not take for the end of a sentence; two spaces after one are kept. A
+ * line that cannot be broken stays long.
  */
 fun fillChangedOrgText(before: String, after: String, column: Int): String {
     // A line's `\r`, in a file with Windows line ends, is no part of its text: it goes back on
@@ -79,17 +81,18 @@ private class FillUnit(
         var hasWord = false
         // Runs of words, each to end on a line break of its own: Org's `\\`.
         for (segment in segments(text)) {
-            val words = segment.flatMap { wordsOf(it) }
-            words.forEachIndexed { i, word ->
-                val fits = (line.toString() + (if (hasWord) " " else "") + word).columns() <= column
-                val wrapped = indent + word + words.getOrNull(i + 1)?.let { " $it" }.orEmpty()
+            val pieces = piecesOf(segment)
+            pieces.forEachIndexed { i, piece ->
+                val gap = if (hasWord) " ".repeat(piece.gap) else ""
+                val fits = (line.toString() + gap + piece.text).columns() <= column
+                val wrapped = indent + piece.text + pieces.getOrNull(i + 1)?.let { " ${it.text}" }.orEmpty()
                 if (hasWord && !fits && continuesParagraph(wrapped)) {
                     out.add(line.toString().trimEnd())
                     line = StringBuilder(indent)
                     hasWord = false
                 }
-                if (hasWord) line.append(' ')
-                line.append(word)
+                if (hasWord) line.append(" ".repeat(piece.gap))
+                line.append(piece.text)
                 hasWord = true
             }
             out.add(line.toString().trimEnd())
@@ -115,28 +118,82 @@ private val FORCED_BREAK = Regex("\\\\\\\\\\s*$")
 /** A link, or an active or inactive time stamp: kept on one line, spaces and all. */
 private val UNBREAKABLE = Regex("\\[\\[.*?\\]\\]|<\\d{4}-\\d{2}-\\d{2}[^>\\n]*>|\\[\\d{4}-\\d{2}-\\d{2}[^\\]\\n]*\\]")
 
-/** [text] split at its spaces, but not those inside a link or a time stamp. */
-private fun wordsOf(text: String): List<String> {
-    val words = mutableListOf<String>()
+/**
+ * Something a line is never broken inside of, with the spaces that come before it when it is not
+ * the first on its line: one, or two after the end of a sentence.
+ */
+private class Piece(val gap: Int, val text: String)
+
+/** What ends a sentence, with what may close it after: `.`, `?"`, `!)`. */
+private val SENTENCE_END = Regex("[.?!][\\])\\}\"']*$")
+
+/**
+ * [lines] as the pieces to lay out again, spaced as Emacs spaces them (`sentence-end-double-space`
+ * as it ships, on).
+ *
+ * Words are one space apart, whatever was typed between them — but two where a sentence ends and
+ * two or more were typed, or where it ended its line: a full stop at the end of a line is taken for
+ * the end of a sentence. A full stop with a single space after it is then not one, `e.g. this`, and
+ * the line is not broken there, or the next fill would take it for one: the words either side stay
+ * together, as one piece.
+ */
+private fun piecesOf(lines: List<String>): List<Piece> {
+    val pieces = mutableListOf<Piece>()
+    var last: String? = null
+    for (line in lines) {
+        wordsOf(line).forEachIndexed { i, (spaces, word) ->
+            val before = last
+            val gap = when {
+                before == null -> 0
+                SENTENCE_END.containsMatchIn(before) && (i == 0 || spaces >= 2) -> 2
+                else -> 1
+            }
+            if (before != null && gap == 1 && before.endsWith('.')) {
+                val held = pieces.removeAt(pieces.lastIndex)
+                pieces.add(Piece(held.gap, held.text + " " + word))
+            } else {
+                pieces.add(Piece(gap, word))
+            }
+            last = word
+        }
+    }
+    return pieces
+}
+
+/**
+ * [text] split at its spaces, but not those inside a link or a time stamp: each word with how many
+ * spaces come before it, a tab being one.
+ */
+private fun wordsOf(text: String): List<Pair<Int, String>> {
+    val words = mutableListOf<Pair<Int, String>>()
     val word = StringBuilder()
+    var spaces = 0
+    var before = 0
     var i = 0
     while (i < text.length) {
         val held = UNBREAKABLE.matchAt(text, i)
         when {
             held != null -> {
+                if (word.isEmpty()) before = spaces
                 word.append(held.value)
+                spaces = 0
                 i = held.range.last + 1
                 continue
             }
             text[i] == ' ' || text[i] == '\t' -> {
-                if (word.isNotEmpty()) words.add(word.toString())
+                if (word.isNotEmpty()) words.add(before to word.toString())
                 word.clear()
+                spaces++
             }
-            else -> word.append(text[i])
+            else -> {
+                if (word.isEmpty()) before = spaces
+                word.append(text[i])
+                spaces = 0
+            }
         }
         i++
     }
-    if (word.isNotEmpty()) words.add(word.toString())
+    if (word.isNotEmpty()) words.add(before to word.toString())
     return words
 }
 
@@ -172,14 +229,20 @@ private val LATEX_BEGIN = Regex("^\\s*\\\\begin\\{([^}]+)\\}")
 /** [this]'s indentation: the spaces and tabs it starts with, and nothing else Emacs would not indent with. */
 private fun String.indentation(): String = takeWhile { it == ' ' || it == '\t' }
 
-/** The column [this]'s text starts at, a tab counting as Emacs counts it. */
-private fun String.indentColumn(): Int = indentation().columns()
+/**
+ * How far in [this] is, as Org measures it to tell what is inside a list item: the width of its
+ * indentation, where a tab is 8 wherever it stands. Not the column the text starts at, which Org
+ * goes by to indent an item's lines: after a space, a tab reaches column 8 and is 9 wide. The two
+ * are the same for indentation that is all spaces or all tabs.
+ */
+private fun String.indentWidth(): Int = indentation().sumOf { if (it == '\t') 8 else 1 }
 
 /**
- * A list item [lines] are inside of, while they are: its bullet's column, and the column its text
- * starts at — Org's `org-list-item-body-column`, one past the bullet, whatever spaces follow it.
+ * A list item [lines] are inside of, while they are: how far in its bullet is ([indentWidth]), and
+ * the column its text starts at — Org's `org-list-item-body-column`, one past the bullet, whatever
+ * spaces follow it.
  */
-private class OpenItem(val bulletColumn: Int, val bodyColumn: Int)
+private class OpenItem(val bulletIndent: Int, val bodyColumn: Int)
 
 /** The paragraphs, list items and footnotes of [lines], in order, leaving out what is never filled. */
 private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
@@ -193,12 +256,12 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
     val items = mutableListOf<OpenItem>()
     var blanks = 0
 
-    fun unit(start: Int, minColumn: Int, lead: String, indent: (List<String>) -> String) {
+    fun unit(start: Int, minIndent: Int, lead: String, indent: (List<String>) -> String) {
         var end = start + 1
         while (end < lines.size) {
             val line = lines[end]
             if (!isFillable(line) || OrgSyntax.listItem.containsMatchIn(line)) break
-            if (line.indentColumn() < minColumn) break
+            if (line.indentWidth() < minIndent) break
             end++
         }
         val taken = lines.subList(start, end)
@@ -227,8 +290,8 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
         }
         blanks = 0
         // A line no further in than an item's bullet ends that item; a heading ends them all.
-        val at = if (OrgSyntax.heading.containsMatchIn(line)) -1 else line.indentColumn()
-        while (items.isNotEmpty() && items.last().bulletColumn >= at) items.removeAt(items.lastIndex)
+        val at = if (OrgSyntax.heading.containsMatchIn(line)) -1 else line.indentWidth()
+        while (items.isNotEmpty() && items.last().bulletIndent >= at) items.removeAt(items.lastIndex)
 
         val block = OrgSyntax.blockBegin.find(line)
         val latex = LATEX_BEGIN.find(line)
@@ -253,21 +316,24 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
                 i++
             }
             bullet != null -> {
-                val bulletColumn = line.indentColumn()
+                val bulletIndent = line.indentWidth()
                 // Org lines an item's text up one past its bullet: not after the spaces that follow
                 // it, nor after its checkbox. Columns, not characters: a tab before the bullet is 8.
                 val bodyColumn = line.substring(0, bullet.groupValues[1].length + bullet.groupValues[2].length).columns() + 1
-                items.add(OpenItem(bulletColumn, bodyColumn))
+                items.add(OpenItem(bulletIndent, bodyColumn))
                 var textAt = bullet.range.last + 1
                 textAt += line.substring(textAt).indentation().length
-                // A description item's term, up to its `::`, is never broken: a line break in it
-                // would leave an item without a description, and the term as a paragraph.
-                OrgSyntax.descriptionTerm.find(line.substring(textAt))?.let { term ->
-                    textAt += term.range.last + 1
-                    textAt += line.substring(textAt).indentation().length
+                // A description item's term, up to its `::`, is no part of its text, and is never
+                // broken. A numbered item has no term: Org has descriptions in plain lists only,
+                // and a `::` after a number is text like any other.
+                if (!bullet.groupValues[2].first().isDigit()) {
+                    OrgSyntax.descriptionTerm.find(line.substring(textAt))?.let { term ->
+                        textAt += term.range.last + 1
+                        textAt += line.substring(textAt).indentation().length
+                    }
                 }
                 if (line.substring(textAt).isBlank()) i++
-                else unit(i, bulletColumn + 1, line.substring(0, textAt)) { " ".repeat(bodyColumn) }
+                else unit(i, bulletIndent + 1, line.substring(0, textAt)) { " ".repeat(bodyColumn) }
             }
             footnote != null -> {
                 val lead = line.substring(0, footnote.range.last + 1 - footnote.groupValues[2].length)
@@ -280,7 +346,7 @@ private fun fillUnitsOf(lines: List<String>): List<FillUnit> {
                 if (item != null) {
                     // A paragraph further down an item, after a blank line: Emacs fills it to the
                     // item's text, and it ends where the item does.
-                    unit(i, item.bulletColumn + 1, lead) { " ".repeat(item.bodyColumn) }
+                    unit(i, item.bulletIndent + 1, lead) { " ".repeat(item.bodyColumn) }
                 } else {
                     unit(i, 0, lead) { taken -> taken.getOrNull(1)?.indentation() ?: lead }
                 }

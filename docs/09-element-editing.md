@@ -380,7 +380,12 @@ touched, only what has a line past the column is filled, so lines broken short o
 A list item's lines go under its text, after the bullet and not the checkbox; a paragraph's take the
 indentation of its second line, or of its first. A line ending in `\\` stays a break. A link or a time
 stamp is never broken, and a line is never broken where the next would start something else — a
-heading, a list item, a keyword — rather than carry on: it stays long instead. Headings, planning
+heading, a list item, a keyword — rather than carry on: it stays long instead. Sentences are spaced
+as Emacs spaces them with `sentence-end-double-space` as it ships: two spaces after a sentence are
+kept, a sentence that ended its line gets them when the next line is joined to it, and a line is not
+broken after a full stop with a single space after it (`Mr. Smith`), which is then not the end of
+one. A description's term is kept whole in a plain list; a numbered item has none, as in Org, and
+its `::` is text. Headings, planning
 lines, drawers, blocks (dynamic and LaTeX ones too), tables, keywords, comments and fixed-width lines
 are never filled. Capture fills the entry it files the same way, all of it being new. Reading is not
 affected: filled lines were already read as one, and wrap to the screen (`joinOrgLines`).
