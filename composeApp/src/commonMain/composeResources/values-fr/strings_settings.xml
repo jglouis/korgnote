@@ -36,7 +36,7 @@
     <string name="settings_org_about">À propos : %1$s</string>
     <string name="settings_org_variable">Dans Emacs :</string>
     <string name="settings_org_todo_keywords">Mots-clés TODO par défaut</string>
-    <string name="settings_org_todo_keywords_hint">Pour une note sans ligne #+TODO:. Une séquence par ligne, écrite comme après #+TODO:, par exemple TODO NEXT | DONE CANCELLED. Vide pour TODO | DONE. Un changement fait relire toutes les notes.</string>
+    <string name="settings_org_todo_keywords_hint">Pour une note sans ligne #+TODO:. Une séquence par ligne, écrite comme après #+TODO:, par exemple TODO NEXT | DONE CANCELLED. Vide pour TODO | DONE. Un mot-clé écrit avec (!) note l’heure où on y passe, avec (@) une note, par exemple TODO(!) | DONE(!). Un changement fait relire toutes les notes.</string>
     <string name="settings_org_log_done">Quand une entrée est terminée, noter</string>
     <string name="settings_org_log_done_nothing">Rien</string>
     <string name="settings_org_log_done_time">L’heure</string>
@@ -47,7 +47,7 @@
     <string name="settings_org_skip_prewarning">Pas d’avertissement d’échéance pour une entrée planifiée</string>
     <string name="settings_org_skip_prewarning_hint">L’échéance reste affichée le jour même, et une fois dépassée.</string>
     <string name="settings_org_log_into_drawer">Noter les changements d’état dans un tiroir :LOGBOOK:</string>
-    <string name="settings_org_log_into_drawer_hint">Le tiroir est créé si l’entrée n’en a pas. Une note avec #+STARTUP: logdrawer ou nologdrawer, ou un titre avec une propriété :LOG_INTO_DRAWER:, garde son propre réglage.</string>
+    <string name="settings_org_log_into_drawer_hint">Seul ce qui est noté y va, et comme dans Emacs un changement d’état n’est noté que si son mot-clé le demande avec (!) ou (@), par exemple TODO(!) | DONE(!) dans #+TODO: ou dans les mots-clés TODO par défaut plus haut. Le tiroir est créé si l’entrée n’en a pas. Une note avec #+STARTUP: logdrawer ou nologdrawer, ou un titre avec une propriété :LOG_INTO_DRAWER:, garde son propre réglage.</string>
     <string name="settings_org_auto_fill">Remplir ce que vous écrivez</string>
     <string name="settings_org_auto_fill_hint">À l’enregistrement, chaque paragraphe, élément de liste ou note de bas de page écrit ou modifié est coupé en lignes pas plus longues que la largeur ci-dessous, comme Emacs les remplit. Le reste de la note n’est pas touché, et les lignes déjà assez courtes sont gardées.</string>
     <string name="settings_org_fill_column">Largeur de remplissage, en caractères</string>
