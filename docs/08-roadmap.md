@@ -876,3 +876,36 @@ screen. Compiled for iOS and the web, and their tests run there; no theme was lo
 **Not included** The inside of the date and time pickers, which is Material's in every theme. The
 home-screen widgets, which take the wallpaper's colours and no theme. A title bar over Search and
 Settings in Millennium and Classic, which have the status bar's strip alone.
+
+### T49 · A light and a dark side for every theme
+**Why** The standard theme followed the system; each of the other four was drawn one way only —
+Terminal dark, Glass, Millennium and Classic light — so a phone set to dark at night lit up white in
+three of them, and nothing could keep the standard theme light on a dark system.
+**Landed** Settings → *Appearance* → *Light or dark*: *System*, *Light* or *Dark*, kept on the
+device and applied on Save, for every theme alike. The four themes each have the side they lacked,
+after a preview drawn from their designs: Terminal as ink on paper; Glass as smoked panes over deep
+glows; Millennium with the same blue bars over dark taupe windows; Classic in charcoal with its
+wells near black. Whoever had chosen a theme before keeps the look they chose, until they say
+otherwise here: with no mode stored, a theme is as it was first drawn (`ThemeMode.stored`). The
+colours the themes had as literals are roles now, light or dark (`ClassicColors`, `MillenniumColors`,
+`GlassColors`), each with its Material scheme and Org palette (`Theme.kt`); the theme pictures in
+Settings are drawn in the mode chosen. The system bars' icons follow what is under them
+(`AppTheme.lightStatusIcons`); on iOS the window's style is left to the system wherever that gives
+the right status bar, and the system's own mode is read from the screen (`systemInDarkTheme`).
+The text's colour is set at the theme's root: on glass, which has no container to say it, text
+was Compose's black, which nobody saw on a light ground.
+**Verified** `AppThemeTest`: light or dark saved in Settings is kept and drawn; a theme chosen
+before keeps its look; every theme in both modes has a ground of the right side, with its text, its
+accent, its errors and the Org colours that mean something at 4.5 to 1 on it or better; the system
+bars' icons. `ThemeGalleryTest` draws its screens light or dark (`THEME_GALLERY_MODE`), with
+Settings' *Appearance* among them: all fourteen looked at in each new look, and the looks that were
+there before compared with their pictures from before, pixel for pixel — the same but for the
+text on glass, a shade off black now. On a Samsung A52s, with made-up notes: the build installed
+over 1.11.1 with Classic chosen, which stayed light on a phone set to dark; *Dark* and *System*
+saved from Settings, the look changing at once; Millennium following the phone as it was set to
+light and back; Glass dark, Terminal light; the wallpaper's accent in each new look; the status
+and navigation bars' icons over all of them. On the iOS simulator: Millennium set to follow the
+system stays light, and steady, under its white status bar while the system is light, turns dark
+within a second of the system, and light again after it; Terminal likewise.
+**Not included** The home-screen widgets, which follow the system and not this choice. The splash
+of a cold start on Android, the system's too. A mode per theme: there is one choice for all.

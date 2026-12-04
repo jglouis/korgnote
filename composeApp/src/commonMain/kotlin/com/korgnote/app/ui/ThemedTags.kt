@@ -71,7 +71,7 @@ internal fun ThemedTags(
         maxLines = maxLines,
     ) {
         val label = labelled && theme == AppTheme.Classic
-        if (label) Text(stringResource(Res.string.notes_tags_label), fontSize = 11.sp, color = Color.Black)
+        if (label) Text(stringResource(Res.string.notes_tags_label), fontSize = 11.sp, color = ClassicColors.ink)
         tags.forEachIndexed { index, tag ->
             val says = tagClickLabel(tag)
             ThemedTag(
@@ -141,7 +141,7 @@ internal fun ThemedTag(
             color = color,
             // A box of the tag's colour, faintly filled with it: on white, whatever the pane behind.
             modifier = modifier
-                .background(color.copy(alpha = 0.08f).compositeOver(Color.White))
+                .background(color.copy(alpha = 0.08f).compositeOver(MillenniumColors.well))
                 .border(1.dp, color.copy(alpha = 0.55f))
                 .then(tap)
                 .then(
@@ -160,10 +160,10 @@ internal fun ThemedTag(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = color,
-                    modifier = modifier.background(Color.White).border(1.dp, ClassicColors.shadow).then(tap).padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = modifier.background(ClassicColors.well).border(1.dp, ClassicColors.line).then(tap).padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             } else {
-                val marks = if (place == TagPlace.Heading) Color.Black else CLASSIC_ROW_MARKS
+                val marks = if (place == TagPlace.Heading) ClassicColors.ink else ClassicColors.inkMuted
                 Text(
                     buildAnnotatedString {
                         if (labelled) {
@@ -180,9 +180,6 @@ internal fun ThemedTag(
     }
 }
 
-/** The grey Classic writes a row's brackets and commas in. */
-private val CLASSIC_ROW_MARKS = Color(0xFF404040)
-
 /** Org's `:a:b:`, each name in its colour and the colons in [marks]: a terminal's tags within a line of text. */
 internal fun AnnotatedString.Builder.appendColonTags(tags: List<String>, marks: Color) {
     tags.forEachIndexed { index, tag -> appendColonTag(tag, TagColors.of(tag), marks, first = index == 0) }
@@ -191,7 +188,7 @@ internal fun AnnotatedString.Builder.appendColonTags(tags: List<String>, marks: 
 /** `[a, b]`, each name in its colour and the rest in grey: Classic's tags within a line of text. */
 internal fun AnnotatedString.Builder.appendBracketTags(tags: List<String>) {
     tags.forEachIndexed { index, tag ->
-        appendBracketTag(tag, TagColors.of(tag), CLASSIC_ROW_MARKS, first = index == 0, last = index == tags.lastIndex)
+        appendBracketTag(tag, TagColors.of(tag), ClassicColors.inkMuted, first = index == 0, last = index == tags.lastIndex)
         if (index != tags.lastIndex) append(' ')
     }
 }

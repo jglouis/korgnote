@@ -233,6 +233,7 @@ fun SettingsScreen(
                 saved = true
                 onSaved?.invoke()
                 // Last: the screen is drawn afresh in the new theme, this form with it.
+                AppThemes.mode = toSave.themeMode
                 AppThemes.chosen = toSave.theme
             } finally {
                 saving = false
@@ -489,7 +490,7 @@ private fun RemindersSection(
 }
 
 /**
- * The app's theme, and whether its colours are its own or the wallpaper's — all of them for the
+ * Whether the app is light or dark, its theme, and whether its colours are its own or the wallpaper's — all of them for the
  * standard theme, the accent for the others: that only where Android has wallpaper colours to give.
  */
 @Composable
@@ -502,7 +503,9 @@ private fun AppearanceSection(form: SettingsForm, onChange: (SettingsForm) -> Un
         folded = folded,
         onFold = { folded = !folded },
     ) {
-        ThemeSettings(form.theme) { onChange(form.copy(theme = it)) }
+        ThemeModeSettings(form.themeMode) { onChange(form.copy(themeMode = it)) }
+        SectionDivider()
+        ThemeSettings(form.theme, form.themeMode) { onChange(form.copy(theme = it)) }
         if (!wallpaperColorsAvailable) return@SettingsSection
         var explained by remember { mutableStateOf(false) }
         val title = stringResource(Res.string.settings_wallpaper_colours)

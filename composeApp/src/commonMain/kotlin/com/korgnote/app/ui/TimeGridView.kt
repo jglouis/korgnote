@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -428,7 +427,7 @@ private fun EventBlock(
             .then(
                 if (paint != null) {
                     // Opaque under a tint, where the theme has something opaque to put there.
-                    val under = if (LocalAppTheme.current == AppTheme.Glass) Color.White.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface
+                    val under = if (LocalAppTheme.current == AppTheme.Glass) GlassColors.pane else MaterialTheme.colorScheme.surface
                     Modifier.clip(RoundedCornerShape(paint.corner)).background(under).chipPainted(paint)
                 } else {
                     Modifier

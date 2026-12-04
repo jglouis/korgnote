@@ -83,13 +83,13 @@ private fun DeskCheckBox(state: ToggleableState, enabled: Boolean, modifier: Mod
     Box(
         modifier
             .size(14.dp)
-            .background(if (enabled) Color.White else ClassicColors.highlight)
-            .then(if (classic) Modifier.bevel(Bevel.Field) else Modifier.border(1.dp, Color(0xFF1D5281)))
+            .background(if (!enabled) ClassicColors.highlight else if (classic) ClassicColors.well else MillenniumColors.well)
+            .then(if (classic) Modifier.bevel(Bevel.Field) else Modifier.border(1.dp, MillenniumColors.checkEdge))
             .drawBehind {
                 val mark = when {
                     !enabled -> ClassicColors.shadow
-                    classic -> Color.Black
-                    else -> Color(0xFF21A121)
+                    classic -> ClassicColors.ink
+                    else -> MillenniumColors.check
                 }
                 val stroke = 1.8.dp.toPx()
                 when (state) {
@@ -190,10 +190,10 @@ fun ThemedRadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modif
             Box(
                 Modifier
                     .size(14.dp)
-                    .background(Color.White, CircleShape)
-                    .border(1.dp, if (classic) ClassicColors.shadow else Color(0xFF1D5281), CircleShape)
+                    .background(if (classic) ClassicColors.well else MillenniumColors.well, CircleShape)
+                    .border(1.dp, if (classic) ClassicColors.shadow else MillenniumColors.checkEdge, CircleShape)
                     .drawBehind {
-                        if (selected) drawCircle(if (classic) Color.Black else Color(0xFF21A121), radius = size.minDimension * 0.22f)
+                        if (selected) drawCircle(if (classic) ClassicColors.ink else MillenniumColors.check, radius = size.minDimension * 0.22f)
                     },
             )
         }
@@ -356,7 +356,7 @@ internal fun DialogWindow(title: @Composable (() -> Unit)?, padded: Boolean = tr
             AppTheme.Millennium -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp).let { shape ->
                 Column(Modifier.clip(shape).background(colors.surfaceContainerHigh).border(2.dp, MillenniumColors.taskDark, shape)) {
                     Row(Modifier.fillMaxWidth().background(MillenniumColors.titleBar).padding(horizontal = 10.dp, vertical = 7.dp)) {
-                        Titled(TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, shadow = Shadow(Color(0xFF0A246A), Offset(2f, 2f))), Color.White, fallback = true)
+                        Titled(TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, shadow = Shadow(MillenniumColors.titleShadow, Offset(2f, 2f))), Color.White, fallback = true)
                     }
                     Column(Modifier.padding(if (padded) 14.dp else 2.dp), content = content)
                 }
@@ -378,15 +378,17 @@ internal fun DialogWindow(title: @Composable (() -> Unit)?, padded: Boolean = tr
 private fun themedFieldColors(): TextFieldColors {
     val theme = LocalAppTheme.current
     if (!theme.isDesktop) return OutlinedTextFieldDefaults.colors()
-    val edge = if (theme == AppTheme.Classic) ClassicColors.shadow else Color(0xFF7F9DB9)
+    val classic = theme == AppTheme.Classic
+    val well = if (classic) ClassicColors.well else MillenniumColors.well
+    val ink = if (classic) ClassicColors.ink else MillenniumColors.ink
     return OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White,
-        errorContainerColor = Color.White,
+        focusedContainerColor = well,
+        unfocusedContainerColor = well,
+        errorContainerColor = well,
         disabledContainerColor = ClassicColors.highlight,
-        unfocusedBorderColor = edge,
-        focusedTextColor = Color.Black,
-        unfocusedTextColor = Color.Black,
+        unfocusedBorderColor = if (classic) ClassicColors.line else MillenniumColors.fieldEdge,
+        focusedTextColor = ink,
+        unfocusedTextColor = ink,
     )
 }
 

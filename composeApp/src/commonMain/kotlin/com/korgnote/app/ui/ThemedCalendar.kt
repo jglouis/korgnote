@@ -175,7 +175,7 @@ internal fun ThemedCalendarHeader(
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).then(pickDate).padding(vertical = 8.dp),
                 )
                 Box(
-                    Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(colors.primary.copy(alpha = 0.14f)).clickable(onClick = onToday).padding(horizontal = 14.dp),
+                    Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(colors.primary.copy(alpha = GlassColors.chosenAlpha)).clickable(onClick = onToday).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(today, color = colors.onPrimaryContainer, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -197,7 +197,7 @@ internal fun ThemedCalendarHeader(
                 Text(
                     windowTitle(title),
                     color = Color.White,
-                    style = TextStyle(shadow = Shadow(Color(0xFF0A246A), Offset(2f, 2f))),
+                    style = TextStyle(shadow = Shadow(MillenniumColors.titleShadow, Offset(2f, 2f))),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -208,7 +208,7 @@ internal fun ThemedCalendarHeader(
                 ThemedTray { actions() }
             }
             Row(
-                Modifier.fillMaxWidth().bottomLine(Color(0xFFC5C2B2)).padding(horizontal = 8.dp, vertical = 6.dp),
+                Modifier.fillMaxWidth().bottomLine(MillenniumColors.toolbarLine).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -302,10 +302,10 @@ internal fun Modifier.calendarWell(theme: AppTheme, agenda: Boolean): Modifier =
     AppTheme.Glass ->
         if (agenda) padding(horizontal = 12.dp)
         else padding(start = 12.dp, end = 12.dp, bottom = 10.dp).glass(RoundedCornerShape(24.dp), alpha = 0.5f).padding(horizontal = 8.dp, vertical = 6.dp)
-    AppTheme.Millennium -> padding(start = 8.dp, end = 8.dp, bottom = 8.dp).background(Color.White).border(1.dp, MillenniumColors.frame).padding(1.dp)
+    AppTheme.Millennium -> padding(start = 8.dp, end = 8.dp, bottom = 8.dp).background(MillenniumColors.well).border(1.dp, MillenniumColors.frame).padding(1.dp)
     AppTheme.Classic ->
         padding(start = 4.dp, end = 4.dp, bottom = 4.dp).background(ClassicColors.face).bevel(Bevel.Raised).padding(8.dp)
-            .background(Color.White).bevel(Bevel.Field).padding(2.dp)
+            .background(ClassicColors.well).bevel(Bevel.Field).padding(2.dp)
 }
 
 // --- The agenda ----------------------------------------------------------------------------------
@@ -325,7 +325,7 @@ internal fun Modifier.agendaGroup(theme: AppTheme, part: GroupPart): Modifier {
         GroupPart.Middle -> RoundedCornerShape(0.dp)
         GroupPart.Bottom -> RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
     }
-    return background(Color.White.copy(alpha = 0.5f), shape).padding(horizontal = 16.dp)
+    return background(GlassColors.sheet(0.5f), shape).padding(horizontal = 16.dp)
 }
 
 /** The line a day starts with in the agenda: its date, today's set apart, as each design has it. */
@@ -370,13 +370,13 @@ internal fun ThemedAgendaDayHeader(text: String, isToday: Boolean, overdue: Bool
                 fontWeight = FontWeight.Bold,
                 color = if (overdue) colors.error else MillenniumColors.paneTitle,
             )
-            Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(Color(0xFF8AA4DC), Color.Transparent))))
+            Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(MillenniumColors.dayRule, Color.Transparent))))
         }
         AppTheme.Classic -> Text(
             if (isToday) "$text (${todayWord.lowercase()})" else text,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = if (isToday) Color.White else if (overdue) colors.error else Color.Black,
+            color = if (isToday) Color.White else if (overdue) colors.error else ClassicColors.ink,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (isToday) Modifier.background(ClassicColors.accent) else Modifier.background(ClassicColors.face).bevel(Bevel.ThinRaised))
@@ -446,7 +446,7 @@ internal fun ThemedAgendaRow(
         }
 
         AppTheme.Glass -> Row(
-            row.agendaGroup(theme, if (last) GroupPart.Bottom else GroupPart.Middle).topLine(Color(0x121C1C1E)).padding(top = 10.dp, bottom = if (last) 16.dp else 10.dp),
+            row.agendaGroup(theme, if (last) GroupPart.Bottom else GroupPart.Middle).topLine(GlassColors.hairline).padding(top = 10.dp, bottom = if (last) 16.dp else 10.dp),
         ) {
             Menu()
             WhenColumn(time, status, 76.dp, TextStyle(fontSize = 12.sp, color = colors.onSurfaceVariant), TextStyle(fontSize = 12.sp, color = colors.error, fontWeight = FontWeight.SemiBold), warning)
@@ -485,12 +485,12 @@ internal fun ThemedAgendaRow(
         AppTheme.Millennium -> Row(
             row
                 .padding(horizontal = 9.dp)
-                .then(if (warning) Modifier.background(Color(0xFFFFF4E5)) else Modifier)
-                .bottomLine(Color(0xFFF0EFE6))
+                .then(if (warning) Modifier.background(MillenniumColors.wellWarned) else Modifier)
+                .bottomLine(MillenniumColors.rowLine)
                 .padding(4.dp),
         ) {
             Menu()
-            WhenColumn(time, status, 78.dp, TextStyle(fontSize = 11.sp, color = Color(0xFF444444)), TextStyle(fontSize = 11.sp, color = Color(0xFFB00000), fontWeight = FontWeight.Bold), warning)
+            WhenColumn(time, status, 78.dp, TextStyle(fontSize = 11.sp, color = MillenniumColors.inkMuted), TextStyle(fontSize = 11.sp, color = MillenniumColors.warning, fontWeight = FontWeight.Bold), warning)
             Spacer(Modifier.width(8.dp))
             FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(occurrence.headline(keywordColor = keywordColor, onKeyword = onKeyword).boldKeyword(entry.todo), fontSize = 12.sp, lineHeight = 17.4.sp)
@@ -504,8 +504,8 @@ internal fun ThemedAgendaRow(
             Menu()
             WhenColumn(
                 time, status, 78.dp,
-                TextStyle(fontSize = 11.sp, color = Color.Black, fontFamily = FontFamily.Monospace),
-                TextStyle(fontSize = 11.sp, color = Color(0xFFA00000), fontWeight = FontWeight.Bold),
+                TextStyle(fontSize = 11.sp, color = ClassicColors.ink, fontFamily = FontFamily.Monospace),
+                TextStyle(fontSize = 11.sp, color = colors.error, fontWeight = FontWeight.Bold),
                 warning,
             )
             Spacer(Modifier.width(8.dp))
@@ -613,33 +613,52 @@ internal class ChipPaint(
 internal fun themedChipPaint(occurrence: AgendaOccurrence, keywordColor: Color?): ChipPaint? {
     val deadline = occurrence.entry.kind == AgendaKind.Deadline
     val range = occurrence.span != com.korgnote.common.org.agenda.DaySpan.Single
+    val colors = MaterialTheme.colorScheme
+    val dark = OrgColors.dark
     return when (LocalAppTheme.current) {
         AppTheme.Standard -> null
-        AppTheme.Terminal -> when {
-            deadline -> ChipPaint(Color(0x29FF7B72), Color(0xFFFF7B72))
-            range -> ChipPaint(Color(0x29D2A8FF), Color(0xFFD2A8FF))
-            keywordColor != null -> ChipPaint(keywordColor.copy(alpha = 0.16f), keywordColor)
-            else -> ChipPaint(Color(0x17CFD8CC), Color(0xFFCFD8CC))
+        // A tint of the text's own colour; fainter on paper, where the text is the darker of the two.
+        AppTheme.Terminal -> (if (dark) 0.16f else 0.1f).let { tint ->
+            when {
+                deadline -> ChipPaint(colors.error.copy(alpha = tint), colors.error)
+                range -> ChipPaint(colors.tertiary.copy(alpha = tint), colors.tertiary)
+                keywordColor != null -> ChipPaint(keywordColor.copy(alpha = tint), keywordColor)
+                else -> ChipPaint(colors.onSurface.copy(alpha = tint * 0.6f), colors.onSurface)
+            }
         }
         AppTheme.Glass -> when {
-            deadline -> ChipPaint(Color(0x26C0261B), Color(0xFFA01D14), bold = true, corner = 5.dp)
-            range -> ChipPaint(Color(0x2E7850D2), Color(0xFF4B2A9A), corner = 5.dp)
-            keywordColor != null -> ChipPaint(keywordColor.copy(alpha = 0.16f), keywordColor.mixed(Color.Black, 0.35f), corner = 5.dp)
-            else -> ChipPaint(Color(0xBFFFFFFF), Color(0xFF1C1C1E), corner = 5.dp)
+            deadline ->
+                if (dark) ChipPaint(Color(0x2EFF6E62), Color(0xFFFFBAB3), bold = true, corner = 5.dp)
+                else ChipPaint(Color(0x26C0261B), Color(0xFFA01D14), bold = true, corner = 5.dp)
+            range ->
+                if (dark) ChipPaint(Color(0x38A587FF), Color(0xFFE0D2FF), corner = 5.dp)
+                else ChipPaint(Color(0x2E7850D2), Color(0xFF4B2A9A), corner = 5.dp)
+            keywordColor != null ->
+                if (dark) ChipPaint(keywordColor.copy(alpha = 0.2f), keywordColor.mixed(Color.White, 0.35f), corner = 5.dp)
+                else ChipPaint(keywordColor.copy(alpha = 0.16f), keywordColor.mixed(Color.Black, 0.35f), corner = 5.dp)
+            else -> ChipPaint(if (dark) Color(0x24FFFFFF) else Color(0xBFFFFFFF), colors.onSurface, corner = 5.dp)
         }
+        // A pastel of the colour by day; by night the colour sunk into the well, under a light text.
         AppTheme.Millennium -> when {
-            deadline -> ChipPaint(Color(0xFFFFD9D6), Color(0xFFA30000), bold = true, outline = Color(0xFFE08A84), corner = 2.dp)
+            deadline ->
+                if (dark) ChipPaint(Color(0xFF55201C), Color(0xFFFF9A90), bold = true, outline = Color(0xFF99423C), corner = 2.dp)
+                else ChipPaint(Color(0xFFFFD9D6), Color(0xFFA30000), bold = true, outline = Color(0xFFE08A84), corner = 2.dp)
             range -> ChipPaint(MillenniumColors.selection, Color.White, corner = 2.dp)
-            keywordColor != null -> ChipPaint(
-                keywordColor.mixed(Color.White, 0.72f), keywordColor.mixed(Color.Black, 0.5f), outline = keywordColor.mixed(Color.White, 0.3f), corner = 2.dp,
-            )
-            else -> ChipPaint(Color(0xFFECE9D8), Color(0xFF222222), outline = Color(0xFFC5C2B2), corner = 2.dp)
+            keywordColor != null ->
+                if (dark) ChipPaint(
+                    keywordColor.mixed(MillenniumColors.well, 0.72f), keywordColor.mixed(Color.White, 0.4f), outline = keywordColor.mixed(MillenniumColors.well, 0.4f), corner = 2.dp,
+                ) else ChipPaint(
+                    keywordColor.mixed(Color.White, 0.72f), keywordColor.mixed(Color.Black, 0.5f), outline = keywordColor.mixed(Color.White, 0.3f), corner = 2.dp,
+                )
+            else ->
+                if (dark) ChipPaint(Color(0xFF3A3934), Color(0xFFE2DFD4), outline = MillenniumColors.toolbarLine, corner = 2.dp)
+                else ChipPaint(Color(0xFFECE9D8), Color(0xFF222222), outline = MillenniumColors.toolbarLine, corner = 2.dp)
         }
         AppTheme.Classic -> when {
-            deadline -> ChipPaint(Color(0xFFFFFFE1), Color(0xFFA00000), bold = true, outline = Color.Black)
+            deadline -> ChipPaint(ClassicColors.noteBackground, colors.error, bold = true, outline = ClassicColors.noteLine)
             range -> ChipPaint(Color(0xFF008080), Color.White)
             keywordColor != null -> ChipPaint(keywordColor.mixed(Color.Black, 0.45f), Color.White)
-            else -> ChipPaint(ClassicColors.face, Color.Black)
+            else -> ChipPaint(ClassicColors.face, ClassicColors.ink)
         }
     }
 }
@@ -664,9 +683,9 @@ internal fun Modifier.monthCell(theme: AppTheme, isToday: Boolean, inMonth: Bool
         drawLine(outline, Offset(size.width, 0f), Offset(size.width, size.height), 1.dp.toPx(), pathEffect = dash)
         drawLine(outline, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx(), pathEffect = dash)
     }
-    AppTheme.Glass -> topLine(Color(0x121C1C1E))
-    AppTheme.Millennium -> background(if (isToday) Color(0xFFFFF4E0) else if (inMonth) Color.White else Color(0xFFF4F3EC)).gridLines(Color(0xFFE3E1D3))
-    AppTheme.Classic -> background(if (inMonth) Color.White else Color(0xFFECECEC)).gridLines(ClassicColors.face)
+    AppTheme.Glass -> topLine(GlassColors.hairline)
+    AppTheme.Millennium -> background(if (isToday) MillenniumColors.wellToday else if (inMonth) MillenniumColors.well else MillenniumColors.wellDim).gridLines(MillenniumColors.gridLine)
+    AppTheme.Classic -> background(if (inMonth) ClassicColors.well else ClassicColors.wellDim).gridLines(ClassicColors.face)
 }
 
 /** A line down the end and along the bottom: a cell of a grid. */
@@ -686,20 +705,20 @@ internal fun ThemedWeekdayHeader(name: String, modifier: Modifier = Modifier) {
         AppTheme.Millennium -> Text(
             name,
             fontSize = 11.sp,
-            color = Color.Black,
+            color = MillenniumColors.ink,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = modifier
-                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFEBEADB))))
+                .background(MillenniumColors.columnHeader)
                 .drawBehind {
-                    drawLine(Color(0xFFD0D0BF), Offset(size.width - 0.5.dp.toPx(), 0f), Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx())
-                    drawLine(Color(0xFFD6D2C2), Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), 2.dp.toPx())
+                    drawLine(MillenniumColors.columnLine, Offset(size.width - 0.5.dp.toPx(), 0f), Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx())
+                    drawLine(MillenniumColors.rule, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), 2.dp.toPx())
                 }
                 .padding(vertical = 3.dp),
         )
         AppTheme.Classic -> Text(
             name,
             fontSize = 11.sp,
-            color = Color.Black,
+            color = ClassicColors.ink,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = modifier.background(ClassicColors.face).bevel(Bevel.ThinRaised).padding(vertical = 2.dp),
         )
@@ -713,11 +732,11 @@ internal fun ThemedWeekDayCell(text: String, isToday: Boolean, modifier: Modifie
     val theme = LocalAppTheme.current
     val frame = when {
         theme == AppTheme.Terminal -> if (isToday) Modifier.background(colors.primary) else Modifier
-        theme == AppTheme.Millennium && isToday -> Modifier.background(MillenniumColors.selection).bottomLine(Color(0xFFD6D2C2))
+        theme == AppTheme.Millennium && isToday -> Modifier.background(MillenniumColors.selection).bottomLine(MillenniumColors.rule)
         theme == AppTheme.Millennium -> Modifier
-            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFEBEADB))))
-            .drawBehind { drawLine(Color(0xFFD0D0BF), Offset(size.width - 0.5.dp.toPx(), 0f), Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx()) }
-            .bottomLine(Color(0xFFD6D2C2))
+            .background(MillenniumColors.columnHeader)
+            .drawBehind { drawLine(MillenniumColors.columnLine, Offset(size.width - 0.5.dp.toPx(), 0f), Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx()) }
+            .bottomLine(MillenniumColors.rule)
         isToday -> Modifier.background(ClassicColors.accent)
         else -> Modifier.background(ClassicColors.face).bevel(Bevel.ThinRaised)
     }
@@ -729,7 +748,8 @@ internal fun ThemedWeekDayCell(text: String, isToday: Boolean, modifier: Modifie
         color = when {
             theme == AppTheme.Terminal -> if (isToday) colors.onPrimary else colors.onSurfaceVariant
             isToday -> Color.White
-            else -> Color.Black
+            theme == AppTheme.Millennium -> MillenniumColors.ink
+            else -> ClassicColors.ink
         },
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         modifier = modifier.then(frame).padding(vertical = 4.dp),

@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
@@ -40,7 +39,7 @@ fun ThemedDropdownMenu(
             expanded, onDismissRequest, modifier,
             shape = RoundedCornerShape(20.dp),
             // Nearly opaque: there is nothing here to blur what is behind, and a menu has to read.
-            containerColor = Color.White.copy(alpha = 0.94f),
+            containerColor = GlassColors.menu,
             tonalElevation = 0.dp,
             shadowElevation = 12.dp,
             border = BorderStroke(1.dp, GlassColors.edge),
@@ -49,10 +48,10 @@ fun ThemedDropdownMenu(
         AppTheme.Millennium -> DropdownMenu(
             expanded, onDismissRequest, modifier,
             shape = RoundedCornerShape(0.dp),
-            containerColor = Color.White,
+            containerColor = MillenniumColors.well,
             tonalElevation = 0.dp,
             shadowElevation = 4.dp,
-            border = BorderStroke(1.dp, Color(0xFFACA899)),
+            border = BorderStroke(1.dp, MillenniumColors.menuEdge),
             content = content,
         )
         AppTheme.Classic -> DropdownMenu(
@@ -90,7 +89,8 @@ fun ThemedDropdownMenuItem(
             // The prompt's green for what an item is marked with; its words in the text's colour.
             AppTheme.Terminal -> MenuDefaults.itemColors(textColor = colors.onSurface, leadingIconColor = colors.primary, trailingIconColor = colors.primary)
             AppTheme.Glass -> MenuDefaults.itemColors(textColor = colors.onSurface, leadingIconColor = colors.primary, trailingIconColor = colors.onSurfaceVariant)
-            AppTheme.Millennium, AppTheme.Classic -> MenuDefaults.itemColors(textColor = Color.Black, leadingIconColor = Color.Black, trailingIconColor = Color.Black)
+            AppTheme.Millennium -> MillenniumColors.ink.let { MenuDefaults.itemColors(textColor = it, leadingIconColor = it, trailingIconColor = it) }
+            AppTheme.Classic -> ClassicColors.ink.let { MenuDefaults.itemColors(textColor = it, leadingIconColor = it, trailingIconColor = it) }
         },
     )
 }

@@ -106,6 +106,8 @@ fun ThemedDrawerSheet(
                 modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars).padding(8.dp).width(DRAWER_WIDTH),
                 drawerShape = shape,
                 drawerContainerColor = Color.Transparent,
+                // Said, as nothing can be told from a container that is not there: the text was black on any ground.
+                drawerContentColor = colors.onSurface,
                 drawerTonalElevation = 0.dp,
                 windowInsets = WindowInsets(0, 0, 0, 0),
             ) {
@@ -113,7 +115,7 @@ fun ThemedDrawerSheet(
                     Modifier
                         .fillMaxSize()
                         .themeBackdrop(AppTheme.Glass)
-                        .background(Color.White.copy(alpha = 0.5f))
+                        .background(GlassColors.sheet(0.5f))
                         .border(1.dp, GlassColors.edge, shape)
                         .padding(horizontal = 8.dp, vertical = 12.dp),
                 ) {
@@ -128,6 +130,8 @@ fun ThemedDrawerSheet(
             modifier = Modifier.width(DRAWER_WIDTH),
             drawerShape = RectangleShape,
             drawerContainerColor = Color.Transparent,
+            // Said, as nothing can be told from a container that is not there: the text was black on any ground.
+            drawerContentColor = colors.onSurface,
             drawerTonalElevation = 0.dp,
             windowInsets = WindowInsets(0, 0, 0, 0),
         ) {
@@ -148,8 +152,8 @@ fun ThemedDrawerSheet(
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                        .background(Color.White)
-                        .border(1.dp, Color.White, RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)),
+                        .background(MillenniumColors.well)
+                        .border(1.dp, MillenniumColors.bandStart, RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)),
                 ) {
                     Text(
                         title,
@@ -251,7 +255,7 @@ fun DrawerDivider(modifier: Modifier = Modifier) {
     when (LocalAppTheme.current) {
         AppTheme.Standard -> HorizontalDivider(modifier)
         AppTheme.Terminal -> HorizontalDivider(modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        AppTheme.Glass -> HorizontalDivider(modifier.padding(vertical = 4.dp), color = Color.White)
+        AppTheme.Glass -> HorizontalDivider(modifier.padding(vertical = 4.dp), color = GlassColors.divider)
         AppTheme.Millennium -> HorizontalDivider(modifier.padding(vertical = 4.dp), color = MillenniumColors.paneEdge)
         // Etched into the face: a dark line over a light one.
         AppTheme.Classic -> Column(modifier.padding(vertical = 4.dp)) {
@@ -264,7 +268,7 @@ fun DrawerDivider(modifier: Modifier = Modifier) {
 /** The well a list of the panel's sits in, where the theme's windows have one: white, sunk into the grey face. */
 @Composable
 fun Modifier.drawerWell(): Modifier =
-    if (LocalAppTheme.current == AppTheme.Classic) background(Color.White).bevel(Bevel.Field).padding(3.dp) else this
+    if (LocalAppTheme.current == AppTheme.Classic) background(ClassicColors.well).bevel(Bevel.Field).padding(3.dp) else this
 
 /** A row of the panel's, as far as its shape goes: glass rounds what is pressed. */
 @Composable
@@ -330,12 +334,12 @@ fun DrawerMarkIcon(mark: DrawerMark, contentDescription: String?) {
             AppTheme.Millennium -> when {
                 folder -> DESKTOP_FOLDER
                 mark == DrawerMark.Pin -> MillenniumColors.accent
-                else -> MillenniumColors.selection
+                else -> MillenniumColors.mark
             }
             AppTheme.Classic -> when {
                 folder -> DESKTOP_FOLDER.mixed(Color.Black, 0.12f)
-                mark == DrawerMark.Note -> ClassicColors.shadow
-                else -> ClassicColors.accent
+                mark == DrawerMark.Note -> ClassicColors.line
+                else -> ClassicColors.mark
             }
         }
     }
@@ -355,14 +359,14 @@ private fun TreeBox(open: Boolean) {
     Box(
         Modifier
             .size(11.dp)
-            .background(Color.White)
-            .border(1.dp, ClassicColors.shadow)
+            .background(ClassicColors.well)
+            .border(1.dp, ClassicColors.line)
             .drawWithContent {
                 val px = 1.dp.toPx()
                 val arm = 2.5.dp.toPx()
                 val centre = Offset(size.width / 2, size.height / 2)
-                drawLine(Color.Black, centre.copy(x = centre.x - arm), centre.copy(x = centre.x + arm), px)
-                if (!open) drawLine(Color.Black, centre.copy(y = centre.y - arm), centre.copy(y = centre.y + arm), px)
+                drawLine(ClassicColors.ink, centre.copy(x = centre.x - arm), centre.copy(x = centre.x + arm), px)
+                if (!open) drawLine(ClassicColors.ink, centre.copy(y = centre.y - arm), centre.copy(y = centre.y + arm), px)
             },
     )
 }

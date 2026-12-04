@@ -25,7 +25,7 @@ actual fun HideStatusBar(hidden: Boolean) {
 }
 
 @Composable
-actual fun SystemBarIcons(lightStatusIcons: Boolean, lightNavigationIcons: Boolean, fixedDark: Boolean?) {
+actual fun SystemBarIcons(lightStatusIcons: Boolean, lightNavigationIcons: Boolean, windowDark: Boolean?) {
     val view = LocalView.current
     // Set again whenever the theme changes; edge to edge, the bars are drawn over the app.
     SideEffect {

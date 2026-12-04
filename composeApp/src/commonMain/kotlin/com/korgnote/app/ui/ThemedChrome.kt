@@ -110,93 +110,241 @@ internal fun Color.mixed(other: Color, fraction: Float): Color = Color(
 )
 
 /*
- * Each theme's own colours, beyond Material's roles. Every one has an accent, and the accent may be
- * the wallpaper's (Settings, Android 12 and on): [KorgNoteTheme] sets it here before anything is
- * drawn, and composes the content afresh when it changes, as for [OrgColors]. Null is the design's.
+ * Each theme's own colours, beyond Material's roles, light or dark as the theme is ([OrgColors.dark],
+ * which [KorgNoteTheme] sets before anything is drawn). Every one has an accent, and the accent may
+ * be the wallpaper's (Settings, Android 12 and on): [KorgNoteTheme] sets it here too, and composes
+ * the content afresh when either changes. Null is the design's.
  */
 
-/** The 90s palette: a grey face, lit from the top left, and one colour for title bars and what is chosen. */
+/** This in the light mode, [night] in the dark one. */
+private infix fun Color.or(night: Color): Color = if (OrgColors.dark) night else this
+
+/**
+ * The 90s palette: a grey face, lit from the top left, and one colour for title bars and what is
+ * chosen. Dark, the face is charcoal and the wells near black, as the darker colour schemes of the
+ * time had them; the light still comes from the top left.
+ */
 internal object ClassicColors {
-    val face = Color(0xFFC0C0C0)
-    val light = Color.White
-    val highlight = Color(0xFFDFDFDF)
-    val shadow = Color(0xFF808080)
-    val dark = Color(0xFF0A0A0A)
+    val face: Color get() = Color(0xFFC0C0C0) or Color(0xFF3C3C3C)
+    val light: Color get() = Color.White or Color(0xFF787878)
+    val highlight: Color get() = Color(0xFFDFDFDF) or Color(0xFF565656)
+    val shadow: Color get() = Color(0xFF808080) or Color(0xFF1E1E1E)
+    val dark: Color get() = Color(0xFF0A0A0A) or Color.Black
+
+    /** Where content is read: a list, a field, a note. */
+    val well: Color get() = Color.White or Color(0xFF121212)
+
+    /** A well's days of another month. */
+    val wellDim: Color get() = Color(0xFFECECEC) or Color(0xFF1F1F1F)
+
+    /** Text and marks, on the face and in a well alike; [inkMuted] for what is said in passing. */
+    val ink: Color get() = Color.Black or Color(0xFFE4E4E4)
+    val inkMuted: Color get() = Color(0xFF404040) or Color(0xFFB4B4B4)
+
+    /** A line drawn in a well, where the bevel's shadow would not show: a rule, a box's edge. */
+    val line: Color get() = Color(0xFF808080) or Color(0xFF6A6A6A)
 
     /** The wallpaper's accent, or null for the design's navy. */
     var wallpaper: Color? = null
 
-    /** Title bars' dark end, and what is chosen: navy, or the wallpaper's accent as dark. */
-    val accent: Color get() = wallpaper?.mixed(Color.Black, 0.3f) ?: Color(0xFF000080)
-    val titleBar: Brush get() = Brush.horizontalGradient(listOf(accent, wallpaper?.mixed(Color.White, 0.2f) ?: Color(0xFF1084D0)))
+    /** Title bars' dark end, and what is chosen, under white: navy, or the wallpaper's accent as dark. */
+    val accent: Color get() = wallpaper?.mixed(Color.Black, 0.3f) ?: (Color(0xFF000080) or Color(0xFF1A2BB0))
+
+    /** The accent as a mark in a well: itself on white, lightened on near black. */
+    val mark: Color get() = accent or accent.mixed(Color.White, 0.55f)
+    val titleBar: Brush
+        get() = Brush.horizontalGradient(
+            listOf(wallpaper?.mixed(Color.Black, 0.3f) ?: Color(0xFF000080), wallpaper?.mixed(Color.White, 0.2f) ?: Color(0xFF1084D0)),
+        )
+
+    /** A day's entry that is a deadline: the yellow of a tooltip, its text and the line around it. */
+    val noteBackground: Color get() = Color(0xFFFFFFE1) or Color(0xFF3A3612)
+    val noteLine: Color get() = Color.Black or Color(0xFFC9C08A)
 }
 
-/** The palette of desktops around 2000: bars in the accent — blue, or the wallpaper's — beige windows, an orange mark. */
+/**
+ * The palette of desktops around 2000: bars in the accent — blue, or the wallpaper's — beige windows,
+ * an orange mark. Dark, the bars are the same blue by night, the beige a dark taupe and the wells
+ * near black.
+ */
 internal object MillenniumColors {
     /** The wallpaper's accent, or null for the design's blues. */
     var wallpaper: Color? = null
 
+    /** The wallpaper's accent as the bars take it: deeper at night. */
+    private val bar: Color? get() = wallpaper?.let { it or it.mixed(Color.Black, 0.3f) }
+
     val titleBar: Brush
-        get() = wallpaper?.let { base ->
+        get() = bar?.let { base ->
             Brush.verticalGradient(
                 0f to base.mixed(Color.White, 0.4f), 0.08f to base, 0.4f to base.mixed(Color.Black, 0.04f),
                 0.88f to base.mixed(Color.White, 0.1f), 0.95f to base, 1f to base.mixed(Color.Black, 0.25f),
             )
-        } ?: Brush.verticalGradient(
-            0f to Color(0xFF0997FF), 0.08f to Color(0xFF0053EE), 0.4f to Color(0xFF0050EE),
-            0.88f to Color(0xFF0066FF), 0.95f to Color(0xFF005BFF), 1f to Color(0xFF003DD7),
-        )
+        } ?: if (OrgColors.dark) {
+            Brush.verticalGradient(
+                0f to Color(0xFF3D7FE0), 0.08f to Color(0xFF0C3FB0), 0.4f to Color(0xFF0A379E),
+                0.88f to Color(0xFF0E47BD), 0.95f to Color(0xFF0C3FAE), 1f to Color(0xFF061F66),
+            )
+        } else {
+            Brush.verticalGradient(
+                0f to Color(0xFF0997FF), 0.08f to Color(0xFF0053EE), 0.4f to Color(0xFF0050EE),
+                0.88f to Color(0xFF0066FF), 0.95f to Color(0xFF005BFF), 1f to Color(0xFF003DD7),
+            )
+        }
+    private val taskbarFace: Color get() = Color(0xFF245EDB) or Color(0xFF163C94)
+    private val taskbarLight: Color get() = Color(0xFF3F8CF3) or Color(0xFF2C63C4)
+    private val taskbarDark: Color get() = Color(0xFF1941A5) or Color(0xFF0C2462)
     val taskbar: Brush
-        get() = wallpaper?.let { base ->
+        get() = bar?.let { base ->
             Brush.verticalGradient(0f to base, 0.09f to base.mixed(Color.White, 0.3f), 0.18f to base, 0.92f to base, 1f to base.mixed(Color.Black, 0.3f))
-        } ?: Brush.verticalGradient(
-            0f to Color(0xFF245EDB), 0.09f to Color(0xFF3F8CF3), 0.18f to Color(0xFF245EDB),
-            0.92f to Color(0xFF245EDB), 1f to Color(0xFF1941A5),
-        )
+        } ?: Brush.verticalGradient(0f to taskbarFace, 0.09f to taskbarLight, 0.18f to taskbarFace, 0.92f to taskbarFace, 1f to taskbarDark)
 
     /** The taskbar on its side, for a wide window's rail. */
     val rail: Brush
-        get() = wallpaper?.let { base -> Brush.horizontalGradient(listOf(base, base.mixed(Color.White, 0.3f), base.mixed(Color.Black, 0.3f))) }
-            ?: Brush.horizontalGradient(listOf(Color(0xFF245EDB), Color(0xFF3F8CF3), Color(0xFF1941A5)))
-    val button = Brush.verticalGradient(0f to Color.White, 0.85f to Color(0xFFECEBE6), 1f to Color(0xFFD6D0C5))
+        get() = bar?.let { base -> Brush.horizontalGradient(listOf(base, base.mixed(Color.White, 0.3f), base.mixed(Color.Black, 0.3f))) }
+            ?: Brush.horizontalGradient(listOf(taskbarFace, taskbarLight, taskbarDark))
+    val button: Brush
+        get() = if (OrgColors.dark) Brush.verticalGradient(0f to Color(0xFF57554E), 0.85f to Color(0xFF403F39), 1f to Color(0xFF2C2B27))
+        else Brush.verticalGradient(0f to Color.White, 0.85f to Color(0xFFECEBE6), 1f to Color(0xFFD6D0C5))
 
     /** A button held down: shaded, darkest at the top, where the lit one is brightest. */
-    val buttonPressed = Brush.verticalGradient(0f to Color(0xFFCDCAC3), 0.15f to Color(0xFFDDDAD2), 0.85f to Color(0xFFE3E2DA), 1f to Color(0xFFEAE8E1))
-    val tab = Brush.verticalGradient(listOf(Color.White, Color(0xFFECEBE6)))
-    val buttonBorder = Color(0xFF003C74)
-    val frame = Color(0xFF919B9C)
+    val buttonPressed: Brush
+        get() = if (OrgColors.dark) Brush.verticalGradient(0f to Color(0xFF242320), 0.15f to Color(0xFF2E2D29), 0.85f to Color(0xFF363530), 1f to Color(0xFF3D3C36))
+        else Brush.verticalGradient(0f to Color(0xFFCDCAC3), 0.15f to Color(0xFFDDDAD2), 0.85f to Color(0xFFE3E2DA), 1f to Color(0xFFEAE8E1))
+    val tab: Brush get() = Brush.verticalGradient(listOf(Color.White or Color(0xFF4A4943), Color(0xFFECEBE6) or Color(0xFF36352F)))
+    val buttonBorder: Color get() = Color(0xFF003C74) or Color(0xFF0B1626)
+    val frame: Color get() = Color(0xFF919B9C) or Color(0xFF5B6263)
     val accent = Color(0xFFE68B2C)
     val focus = Color(0xFFF8B335)
-    val task: Color get() = wallpaper?.mixed(Color.White, 0.12f) ?: Color(0xFF2F6FE0)
-    val taskPressed: Color get() = wallpaper?.mixed(Color.Black, 0.22f) ?: Color(0xFF1E52B7)
-    val taskLight: Color get() = wallpaper?.mixed(Color.White, 0.45f) ?: Color(0xFF7AA9F8)
-    val taskDark: Color get() = wallpaper?.mixed(Color.Black, 0.3f) ?: Color(0xFF1A4BB5)
+    val task: Color get() = bar?.mixed(Color.White, 0.12f) ?: (Color(0xFF2F6FE0) or Color(0xFF1C48A6))
+    val taskPressed: Color get() = bar?.mixed(Color.Black, 0.22f) ?: (Color(0xFF1E52B7) or Color(0xFF0F2A66))
+    val taskLight: Color get() = bar?.mixed(Color.White, 0.45f) ?: (Color(0xFF7AA9F8) or Color(0xFF4878CC))
+    val taskDark: Color get() = bar?.mixed(Color.Black, 0.3f) ?: (Color(0xFF1A4BB5) or Color(0xFF0C2466))
 
-    /** What is chosen: today in a calendar, a range's bar. */
-    val selection: Color get() = wallpaper ?: Color(0xFF316AC5)
+    /** What is chosen, under white: today in a calendar, a range's bar. */
+    val selection: Color get() = wallpaper ?: (Color(0xFF316AC5) or Color(0xFF2B5FC2))
 
-    /** A task pane: the far end of its band and its edge, its body, and its title. */
-    val paneEdge: Color get() = wallpaper?.mixed(Color.White, 0.72f) ?: Color(0xFFC6D3F7)
-    val paneBody: Color get() = wallpaper?.mixed(Color.White, 0.8f) ?: Color(0xFFD6DFF7)
-    val paneHeader: Brush get() = Brush.horizontalGradient(listOf(Color.White, paneEdge))
-    val paneTitle: Color get() = wallpaper?.mixed(Color.Black, 0.25f) ?: Color(0xFF1A4AA8)
+    /** The accent as a mark in a well: itself on white, lightened on near black. */
+    val mark: Color get() = selection or selection.mixed(Color.White, 0.5f)
+
+    /** A window's face, where its buttons sit. */
+    val face: Color get() = Color(0xFFECEBE6) or Color(0xFF2E2D29)
+
+    /** Where content is read: a list, a field, a note's first pane. */
+    val well: Color get() = Color.White or Color(0xFF1B1C20)
+
+    /** A calendar's days of another month, and today. */
+    val wellDim: Color get() = Color(0xFFF4F3EC) or Color(0xFF141518)
+    val wellToday: Color get() = Color(0xFFFFF4E0) or Color(0xFF3A2F1A)
+
+    /** The row of a deadline's warning, and the words of the warning. */
+    val wellWarned: Color get() = Color(0xFFFFF4E5) or Color(0xFF33261A)
+    val warning: Color get() = Color(0xFFB00000) or Color(0xFFFF8A80)
+
+    /** Text and marks; [inkMuted] for what is said in passing. */
+    val ink: Color get() = Color.Black or Color(0xFFECE9DF)
+    val inkMuted: Color get() = Color(0xFF444444) or Color(0xFFBDB9AD)
+
+    /** The edge of a field or a list, and of a check box; the tick in one. */
+    val fieldEdge: Color get() = Color(0xFF7F9DB9) or Color(0xFF4D6785)
+    val checkEdge: Color get() = Color(0xFF1D5281) or Color(0xFF5B86B8)
+    val check: Color get() = Color(0xFF21A121) or Color(0xFF4CC94C)
+
+    /** A list's column headers: their face, the line between two and the rule under them. */
+    val columnHeader: Brush get() = Brush.verticalGradient(listOf(Color.White or Color(0xFF45443E), Color(0xFFEBEADB) or Color(0xFF33322D)))
+    val columnLine: Color get() = Color(0xFFD0D0BF) or Color(0xFF48473F)
+    val rule: Color get() = Color(0xFFD6D2C2) or Color(0xFF504F47)
+
+    /** Lines: under a toolbar, between a list's rows, between a calendar's cells, around a menu. */
+    val toolbarLine: Color get() = Color(0xFFC5C2B2) or Color(0xFF4A4941)
+    val rowLine: Color get() = Color(0xFFF0EFE6) or Color(0xFF2A2A26)
+    val gridLine: Color get() = Color(0xFFE3E1D3) or Color(0xFF34332E)
+    val menuEdge: Color get() = Color(0xFFACA899) or Color(0xFF5B6263)
+
+    /** The notification area's well, in a title bar. */
+    val tray: Color get() = Color(0xFFE8F0FF) or Color(0xFF1B2540)
+
+    /** The shadow a title bar's words cast. */
+    val titleShadow: Color get() = Color(0xFF0A246A) or Color(0xFF03103A)
+
+    /** A task pane: its edge, its body, and its title. */
+    val paneEdge: Color
+        get() = wallpaper?.let { it.mixed(Color.White, 0.72f) or it.mixed(Color(0xFF1B1C20), 0.6f) } ?: (Color(0xFFC6D3F7) or Color(0xFF3A4668))
+    val paneBody: Color
+        get() = wallpaper?.let { it.mixed(Color.White, 0.8f) or it.mixed(Color(0xFF1B1C20), 0.8f) } ?: (Color(0xFFD6DFF7) or Color(0xFF222B44))
+    val paneTitle: Color
+        get() = wallpaper?.let { it.mixed(Color.Black, 0.25f) or it.mixed(Color.White, 0.65f) } ?: (Color(0xFF1A4AA8) or Color(0xFFB3CCFF))
+
+    /** A pane's band of colour, from its start to its end: out of white by day, into the body by night. */
+    val bandStart: Color get() = Color.White or paneEdge
+    val bandEnd: Color get() = paneEdge or paneBody
+    val paneHeader: Brush get() = Brush.horizontalGradient(listOf(bandStart, bandEnd))
+
+    /** The rule a day of the agenda is headed with, fading out. */
+    val dayRule: Color get() = Color(0xFF8AA4DC) or Color(0xFF4A66A8)
 
     /** The desktop a note's panes lie on. */
     val desktop: Brush
         get() = Brush.verticalGradient(
-            listOf(wallpaper?.mixed(Color.White, 0.4f) ?: Color(0xFF7BA2E7), wallpaper?.mixed(Color.White, 0.22f) ?: Color(0xFF6375D6)),
+            wallpaper?.let { listOf(it.mixed(Color.White, 0.4f) or it.mixed(Color.Black, 0.6f), it.mixed(Color.White, 0.22f) or it.mixed(Color.Black, 0.75f)) }
+                ?: listOf(Color(0xFF7BA2E7) or Color(0xFF1A2744), Color(0xFF6375D6) or Color(0xFF12182E)),
         )
 }
 
-/** Glass: white, partly see-through, edged with a brighter white, over glows of soft colour. */
+/**
+ * Glass: white, partly see-through, edged with a brighter white, over glows of soft colour. Dark, the
+ * panes are smoked, their edge a faint light, and the glows deep.
+ */
 internal object GlassColors {
-    val pane = Color.White.copy(alpha = 0.55f)
-    val edge = Color.White.copy(alpha = 0.8f)
+    /** A pane as see-through as [alpha] says by day; a little less by night, where it has to dim what is behind. */
+    fun sheet(alpha: Float): Color = Color.White.copy(alpha = alpha) or Color(0xFF282C3C).copy(alpha = (alpha + 0.05f).coerceAtMost(1f))
+    val pane: Color get() = sheet(0.55f)
+    val edge: Color get() = Color.White.copy(alpha = 0.8f) or Color.White.copy(alpha = 0.16f)
+
+    /** What everything floats over, under the glows. */
+    val backdrop: Color get() = Color(0xFFEEF1F8) or Color(0xFF0D0F17)
+
+    /** The pill behind the view chosen, in the row of views. */
+    val pill: Color get() = Color.White or Color.White.copy(alpha = 0.18f)
+
+    /** How strong the accent's tint is behind what is chosen. */
+    val chosenAlpha: Float get() = if (OrgColors.dark) 0.22f else 0.14f
+
+    /** Hairlines between rows, and the heavier rule under a table's head; the tint of a block that is not code. */
+    val hairline: Color get() = Color(0x121C1C1E) or Color.White.copy(alpha = 0.09f)
+    val rule: Color get() = Color(0x2E1C1C1E) or Color.White.copy(alpha = 0.24f)
+    val tint: Color get() = Color(0x0F1C1C1E) or Color.White.copy(alpha = 0.06f)
+
+    /** A line between a panel's parts. */
+    val divider: Color get() = Color.White or Color.White.copy(alpha = 0.12f)
+
+    /** A menu: nearly opaque, as there is nothing there to blur what is behind. */
+    val menu: Color get() = Color.White.copy(alpha = 0.94f) or Color(0xFF1E212D).copy(alpha = 0.96f)
+
+    /** A block of code: dark glass by day, darker by night. */
+    val code: Color get() = Color(0xD11C1C1E) or Color.Black.copy(alpha = 0.5f)
+
+    /** The wallpaper's glows, or null for the design's. */
+    var wallpaperGlows: List<Color>? = null
 
     /** The four glows of the backdrop — top left, right, bottom left, top right — the design's unless the wallpaper's. */
-    var glows: List<Color> = DESIGN_GLOWS
+    val glows: List<Color>
+        get() = wallpaperGlows ?: if (OrgColors.dark) {
+            listOf(Color(0xFF1B458A), Color(0xFF7A3B1F), Color(0xFF42298A), Color(0xFF115E50))
+        } else {
+            listOf(Color(0xFF9CC8FF), Color(0xFFFFBE98), Color(0xFFCDB2FF), Color(0xFF95E6CC))
+        }
+}
 
-    val DESIGN_GLOWS get() = listOf(Color(0xFF9CC8FF), Color(0xFFFFBE98), Color(0xFFCDB2FF), Color(0xFF95E6CC))
+/**
+ * The accent as a fill, and what is written on it: Material's pair, but for glass by night, which
+ * fills with its deep blue under white, as its design has it, where Material's is the light one
+ * under a dark ink.
+ */
+@Composable
+internal fun accentFill(): Pair<Color, Color> {
+    val colors = MaterialTheme.colorScheme
+    return if (LocalAppTheme.current == AppTheme.Glass && OrgColors.dark) colors.inversePrimary to Color.White else colors.primary to colors.onPrimary
 }
 
 /** How a 90s edge is lit: out of the screen, into it, or as the deeper well a field sits in. */
@@ -235,16 +383,16 @@ internal fun DrawScope.edges(inset: Float, width: Float, topLeft: Color, bottomR
     drawRect(bottomRight, Offset(inset + w - width, inset), Size(width, h))
 }
 
-/** A frosted pane: see-through white in [shape], with a bright edge. */
+/** A frosted pane: see-through white in [shape], with a bright edge; smoked, with a faint one, by night. */
 fun Modifier.glass(shape: Shape, alpha: Float = 0.55f): Modifier = this
     .clip(shape)
-    .background(Color.White.copy(alpha = alpha))
+    .background(GlassColors.sheet(alpha))
     .border(1.dp, GlassColors.edge, shape)
 
 /** What the whole screen is drawn on: for glass, soft colour for the panes to float over. */
 fun Modifier.themeBackdrop(theme: AppTheme): Modifier =
     if (theme != AppTheme.Glass) this else drawBehind {
-        drawRect(Color(0xFFEEF1F8))
+        drawRect(GlassColors.backdrop)
         val reach = max(size.width, size.height)
         fun glow(color: Color, x: Float, y: Float, radius: Float) = drawRect(
             Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), Offset(size.width * x, size.height * y), reach * radius),
@@ -268,8 +416,8 @@ fun Modifier.contentWell(theme: AppTheme, note: Boolean = false): Modifier = whe
     AppTheme.Glass -> if (note) this else padding(horizontal = 12.dp, vertical = 4.dp).glass(RoundedCornerShape(24.dp), alpha = 0.5f)
     AppTheme.Millennium ->
         if (note) background(MillenniumColors.desktop)
-        else padding(6.dp).background(Color.White).border(1.dp, MillenniumColors.frame)
-    AppTheme.Classic -> padding(4.dp).background(Color.White).bevel(Bevel.Field).padding(2.dp)
+        else padding(6.dp).background(MillenniumColors.well).border(1.dp, MillenniumColors.frame)
+    AppTheme.Classic -> padding(4.dp).background(ClassicColors.well).bevel(Bevel.Field).padding(2.dp)
 }
 
 /** Whether a screen paints its own background, or leaves the theme's backdrop to show. */
@@ -357,7 +505,7 @@ fun ThemedTopBar(
             Text(
                 title,
                 color = Color.White,
-                style = titleStyle.copy(shadow = Shadow(Color(0xFF0A246A), Offset(2f, 2f))),
+                style = titleStyle.copy(shadow = Shadow(MillenniumColors.titleShadow, Offset(2f, 2f))),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -400,7 +548,7 @@ internal fun ThemedTray(actions: @Composable RowScope.() -> Unit) {
     when (LocalAppTheme.current) {
         AppTheme.Millennium -> {
             val tray = RoundedCornerShape(3.dp)
-            Tray(Modifier.clip(tray).background(Color(0xFFE8F0FF)).border(1.dp, MillenniumColors.taskDark, tray), actions)
+            Tray(Modifier.clip(tray).background(MillenniumColors.tray).border(1.dp, MillenniumColors.taskDark, tray), actions)
         }
         AppTheme.Classic -> Tray(Modifier.background(ClassicColors.face).bevel(Bevel.ThinSunken), actions)
         else -> Row(verticalAlignment = Alignment.CenterVertically, content = actions)
@@ -496,7 +644,7 @@ fun ThemedNavigationBar(tabs: List<NavigationTab>, selected: Int, onSelect: (Int
         AppTheme.Glass -> Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp, vertical = 8.dp)) {
             SlidingPill(
                 Modifier.fillMaxWidth().height(64.dp).glass(RoundedCornerShape(32.dp), alpha = 0.62f).padding(horizontal = 6.dp),
-                count = tabs.size, selected = selected, gap = 4.dp, height = 52.dp, color = colors.primary.copy(alpha = 0.14f),
+                count = tabs.size, selected = selected, gap = 4.dp, height = 52.dp, color = colors.primary.copy(alpha = GlassColors.chosenAlpha),
             ) {
             Row(
                 Modifier.fillMaxWidth().selectableGroup(),
@@ -631,7 +779,7 @@ fun ThemedNavigationRail(
                         )
                     }
                     AppTheme.Glass -> Column(
-                        cell.clip(RoundedCornerShape(26.dp)).background(if (on) colors.primary.copy(alpha = 0.14f) else Color.Transparent).tab(index),
+                        cell.clip(RoundedCornerShape(26.dp)).background(if (on) colors.primary.copy(alpha = GlassColors.chosenAlpha) else Color.Transparent).tab(index),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -718,7 +866,7 @@ private fun TaskButton(tab: NavigationTab, on: Boolean, modifier: Modifier, sele
     Box(modifier.then(frame).select(source).padding(horizontal = 4.dp).pressedShift(pressed), contentAlignment = Alignment.Center) {
         Text(
             tab.label,
-            color = if (classic) Color.Black else Color.White,
+            color = if (classic) ClassicColors.ink else Color.White,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
@@ -731,14 +879,16 @@ private fun TaskButton(tab: NavigationTab, on: Boolean, modifier: Modifier, sele
 @Composable
 private fun rememberDither(): Brush {
     val density = LocalDensity.current
-    return remember(density) {
+    val face = ClassicColors.face
+    val light = ClassicColors.light
+    return remember(density, face, light) {
         val cell = with(density) { 1.dp.roundToPx() }.coerceAtLeast(1)
         val image = ImageBitmap(cell * 2, cell * 2)
         val canvas = Canvas(image)
         val paint = Paint()
-        paint.color = ClassicColors.face
+        paint.color = face
         canvas.drawRect(0f, 0f, cell * 2f, cell * 2f, paint)
-        paint.color = ClassicColors.light
+        paint.color = light
         canvas.drawRect(0f, 0f, cell.toFloat(), cell.toFloat(), paint)
         canvas.drawRect(cell.toFloat(), cell.toFloat(), cell * 2f, cell * 2f, paint)
         ShaderBrush(ImageShader(image, TileMode.Repeated, TileMode.Repeated))
@@ -795,7 +945,7 @@ fun ThemedFab(onClick: () -> Unit, small: Boolean = false, adds: String? = null,
         content(
             when (theme) {
                 AppTheme.Terminal, AppTheme.Glass -> if (small) colors.surfaceContainer else colors.primary
-                AppTheme.Millennium -> Color(0xFFECEBE6)
+                AppTheme.Millennium -> MillenniumColors.face
                 else -> ClassicColors.face
             },
         )
@@ -826,7 +976,7 @@ fun ChromeButton(
             else Modifier.background(colors.surfaceContainer).border(1.dp, colors.outlineVariant) to colors.primary
         AppTheme.Glass -> {
             val shape = RoundedCornerShape(50)
-            if (prominent) Modifier.clip(shape).background(colors.primary) to colors.onPrimary
+            if (prominent) accentFill().let { (fill, ink) -> Modifier.clip(shape).background(fill) to ink }
             else Modifier.glass(shape, alpha = 0.7f) to colors.primary
         }
         // Pressed, the face goes from lit to shaded, darkest at the top, as if pushed in.
@@ -841,13 +991,13 @@ fun ChromeButton(
                         val line = 2.dp.toPx()
                         drawRect(MillenniumColors.focus, Offset(0f, size.height - line - 1.dp.toPx()), Size(size.width, line))
                     },
-                ) to Color.Black
+                ) to MillenniumColors.ink
         }
         // Pressed, the bevel is turned inside out and the face sinks into the screen.
         AppTheme.Classic ->
             (if (prominent) Modifier.border(1.dp, Color.Black) else Modifier)
                 .background(ClassicColors.face)
-                .bevel(if (pressed) Bevel.Pressed else Bevel.Raised) to Color.Black
+                .bevel(if (pressed) Bevel.Pressed else Bevel.Raised) to ClassicColors.ink
     }
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Row(
@@ -913,7 +1063,7 @@ fun ThemedModeTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit,
         }
         AppTheme.Glass -> SlidingPill(
             modifier.glass(RoundedCornerShape(22.dp), alpha = 0.4f).padding(4.dp),
-            count = labels.size, selected = selected, gap = 0.dp, height = 36.dp, color = Color.White, shadow = 3.dp,
+            count = labels.size, selected = selected, gap = 0.dp, height = 36.dp, color = GlassColors.pill, shadow = if (OrgColors.dark) 0.dp else 3.dp,
         ) {
         Row(Modifier.selectableGroup()) {
             labels.forEachIndexed { index, text ->
@@ -951,7 +1101,7 @@ fun ThemedModeTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit,
                         Modifier
                             .height(if (on) 34.dp else 30.dp)
                             .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
-                            .then(if (on) Modifier.background(Color.White) else Modifier.background(MillenniumColors.tab))
+                            .then(if (on) Modifier.background(MillenniumColors.well) else Modifier.background(MillenniumColors.tab))
                             .drawWithContent {
                                 drawContent()
                                 val px = 1.dp.toPx()
@@ -962,7 +1112,7 @@ fun ThemedModeTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit,
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(text, style = style, fontSize = 12.sp, color = Color.Black, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+                        Text(text, style = style, fontSize = 12.sp, color = MillenniumColors.ink, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
                     }
                 }
             }
@@ -988,7 +1138,7 @@ fun ThemedModeTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit,
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(text, style = style, fontSize = 12.sp, color = Color.Black, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+                        Text(text, style = style, fontSize = 12.sp, color = ClassicColors.ink, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
                     }
                 }
             }
@@ -1002,7 +1152,7 @@ fun Modifier.themedPanel(theme: AppTheme, colors: androidx.compose.material3.Col
     AppTheme.Standard -> clip(shape).background(colors.surfaceContainerLow)
     AppTheme.Terminal -> background(colors.surfaceContainerLow).border(1.dp, colors.outlineVariant)
     AppTheme.Glass -> glass(RoundedCornerShape(24.dp))
-    AppTheme.Millennium -> RoundedCornerShape(4.dp).let { clip(it).background(Color.White).border(1.dp, MillenniumColors.frame, it) }
+    AppTheme.Millennium -> RoundedCornerShape(4.dp).let { clip(it).background(MillenniumColors.well).border(1.dp, MillenniumColors.frame, it) }
     AppTheme.Classic -> background(ClassicColors.face).bevel(Bevel.Raised)
 }
 

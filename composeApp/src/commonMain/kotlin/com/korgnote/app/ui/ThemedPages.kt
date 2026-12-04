@@ -117,17 +117,14 @@ internal fun ThemedToolbar(modifier: Modifier = Modifier, clearOfNavigationBar: 
                 Row(row.glass(RoundedCornerShape(26.dp), alpha = 0.7f).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically, content = content)
             }
         }
-        AppTheme.Millennium -> CompositionLocalProvider(LocalContentColor provides Color.Black) {
-            Row(modifier.background(MILLENNIUM_FACE).topLine(MillenniumColors.frame).then(row).then(clear), verticalAlignment = Alignment.CenterVertically, content = content)
+        AppTheme.Millennium -> CompositionLocalProvider(LocalContentColor provides MillenniumColors.ink) {
+            Row(modifier.background(MillenniumColors.face).topLine(MillenniumColors.frame).then(row).then(clear), verticalAlignment = Alignment.CenterVertically, content = content)
         }
-        AppTheme.Classic -> CompositionLocalProvider(LocalContentColor provides Color.Black) {
+        AppTheme.Classic -> CompositionLocalProvider(LocalContentColor provides ClassicColors.ink) {
             Row(modifier.background(ClassicColors.face).bevel(Bevel.Raised).then(row).then(clear).padding(2.dp), verticalAlignment = Alignment.CenterVertically, content = content)
         }
     }
 }
-
-/** A Millennium window's face, where its buttons sit. */
-private val MILLENNIUM_FACE = Color(0xFFECEBE6)
 
 /** The button that saves what is being edited: the one the bar is for, so the theme's prominent one. */
 @Composable
@@ -220,7 +217,7 @@ private fun ClassicChip(
             // The room Material's chips keep around themselves, which the rows of them count on.
             .padding(vertical = 4.dp)
             .heightIn(min = 30.dp)
-            .background(if (selected) Color.White else ClassicColors.face)
+            .background(if (selected) ClassicColors.well else ClassicColors.face)
             .bevel(if (selected || pressed) Bevel.Pressed else Bevel.Raised)
             .then(
                 if (toggles) Modifier.toggleable(value = selected, interactionSource = source, indication = null, role = Role.Checkbox, onValueChange = { onClick() })
@@ -231,7 +228,7 @@ private fun ClassicChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        CompositionLocalProvider(LocalContentColor provides Color.Black) {
+        CompositionLocalProvider(LocalContentColor provides ClassicColors.ink) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge) {
                 leading?.invoke()
                 label()

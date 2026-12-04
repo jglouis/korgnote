@@ -2,10 +2,12 @@ package com.korgnote.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import com.korgnote.app.data.NotesSource
 import com.korgnote.app.ui.KorgNoteTheme
+import com.korgnote.app.ui.ThemeMode
 import com.korgnote.app.ui.SettingsScreen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -56,7 +58,7 @@ import kotlin.test.Test
 /**
  * Every theme's screens — the note, the calendar's agenda, week and month, the settings, and the side
  * panel of the note and of the search, a heading just jumped to from the agenda, still lit, and the
- * tags of Settings and of a search's results, and buttons held down — drawn
+ * tags of Settings and of a search's results, buttons held down, and Settings' say on the looks — drawn
  * by the app itself at a phone's size, and saved as PNGs: to set beside the themes' designs
  * ("Korgnote Terminal Theme"), and for the README's pictures of them (`scripts/theme-screenshots.sh`).
  *
@@ -64,7 +66,9 @@ import kotlin.test.Test
  * the pictures are the same whenever they are taken, and show what the README's first one shows.
  *
  * Only when asked, with the folder to save them in as `THEME_GALLERY`: there is nothing to assert,
- * and it takes a while. `THEME_GALLERY_ONLY` names the themes to draw, for a few of them.
+ * and it takes a while. `THEME_GALLERY_ONLY` names the themes to draw, for a few of them, and
+ * `THEME_GALLERY_SCREENS` the screens; `THEME_GALLERY_MODE` says `light` or `dark` for all of them:
+ * without it each theme is drawn as its design first was, and the standard one light.
  *
  * ```
  * THEME_GALLERY=$PWD/build/themes ./gradlew :composeApp:jvmTest --tests '*ThemeGalleryTest'
@@ -81,6 +85,13 @@ class ThemeGalleryTest {
         // From the module's folder, where Gradle runs the tests, or from the repository's.
         val folder = listOf(File("../docs/screenshots/notes"), File("docs/screenshots/notes")).first { it.isDirectory }
         return folder.listFiles { file -> file.extension == "org" }!!.sortedBy { it.name }.associateTo(mutableMapOf()) { it.name to it.readText() }
+    }
+
+    /** Light or dark as `THEME_GALLERY_MODE` says, or else as [theme]'s design first was. */
+    private fun modeFor(theme: AppTheme): ThemeMode = when (System.getenv("THEME_GALLERY_MODE")?.trim()?.lowercase()) {
+        "light" -> ThemeMode.Light
+        "dark" -> ThemeMode.Dark
+        else -> theme.designed.takeUnless { it == ThemeMode.System } ?: ThemeMode.Light
     }
 
     @Test
@@ -107,12 +118,17 @@ class ThemeGalleryTest {
             "pressed" to LastScreen("CALENDAR", "Agenda", today.toString(), today.toString()),
             // A heading's long-press menu, on to its progress cookie's choices.
             "progress" to LastScreen(tab = "FILE"),
+            // Settings' own say on the looks: light or dark, and the themes with their pictures.
+            "appearance" to LastScreen(tab = "SETTINGS"),
         )
+        val onlyScreens = System.getenv("THEME_GALLERY_SCREENS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
         for (theme in AppTheme.entries) {
             if (only != null && only.none { it.equals(theme.name, ignoreCase = true) }) continue
             for ((name, screen) in screens) {
+                if (onlyScreens != null && name !in onlyScreens) continue
                 val settings = InMemorySettingsRepository()
                 settings.setTheme(theme.name)
+                settings.setThemeMode(modeFor(theme).name)
                 settings.setLastScreen(screen)
                 settings.setReadingPlaces(listOf(ReadingPlace("garden-shed.org", 0)))
                 val shownNotes = notes()
@@ -135,6 +151,7 @@ class ThemeGalleryTest {
                     settings.setSavedSearches(listOf(SavedSearch("Errands", "errand TODO"), SavedSearch("plumber", "plumber")))
                 }
                 AppThemes.chosen = theme
+                AppThemes.mode = modeFor(theme)
                 val store = DocumentStore(InMemoryReplicaStorage())
                 val api = FakeSyncApi(shownNotes)
                 startKoin {
@@ -161,7 +178,7 @@ class ThemeGalleryTest {
                             CompositionLocalProvider(LocalDensity provides Density(SCALE.toFloat())) { key(pass) { App() } }
                         }
                         val shown = when (name) {
-                            "settings", "tags" -> "Appearance"
+                            "settings", "tags", "appearance" -> "Appearance"
                             "searches", "hits" -> "Search"
                             else -> "Level the ground"
                         }
@@ -196,6 +213,12 @@ class ThemeGalleryTest {
                         }
                         if (name == "tags") {
                             onNodeWithText("File links").performScrollTo() // the section after the tags', so that theirs is all on the screen
+                            waitForIdle()
+                        }
+                        if (name == "appearance") {
+                            onNodeWithText("Appearance").performScrollTo().performClick()
+                            waitForIdle()
+                            onNodeWithText("Tag colours").performScrollTo() // the section after, so that this one is all on the screen
                             waitForIdle()
                         }
                         if (name == "hits") {
@@ -245,6 +268,7 @@ class ThemeGalleryTest {
                     calendarClock = systemClock
                     stopKoin()
                     AppThemes.chosen = AppTheme.Standard
+                    AppThemes.mode = ThemeMode.System
                 }
             }
         }
@@ -264,13 +288,16 @@ class ThemeGalleryTest {
             runDesktopComposeUiTest(width = 390 * SCALE, height = 844 * SCALE) {
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(SCALE.toFloat())) {
-                        KorgNoteTheme(theme, systemDark = false) {
-                            SettingsScreen(
-                                InMemorySettingsRepository(),
-                                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-                                notesSource = NotesSource.Folder("Notes"),
-                                onChangeNotesSource = {},
-                            )
+                        KorgNoteTheme(theme, dark = modeFor(theme) == ThemeMode.Dark) {
+                            // As the app's own frame has it: text on the background, not the black of nothing set.
+                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+                                SettingsScreen(
+                                    InMemorySettingsRepository(),
+                                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+                                    notesSource = NotesSource.Folder("Notes"),
+                                    onChangeNotesSource = {},
+                                )
+                            }
                         }
                     }
                 }

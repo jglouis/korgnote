@@ -46,6 +46,7 @@ internal data class SettingsForm(
     val fillColumnText: String = "",
     val wallpaperColors: Boolean = false,
     val theme: AppTheme = AppTheme.Standard,
+    val themeMode: ThemeMode = ThemeMode.System,
 ) {
     private val port: Int? get() = portText.toIntOrNull()
     private val lead: Int? get() = leadText.toIntOrNull()
@@ -126,6 +127,8 @@ internal data class SettingsForm(
         repo.setWallpaperColors(wallpaperColors)
         // Kept here; put in force by the screen, last, since that draws it afresh.
         repo.setTheme(theme.takeUnless { it == AppTheme.Standard }?.name)
+        // By name always, the system's too: once chosen here it is no longer the theme's to say.
+        repo.setThemeMode(themeMode.name)
         WallpaperColors.on.value = wallpaperColors
         repo.setFileLinkMappings(
             fileLinks.filter { it.from.isNotBlank() }.map { FileLinkMapping(it.from.trim(), it.to.trim()) },
@@ -159,6 +162,7 @@ internal data class SettingsForm(
                 fillColumnText = org.fillColumn.toString(),
                 wallpaperColors = repo.getWallpaperColors(),
                 theme = AppTheme.named(repo.getTheme()),
+                themeMode = ThemeMode.stored(repo.getThemeMode(), AppTheme.named(repo.getTheme())),
             )
         }
     }

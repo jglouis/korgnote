@@ -1,11 +1,11 @@
 package com.korgnote.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -55,37 +55,68 @@ object WallpaperColors {
 @Composable
 internal expect fun wallpaperColorScheme(dark: Boolean): ColorScheme?
 
+/**
+ * Whether the system itself is in its dark mode. Not what the window is: where the app sets its
+ * windows' style for the status bar's sake, that would say what the app had just set.
+ */
+@Composable
+internal expect fun systemInDarkTheme(): Boolean
+
 /** Whether [wallpaperColorScheme] has colours to give here: what Settings offers the choice on. */
 internal expect val wallpaperColorsAvailable: Boolean
 
 /**
- * The looks the app can take, chosen in Settings and kept per device.
- *
- * Only [Standard] follows the system's light or dark mode: the others are drawn one way, as their
- * designs are, [Terminal] dark and the rest light.
+ * Whether the app is light or dark: as the system is, or one of the two whatever the system says.
+ * Chosen in Settings and kept per device, for every theme alike.
  */
-enum class AppTheme(
-    /** Whether the theme is always dark (true) or always light (false); null follows the system. */
-    val fixedDark: Boolean?,
-    /** Whether the system's status bar icons go light, over a dark bar at the top. */
-    val lightStatusIcons: Boolean?,
-    /** The same for the navigation bar's, over the bottom of the screen. */
-    val lightNavigationIcons: Boolean?,
-) {
-    /** Material's own colours, light or dark as the system is. */
-    Standard(null, null, null),
+enum class ThemeMode {
+    System, Light, Dark;
 
-    /** Green on black in a monospaced font, as in a terminal. */
-    Terminal(true, true, true),
+    /** Whether this is dark, on a system that [systemDark] says is. */
+    fun dark(systemDark: Boolean): Boolean = when (this) {
+        System -> systemDark
+        Light -> false
+        Dark -> true
+    }
 
-    /** Frosted panels floating over soft colour. */
-    Glass(false, false, false),
+    companion object {
+        /**
+         * The mode stored as [name]. With none stored, [theme]'s own: the app had no such choice
+         * once, and each theme but the standard one was drawn one way, so whoever chose one then
+         * keeps the look they chose until they say otherwise.
+         */
+        fun stored(name: String?, theme: AppTheme): ThemeMode = entries.firstOrNull { it.name == name } ?: theme.designed
+    }
+}
+
+/**
+ * The looks the app can take, chosen in Settings and kept per device. Each has a light and a dark
+ * side ([ThemeMode]); [designed] is the one its design was first drawn in.
+ */
+enum class AppTheme(val designed: ThemeMode) {
+    /** Material's own colours. */
+    Standard(ThemeMode.System),
+
+    /** Green on black in a monospaced font, as in a terminal; ink on paper when light. */
+    Terminal(ThemeMode.Dark),
+
+    /** Frosted panels floating over soft colour; smoked ones over deep colour when dark. */
+    Glass(ThemeMode.Light),
 
     /** Title bars and a taskbar over task panes, after desktops around the year 2000: blue, or the wallpaper's accent. */
-    Millennium(false, true, true),
+    Millennium(ThemeMode.Light),
 
-    /** Grey bevelled windows and buttons, after desktops of the 90s. */
-    Classic(false, true, false);
+    /** Grey bevelled windows and buttons, after desktops of the 90s; charcoal ones when dark. */
+    Classic(ThemeMode.Light);
+
+    /**
+     * Whether the system's status bar icons go light, over a dark bar at the top: the desktop
+     * themes' title bars are dark in either mode.
+     */
+    fun lightStatusIcons(dark: Boolean): Boolean = this == Millennium || this == Classic || dark
+
+    /** The same for the navigation bar's, over the foot of the screen: Millennium's taskbar is dark in either mode. */
+    fun lightNavigationIcons(dark: Boolean): Boolean = this == Millennium || dark
 
     companion object {
         /** The theme stored as [name], or [Standard] for none or one this version does not know. */
@@ -94,18 +125,24 @@ enum class AppTheme(
 }
 
 /**
- * The theme in use, read once from the settings and changed when Settings saves another. Observable:
- * [KorgNoteTheme] follows it, so a new choice shows at once.
+ * The theme in use and its mode, read once from the settings and changed when Settings saves
+ * others. Observable: [KorgNoteTheme] follows them, so a new choice shows at once.
  */
 object AppThemes {
-    private val state by lazy {
-        mutableStateOf(AppTheme.named(KoinPlatform.getKoinOrNull()?.getOrNull<SettingsRepository>()?.getTheme()))
-    }
+    private val settings get() = KoinPlatform.getKoinOrNull()?.getOrNull<SettingsRepository>()
+    private val state by lazy { mutableStateOf(AppTheme.named(settings?.getTheme())) }
+    private val modeState by lazy { mutableStateOf(ThemeMode.stored(settings?.getThemeMode(), AppTheme.named(settings?.getTheme()))) }
 
     var chosen: AppTheme
         get() = state.value
         set(value) {
             state.value = value
+        }
+
+    var mode: ThemeMode
+        get() = modeState.value
+        set(value) {
+            modeState.value = value
         }
 }
 
@@ -124,7 +161,7 @@ object ThemeFonts {
 
 /**
  * The app's theme: [theme]'s colours, type and shapes for Material and the Org palette ([OrgColors])
- * alike; the standard theme dark or light as the system is set.
+ * alike, light or [dark] as Settings has it ([AppThemes.mode]), which may be as the system is.
  *
  * The standard theme's Material colours are the app's own unless [WallpaperColors] is on, and then
  * the wallpaper's; the other themes then take the wallpaper's accent, and keep the rest of their
@@ -132,17 +169,16 @@ object ThemeFonts {
  * thing on every phone, and read on either, whose backgrounds are near white or near black all the
  * same.
  *
- * Org text is highlighted, and cached, outside composition, so when the theme or the system's mode
+ * Org text is highlighted, and cached, outside composition, so when the theme or the mode
  * changes while the app is open the content is composed afresh rather than left in the other
  * theme's colours. Android recreates the activity for the system's mode anyway.
  */
 @Composable
 fun KorgNoteTheme(
     theme: AppTheme = AppThemes.chosen,
-    systemDark: Boolean = isSystemInDarkTheme(),
+    dark: Boolean = AppThemes.mode.dark(systemInDarkTheme()),
     content: @Composable () -> Unit,
 ) {
-    val dark = theme.fixedDark ?: systemDark
     val mono = if (theme == AppTheme.Terminal) jetBrainsMono() else FontFamily.Monospace
     // What the screens remember across being composed afresh, below: where a note is scrolled to,
     // the calendar's filter, the tab. Without it a new theme put the open note back at its top.
@@ -150,30 +186,41 @@ fun KorgNoteTheme(
     OrgColors.dark = dark
     OrgColors.palette = orgPaletteOf(theme, dark)
     ThemeFonts.monospace = mono
+    val lightStatusIcons = theme.lightStatusIcons(dark)
     SystemBarIcons(
-        lightStatusIcons = theme.lightStatusIcons ?: dark,
-        lightNavigationIcons = theme.lightNavigationIcons ?: dark,
-        fixedDark = theme.fixedDark,
+        lightStatusIcons = lightStatusIcons,
+        lightNavigationIcons = theme.lightNavigationIcons(dark),
+        // Left to the system where that gives the same bar, so that it still follows the system.
+        windowDark = lightStatusIcons.takeIf { it != systemInDarkTheme() },
     )
     val wallpaper by WallpaperColors.on.collectAsState()
     // The wallpaper's colours: all of them for the standard theme, the accent alone for the others.
     val wallpaperScheme = if (wallpaper) wallpaperColorScheme(dark) else null
     val accent = wallpaperScheme?.takeIf { theme != AppTheme.Standard }
-    ClassicColors.wallpaper = accent?.primary.takeIf { theme == AppTheme.Classic }
-    MillenniumColors.wallpaper = accent?.primary.takeIf { theme == AppTheme.Millennium }
-    GlassColors.glows = accent?.takeIf { theme == AppTheme.Glass }?.let {
-        listOf(it.inversePrimary, it.tertiary.mixed(Color.White, 0.55f), it.secondary.mixed(Color.White, 0.5f), it.primary.mixed(Color.White, 0.6f))
-    } ?: GlassColors.DESIGN_GLOWS
+    // What white is written on, bars and what is chosen: the wallpaper's deep tone, which a dark
+    // scheme keeps as its inverse.
+    val deep = accent?.let { if (dark) it.inversePrimary else it.primary }
+    ClassicColors.wallpaper = deep.takeIf { theme == AppTheme.Classic }
+    MillenniumColors.wallpaper = deep.takeIf { theme == AppTheme.Millennium }
+    GlassColors.wallpaperGlows = accent?.takeIf { theme == AppTheme.Glass }?.let {
+        if (dark) {
+            listOf(it.primaryContainer, it.tertiaryContainer, it.secondaryContainer, it.inversePrimary.mixed(Color.Black, 0.3f))
+        } else {
+            listOf(it.inversePrimary, it.tertiary.mixed(Color.White, 0.55f), it.secondary.mixed(Color.White, 0.5f), it.primary.mixed(Color.White, 0.6f))
+        }
+    }
     MaterialTheme(
         colorScheme = when {
             theme == AppTheme.Standard -> wallpaperScheme ?: colorSchemeOf(theme, dark)
-            accent != null -> colorSchemeOf(theme, dark).accented(theme, accent)
+            accent != null -> colorSchemeOf(theme, dark).accented(theme, dark, accent)
             else -> colorSchemeOf(theme, dark)
         },
         shapes = shapesOf(theme),
         typography = typographyOf(theme, mono),
     ) {
-        CompositionLocalProvider(LocalAppTheme provides theme) {
+        // The text's colour too, for whatever is drawn on no container that could say it: glass
+        // has none under it, and the text there was Compose's black whatever the ground.
+        CompositionLocalProvider(LocalAppTheme provides theme, LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
             // The font too: on the web it arrives after the first frame, and what was laid out
             // before it — a table's cells, the editor's lines — holds the one that stood in for it.
             val look = listOf(theme, dark, accent?.primary, mono)
@@ -202,7 +249,7 @@ private fun jetBrainsMono(): FontFamily {
 
 private fun colorSchemeOf(theme: AppTheme, dark: Boolean): ColorScheme = when (theme) {
     AppTheme.Standard -> if (dark) darkColorScheme() else lightColorScheme()
-    AppTheme.Terminal -> darkColorScheme(
+    AppTheme.Terminal -> if (dark) darkColorScheme(
         primary = Color(0xFF7EE787),
         onPrimary = Color(0xFF0B0D0B),
         primaryContainer = Color(0xFF1D3A22),
@@ -239,8 +286,45 @@ private fun colorSchemeOf(theme: AppTheme, dark: Boolean): ColorScheme = when (t
         surfaceContainer = Color(0xFF121612),
         surfaceContainerHigh = Color(0xFF182018),
         surfaceContainerHighest = Color(0xFF1E271E),
+    ) else lightColorScheme(
+        primary = Color(0xFF17752F),
+        onPrimary = Color(0xFFF6F7F1),
+        primaryContainer = Color(0xFFCFE8D2),
+        onPrimaryContainer = Color(0xFF0F5A23),
+        inversePrimary = Color(0xFF7EE787),
+        secondary = Color(0xFF855600),
+        onSecondary = Color(0xFFF6F7F1),
+        secondaryContainer = Color(0xFFF0E3C4),
+        onSecondaryContainer = Color(0xFF5E3C00),
+        tertiary = Color(0xFF7641D3),
+        onTertiary = Color(0xFFF6F7F1),
+        tertiaryContainer = Color(0xFFE6DBFA),
+        onTertiaryContainer = Color(0xFF4F2A99),
+        background = Color(0xFFF6F7F1),
+        onBackground = Color(0xFF1F261F),
+        surface = Color(0xFFF6F7F1),
+        onSurface = Color(0xFF1F261F),
+        surfaceVariant = Color(0xFFE3E7DC),
+        onSurfaceVariant = Color(0xFF586358),
+        surfaceTint = Color(0xFF17752F),
+        inverseSurface = Color(0xFF1F261F),
+        inverseOnSurface = Color(0xFFF6F7F1),
+        error = Color(0xFFC21F2A),
+        onError = Color(0xFFF6F7F1),
+        errorContainer = Color(0xFFFBDAD8),
+        onErrorContainer = Color(0xFF8A1620),
+        outline = Color(0xFF586358),
+        outlineVariant = Color(0xFFC5CDBE),
+        scrim = Color.Black,
+        surfaceBright = Color.White,
+        surfaceDim = Color(0xFFDDE2D5),
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = Color(0xFFF1F3EA),
+        surfaceContainer = Color(0xFFEAEDE3),
+        surfaceContainerHigh = Color(0xFFE3E7DC),
+        surfaceContainerHighest = Color(0xFFDDE2D5),
     )
-    AppTheme.Glass -> lightColorScheme(
+    AppTheme.Glass -> if (!dark) lightColorScheme(
         primary = Color(0xFF0A5AD6),
         onPrimary = Color.White,
         primaryContainer = Color(0xFFD6E4FF),
@@ -277,8 +361,45 @@ private fun colorSchemeOf(theme: AppTheme, dark: Boolean): ColorScheme = when (t
         surfaceContainer = Color(0xFFEFF2F8),
         surfaceContainerHigh = Color(0xFFE9ECF4),
         surfaceContainerHighest = Color(0xFFE3E7F0),
+    ) else darkColorScheme(
+        primary = Color(0xFF93BFFF),
+        onPrimary = Color(0xFF0A2A5E),
+        primaryContainer = Color(0xFF1F3F7A),
+        onPrimaryContainer = Color(0xFFBCD6FF),
+        inversePrimary = Color(0xFF2A6AD8),
+        secondary = Color(0xFFB7BACB),
+        onSecondary = Color(0xFF1C1C1E),
+        secondaryContainer = Color(0xFF34374A),
+        onSecondaryContainer = Color(0xFFF2F3F8),
+        tertiary = Color(0xFFC4AEFF),
+        onTertiary = Color(0xFF2A1866),
+        tertiaryContainer = Color(0xFF3D2B80),
+        onTertiaryContainer = Color(0xFFE0D2FF),
+        background = Color(0xFF0D0F17),
+        onBackground = Color(0xFFF2F3F8),
+        surface = Color(0xFF14161F),
+        onSurface = Color(0xFFF2F3F8),
+        surfaceVariant = Color(0xFF2A2D3C),
+        onSurfaceVariant = Color(0xFFB7BACB),
+        surfaceTint = Color(0xFF93BFFF),
+        inverseSurface = Color(0xFFE6E8F0),
+        inverseOnSurface = Color(0xFF1C1C1E),
+        error = Color(0xFFFF9D93),
+        onError = Color(0xFF5A0D07),
+        errorContainer = Color(0xFF6E1A13),
+        onErrorContainer = Color(0xFFFFDAD6),
+        outline = Color(0xFF8D91A6),
+        outlineVariant = Color(0xFF3A3D4E),
+        scrim = Color.Black,
+        surfaceBright = Color(0xFF34374A),
+        surfaceDim = Color(0xFF0D0F17),
+        surfaceContainerLowest = Color(0xFF0A0B11),
+        surfaceContainerLow = Color(0xFF181A24),
+        surfaceContainer = Color(0xFF1D1F2A),
+        surfaceContainerHigh = Color(0xFF242735),
+        surfaceContainerHighest = Color(0xFF2C2F3F),
     )
-    AppTheme.Millennium -> lightColorScheme(
+    AppTheme.Millennium -> if (!dark) lightColorScheme(
         primary = Color(0xFF215DC6),
         onPrimary = Color.White,
         primaryContainer = Color(0xFFD6E4FF),
@@ -315,8 +436,45 @@ private fun colorSchemeOf(theme: AppTheme, dark: Boolean): ColorScheme = when (t
         surfaceContainer = Color(0xFFF4F2E8),
         surfaceContainerHigh = Color(0xFFECE9D8),
         surfaceContainerHighest = Color(0xFFE3E0CF),
+    ) else darkColorScheme(
+        primary = Color(0xFF8FB4FF),
+        onPrimary = Color(0xFF062A6E),
+        primaryContainer = Color(0xFF1B3566),
+        onPrimaryContainer = Color(0xFFB3CCFF),
+        inversePrimary = Color(0xFF215DC6),
+        secondary = Color(0xFFFFA24D),
+        onSecondary = Color(0xFF4A2200),
+        secondaryContainer = Color(0xFF4D2D12),
+        onSecondaryContainer = Color(0xFFFFC79E),
+        tertiary = Color(0xFF7FD46A),
+        onTertiary = Color(0xFF0F3A05),
+        tertiaryContainer = Color(0xFF1F4A14),
+        onTertiaryContainer = Color(0xFFBFF0B0),
+        background = Color(0xFF2E2D29),
+        onBackground = Color(0xFFECE9DF),
+        surface = Color(0xFF1B1C20),
+        onSurface = Color(0xFFECE9DF),
+        surfaceVariant = Color(0xFF2E2D29),
+        onSurfaceVariant = Color(0xFFBDB9AD),
+        surfaceTint = Color(0xFF8FB4FF),
+        inverseSurface = Color(0xFFECE9DF),
+        inverseOnSurface = Color(0xFF2B2B2B),
+        error = Color(0xFFFF8A80),
+        onError = Color(0xFF5A0A00),
+        errorContainer = Color(0xFF55201C),
+        onErrorContainer = Color(0xFFFFB4AB),
+        outline = Color(0xFFA39F93),
+        outlineVariant = Color(0xFF4A4941),
+        scrim = Color.Black,
+        surfaceBright = Color(0xFF3A3934),
+        surfaceDim = Color(0xFF141518),
+        surfaceContainerLowest = Color(0xFF141518),
+        surfaceContainerLow = Color(0xFF222226),
+        surfaceContainer = Color(0xFF28282A),
+        surfaceContainerHigh = Color(0xFF2E2D29),
+        surfaceContainerHighest = Color(0xFF3A3934),
     )
-    AppTheme.Classic -> lightColorScheme(
+    AppTheme.Classic -> if (!dark) lightColorScheme(
         primary = Color(0xFF000080),
         onPrimary = Color.White,
         primaryContainer = Color(0xFFC6CCEA),
@@ -353,25 +511,63 @@ private fun colorSchemeOf(theme: AppTheme, dark: Boolean): ColorScheme = when (t
         surfaceContainer = Color(0xFFDFDFDF),
         surfaceContainerHigh = Color(0xFFC0C0C0),
         surfaceContainerHighest = Color(0xFFC0C0C0),
+    ) else darkColorScheme(
+        primary = Color(0xFF9AA8FF),
+        onPrimary = Color(0xFF000050),
+        primaryContainer = Color(0xFF26308A),
+        onPrimaryContainer = Color(0xFFDDE1FF),
+        inversePrimary = Color(0xFF000080),
+        secondary = Color(0xFF5CC8C8),
+        onSecondary = Color(0xFF003737),
+        secondaryContainer = Color(0xFF565656),
+        onSecondaryContainer = Color(0xFFE4E4E4),
+        tertiary = Color(0xFFE69AE6),
+        onTertiary = Color(0xFF4A004A),
+        tertiaryContainer = Color(0xFF5A2A5A),
+        onTertiaryContainer = Color(0xFFF5D5F5),
+        background = Color(0xFF3C3C3C),
+        onBackground = Color(0xFFE4E4E4),
+        surface = Color(0xFF121212),
+        onSurface = Color(0xFFE4E4E4),
+        surfaceVariant = Color(0xFF2E2E2E),
+        onSurfaceVariant = Color(0xFFB4B4B4),
+        surfaceTint = Color(0xFF9AA8FF),
+        inverseSurface = Color(0xFFFFFFE1),
+        inverseOnSurface = Color.Black,
+        error = Color(0xFFFF7B7B),
+        onError = Color(0xFF4A0000),
+        errorContainer = Color(0xFF3A3612),
+        onErrorContainer = Color(0xFFFF7B7B),
+        outline = Color(0xFF9A9A9A),
+        outlineVariant = Color(0xFF3C3C3C),
+        scrim = Color.Black,
+        surfaceBright = Color(0xFF4A4A4A),
+        surfaceDim = Color(0xFF3C3C3C),
+        surfaceContainerLowest = Color(0xFF121212),
+        surfaceContainerLow = Color(0xFF1C1C1C),
+        surfaceContainer = Color(0xFF2E2E2E),
+        surfaceContainerHigh = Color(0xFF3C3C3C),
+        surfaceContainerHighest = Color(0xFF3C3C3C),
     )
 }
 
 /**
- * These colours with the accent the wallpaper gives ([wallpaper], light or dark as the theme is) in
- * place of the design's: what marks the chosen, the prompt, the bars. The backgrounds, the text and
- * the Org palette stay the design's, so the theme is still itself, and still reads.
+ * These colours with the accent the wallpaper gives ([wallpaper], light or [dark] as the theme is)
+ * in place of the design's: what marks the chosen, the prompt, the bars. The backgrounds, the text
+ * and the Org palette stay the design's, so the theme is still itself, and still reads.
  */
-private fun ColorScheme.accented(theme: AppTheme, wallpaper: ColorScheme): ColorScheme = when (theme) {
-    AppTheme.Standard -> this
-    // On black: the wallpaper's light tone, under the design's own dark text.
-    AppTheme.Terminal -> copy(
+private fun ColorScheme.accented(theme: AppTheme, dark: Boolean, wallpaper: ColorScheme): ColorScheme = when {
+    theme == AppTheme.Standard -> this
+    // On a dark ground the wallpaper's light tone, on a light one its deep tone: the wallpaper's
+    // scheme has each where the theme's own has it, under the design's own text on the accent.
+    dark || theme == AppTheme.Terminal -> copy(
         primary = wallpaper.primary,
         primaryContainer = wallpaper.primaryContainer,
-        onPrimaryContainer = wallpaper.primary,
+        onPrimaryContainer = if (dark && theme == AppTheme.Terminal) wallpaper.primary else wallpaper.onPrimaryContainer,
         inversePrimary = wallpaper.inversePrimary,
         surfaceTint = wallpaper.primary,
     )
-    AppTheme.Glass, AppTheme.Millennium -> copy(
+    theme == AppTheme.Glass || theme == AppTheme.Millennium -> copy(
         primary = wallpaper.primary,
         primaryContainer = wallpaper.primaryContainer,
         onPrimaryContainer = wallpaper.primary.mixed(Color.Black, 0.2f),
@@ -379,7 +575,7 @@ private fun ColorScheme.accented(theme: AppTheme, wallpaper: ColorScheme): Color
         surfaceTint = wallpaper.primary,
     )
     // As dark as the navy it stands in for, so white still reads on it.
-    AppTheme.Classic -> wallpaper.primary.mixed(Color.Black, 0.3f).let { accent ->
+    else -> wallpaper.primary.mixed(Color.Black, 0.3f).let { accent ->
         copy(primary = accent, primaryContainer = wallpaper.primaryContainer, onPrimaryContainer = accent, surfaceTint = accent)
     }
 }
@@ -387,7 +583,7 @@ private fun ColorScheme.accented(theme: AppTheme, wallpaper: ColorScheme): Color
 private fun orgPaletteOf(theme: AppTheme, dark: Boolean): OrgPalette = when (theme) {
     AppTheme.Standard -> if (dark) OrgPalette.Dark else OrgPalette.Light
     // The GitHub dark tokens are the terminal's already; the rest after its design.
-    AppTheme.Terminal -> OrgPalette.Dark.copy(
+    AppTheme.Terminal -> if (dark) OrgPalette.Dark.copy(
         todo = Color(0xFFFFA657),
         done = Color(0xFF8A978A),
         planning = Color(0xFF8A978A),
@@ -415,8 +611,36 @@ private fun orgPaletteOf(theme: AppTheme, dark: Boolean): OrgPalette = when (the
         codeString = Color(0xFFA5E075),
         codeComment = Color(0xFF8A978A),
         codeTag = Color(0xFF7EE787),
+    ) else OrgPalette.Light.copy(
+        todo = Color(0xFFA84300),
+        done = Color(0xFF586358),
+        planning = Color(0xFF586358),
+        keyword = Color(0xFF586358),
+        checkbox = Color(0xFF0860C7),
+        stars = Color(0xFF8C968C),
+        tag = Color(0xFF7641D3),
+        priority = Color(0xFFC21F2A),
+        statistics = Color(0xFF586358),
+        link = Color(0xFF0860C7),
+        timestamp = Color(0xFF0550AE),
+        code = Color(0xFF855600),
+        verbatim = Color(0xFF116329),
+        markup = Color(0xFF8C968C),
+        bullet = Color(0xFF17752F),
+        descriptionTerm = Color(0xFF1F261F),
+        blockDelimiter = Color(0xFF586358),
+        blockBackground = Color(0xFFEAEDE3),
+        drawer = Color(0xFF586358),
+        comment = Color(0xFF586358),
+        table = Color(0xFF1F261F),
+        tableRule = Color(0xFF8C968C),
+        footnote = Color(0xFF7641D3),
+        horizontalRule = Color(0xFF8C968C),
+        codeString = Color(0xFF116329),
+        codeComment = Color(0xFF586358),
+        codeTag = Color(0xFF17752F),
     )
-    AppTheme.Glass -> OrgPalette.Light.copy(
+    AppTheme.Glass -> if (!dark) OrgPalette.Light.copy(
         todo = Color(0xFFB4410A),
         checkbox = Color(0xFF0A5AD6),
         stars = Color(0xFF8E97AD),
@@ -439,8 +663,29 @@ private fun orgPaletteOf(theme: AppTheme, dark: Boolean): OrgPalette = when (the
         codeString = Color(0xFF9FE0B0),
         codeComment = Color(0xFF9A9BAA),
         codeTag = Color(0xFF9FE0B0),
+    ) else OrgPalette.Dark.copy(
+        todo = Color(0xFFFFA06A),
+        checkbox = Color(0xFF93BFFF),
+        stars = Color(0xFF6F7389),
+        tag = Color(0xFFC4AEFF),
+        link = Color(0xFF93BFFF),
+        timestamp = Color(0xFF5FD0C0),
+        markup = Color(0xFF6F7389),
+        blockBackground = Color(0x14FFFFFF),
+        blockDelimiter = Color(0xFF8D91A6),
+        tableRule = Color(0xFF6F7389),
+        horizontalRule = Color(0xFF6F7389),
+        codeKeyword = Color(0xFFE0A8FF),
+        codeType = Color(0xFF8CC4FF),
+        codeBuiltin = Color(0xFF8CC4FF),
+        codeFunction = Color(0xFF8CC4FF),
+        codeVariable = Color(0xFFE8E8EE),
+        codeConstant = Color(0xFFFFB38A),
+        codeString = Color(0xFF9FE0B0),
+        codeComment = Color(0xFF9A9BAA),
+        codeTag = Color(0xFF9FE0B0),
     )
-    AppTheme.Millennium -> OrgPalette.Light.copy(
+    AppTheme.Millennium -> if (!dark) OrgPalette.Light.copy(
         todo = Color(0xFFA33A00),
         priority = Color(0xFFC3330D),
         checkbox = Color(0xFF0B3FBF),
@@ -457,8 +702,25 @@ private fun orgPaletteOf(theme: AppTheme, dark: Boolean): OrgPalette = when (the
         codeString = Color(0xFFA31515),
         codeComment = Color(0xFF008000),
         codeTag = Color(0xFF800000),
+    ) else OrgPalette.Dark.copy(
+        todo = Color(0xFFFF9D5C),
+        priority = Color(0xFFFF8A80),
+        checkbox = Color(0xFF8FB4FF),
+        tag = Color(0xFFCBA6F2),
+        link = Color(0xFF8FB4FF),
+        timestamp = Color(0xFF8FB4FF),
+        blockBackground = Color(0xFF28282A),
+        codeKeyword = Color(0xFF6CB0FF),
+        codeType = Color(0xFF4EC9B0),
+        codeBuiltin = Color(0xFF4EC9B0),
+        codeFunction = Color(0xFFDCDCAA),
+        codeVariable = Color(0xFF9CDCFE),
+        codeConstant = Color(0xFFB5CEA8),
+        codeString = Color(0xFFE09A84),
+        codeComment = Color(0xFF6A9955),
+        codeTag = Color(0xFFD7BA7D),
     )
-    AppTheme.Classic -> OrgPalette.Light.copy(
+    AppTheme.Classic -> if (!dark) OrgPalette.Light.copy(
         todo = Color(0xFFA00000),
         done = Color(0xFF6E6E6E),
         planning = Color(0xFF404040),
@@ -485,6 +747,40 @@ private fun orgPaletteOf(theme: AppTheme, dark: Boolean): OrgPalette = when (the
         tableRule = Color(0xFF808080),
         footnote = Color(0xFF800080),
         horizontalRule = Color(0xFF808080),
+        codeKeyword = Color(0xFFFF55FF),
+        codeType = Color(0xFF55FFFF),
+        codeBuiltin = Color(0xFF55FFFF),
+        codeFunction = Color(0xFF55FFFF),
+        codeVariable = Color.White,
+        codeConstant = Color(0xFFFFFF55),
+        codeString = Color(0xFF55FF55),
+        codeComment = Color(0xFF808080),
+        codeTag = Color(0xFFFFFF55),
+    ) else OrgPalette.Dark.copy(
+        todo = Color(0xFFFF7B7B),
+        done = Color(0xFF8A8A8A),
+        planning = Color(0xFFB4B4B4),
+        keyword = Color(0xFF9A9A9A),
+        checkbox = Color(0xFF9AA8FF),
+        stars = Color(0xFF707070),
+        tag = Color(0xFFE69AE6),
+        priority = Color(0xFFFF7B7B),
+        statistics = Color(0xFFB4B4B4),
+        link = Color(0xFF8AB4FF),
+        timestamp = Color(0xFF8AB4FF),
+        code = Color(0xFFFF9A9A),
+        verbatim = Color(0xFF9AA8FF),
+        markup = Color(0xFF707070),
+        bullet = Color(0xFF9AA8FF),
+        descriptionTerm = Color(0xFFE4E4E4),
+        blockDelimiter = Color(0xFF808080),
+        blockBackground = Color(0xFF2A2A2A),
+        drawer = Color(0xFF9A9A9A),
+        comment = Color(0xFF55CC55),
+        table = Color(0xFFE4E4E4),
+        tableRule = Color(0xFF6A6A6A),
+        footnote = Color(0xFFE69AE6),
+        horizontalRule = Color(0xFF6A6A6A),
         codeKeyword = Color(0xFFFF55FF),
         codeType = Color(0xFF55FFFF),
         codeBuiltin = Color(0xFF55FFFF),

@@ -11,9 +11,9 @@ expect fun HideStatusBar(hidden: Boolean)
 
 /**
  * Light or dark icons in the system's bars, to read over what the theme draws under them: the
- * status bar's over the top of the screen, the navigation bar's over its foot. [fixedDark] is whether
- * the theme is always dark or always light, null when it follows the system, for a platform whose
- * bars can only follow the window's style.
+ * status bar's over the top of the screen, the navigation bar's over its foot. [windowDark] is for a
+ * platform whose bars can only follow the window's style: the style that gives the status bar asked
+ * for, or null where the system's own already does and the window is left to follow it.
  */
 @Composable
-expect fun SystemBarIcons(lightStatusIcons: Boolean, lightNavigationIcons: Boolean, fixedDark: Boolean?)
+expect fun SystemBarIcons(lightStatusIcons: Boolean, lightNavigationIcons: Boolean, windowDark: Boolean?)

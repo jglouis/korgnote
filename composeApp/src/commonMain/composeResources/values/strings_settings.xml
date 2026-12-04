@@ -64,10 +64,14 @@
     <string name="settings_wallpaper_colours">Colours from the wallpaper</string>
     <string name="settings_wallpaper_colours_hint">The app and its widgets take the colours Android picks from your wallpaper: all of them in the Standard theme, the accent in the others. TODO keywords, tags and links keep their own, so they read the same whatever the wallpaper.</string>
 
+    <string name="theme_mode_title">Light or dark</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
     <string name="theme_standard">Standard</string>
-    <string name="theme_standard_hint">Material’s colours, light or dark as the system is set</string>
+    <string name="theme_standard_hint">Material’s colours</string>
     <string name="theme_terminal">Terminal</string>
-    <string name="theme_terminal_hint">Green on black, in a monospaced font</string>
+    <string name="theme_terminal_hint">A terminal’s green, in a monospaced font</string>
     <string name="theme_glass">Glass</string>
     <string name="theme_glass_hint">Frosted panes floating over soft colour</string>
     <string name="theme_millennium">Millennium</string>

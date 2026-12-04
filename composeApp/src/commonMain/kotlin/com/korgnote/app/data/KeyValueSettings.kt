@@ -73,6 +73,10 @@ abstract class KeyValueSettings : SettingsRepository {
 
     override fun setTheme(name: String?) = write(KEY_THEME, name.orEmpty())
 
+    override fun getThemeMode(): String? = read(KEY_THEME_MODE)?.takeIf { it.isNotEmpty() }
+
+    override fun setThemeMode(name: String?) = write(KEY_THEME_MODE, name.orEmpty())
+
     protected companion object {
         const val KEY_NOTES_SOURCE = "notes_source"
         const val KEY_REMINDERS = "reminders"
@@ -87,6 +91,7 @@ abstract class KeyValueSettings : SettingsRepository {
         const val KEY_ORG = "org"
         const val KEY_WALLPAPER_COLORS = "wallpaper_colors"
         const val KEY_THEME = "theme"
+        const val KEY_THEME_MODE = "theme_mode"
     }
 }
 

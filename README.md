@@ -227,21 +227,25 @@ port forwarding or a proxy in TCP passthrough mode.
 
 The app looks as at the top of this page unless you choose otherwise, in **Settings → Appearance**.
 There are four other themes. Each has its own bars, buttons, menus and dialogs, and draws your notes
-and your calendar its own way; the choice is kept on the device.
+and your calendar its own way; the choice is kept on the device. Every theme has a light and a dark
+side: **Light or dark**, in the same place, says which, or leaves it to the system. The pictures
+show each as it was first drawn.
 
-**Terminal** — green on black in a monospaced font, your notes as Org writes them.
+**Terminal** — green on black in a monospaced font, your notes as Org writes them; ink on paper
+when light.
 
 ![The Terminal theme: a note, the agenda, the week and the month, green on black](docs/screenshots/theme-terminal.png)
 
-**Glass** — frosted panes floating over soft colour.
+**Glass** — frosted panes floating over soft colour; smoked ones over deep colour when dark.
 
 ![The Glass theme: a note, the agenda, the week and the month, on frosted panes](docs/screenshots/theme-glass.png)
 
-**Millennium** — blue title bars, tabs and a taskbar, after desktops around 2000.
+**Millennium** — blue title bars, tabs and a taskbar, after desktops around 2000; the same bars over
+dark windows at night.
 
 ![The Millennium theme: a note, the agenda, the week and the month, in blue-framed windows](docs/screenshots/theme-millennium.png)
 
-**Classic** — grey bevelled windows and buttons, after desktops of the 90s.
+**Classic** — grey bevelled windows and buttons, after desktops of the 90s; charcoal ones when dark.
 
 ![The Classic theme: a note, the agenda, the week and the month, in grey bevelled windows](docs/screenshots/theme-classic.png)
 

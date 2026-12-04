@@ -38,14 +38,14 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
  */
 @Composable
 internal fun PreviewTheme(dark: Boolean, content: @Composable () -> Unit) {
-    KorgNoteTheme(theme = LocalPreviewAppTheme.current, systemDark = dark) {
+    KorgNoteTheme(theme = LocalPreviewAppTheme.current, dark = dark) {
         Surface { content() }
     }
 }
 
 /**
- * Draws [content]'s [PreviewTheme] in [theme] instead of the standard one. Those themes are light
- * or dark by design, so the `dark` that [content] passes on makes no difference to them.
+ * Draws [content]'s [PreviewTheme] in [theme] instead of the standard one, light or dark as
+ * [content] asks.
  */
 @Composable
 internal fun InPreviewTheme(theme: AppTheme, content: @Composable () -> Unit) {

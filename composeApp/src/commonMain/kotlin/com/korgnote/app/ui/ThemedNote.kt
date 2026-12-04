@@ -150,7 +150,7 @@ private fun Modifier.frameSegment(
         val side = if (nesting == 0) 16.dp else 12.dp
         padding(bottom = if (gapBelow) 12.dp else 0.dp)
             // A card on a card is whiter than the one it lies on, which is what sets it apart.
-            .background(Color.White.copy(alpha = if (nesting == 0) 0.5f else 0.45f), RoundedCornerShape(top, top, bottom, bottom))
+            .background(GlassColors.sheet(if (nesting == 0) 0.5f else 0.45f), RoundedCornerShape(top, top, bottom, bottom))
             .then(
                 if (glow == null) {
                     Modifier
@@ -180,10 +180,11 @@ private fun Modifier.frameSegment(
     }
     AppTheme.Millennium -> {
         // White, then the pane's tint, and so on down: a pane always differs from the one it is in.
-        val body = if (nesting % 2 == 0) Color.White else MillenniumColors.paneBody
-        val edge = if (nesting % 2 == 0) MillenniumColors.paneEdge else Color.White
+        val body = if (nesting % 2 == 0) MillenniumColors.well else MillenniumColors.paneBody
+        val edge = if (nesting % 2 == 0) MillenniumColors.paneEdge else MillenniumColors.bandStart
         val hasBand = opens && segment.level > 0
-        val bandEnd = MillenniumColors.paneEdge
+        val bandStart = MillenniumColors.bandStart
+        val bandEnd = MillenniumColors.bandEnd
         padding(bottom = if (gapBelow) 12.dp else 0.dp)
             .drawBehind {
                 val px = 1.dp.toPx()
@@ -195,7 +196,7 @@ private fun Modifier.frameSegment(
                     drawRect(body)
                     if (hasBand) {
                         val height = maxOf(PANE_BAND.toPx(), band?.invoke() ?: 0f)
-                        drawRect(Brush.horizontalGradient(listOf(Color.White, bandEnd)), size = Size(size.width, height))
+                        drawRect(Brush.horizontalGradient(listOf(bandStart, bandEnd)), size = Size(size.width, height))
                     }
                     if (glow != null) drawRect(glow())
                 }
@@ -221,7 +222,7 @@ private fun Modifier.frameSegment(
                 if (opens) drawLine(color, Offset(left, top + px / 2 + shift), Offset(right, top + px / 2 + shift), px)
                 if (closes) drawLine(color, Offset(left, foot), Offset(right + px / 2, foot), px)
             }
-            etch(Color.White, px)
+            etch(ClassicColors.light, px)
             etch(ClassicColors.shadow, 0f)
         }
         .padding(start = 8.dp, end = 6.dp, bottom = if (closes) 8.dp else if (segment.own) 4.dp else 0.dp)
@@ -279,14 +280,14 @@ internal fun headingLook(level: Int): HeadingLook? {
         )
         AppTheme.Classic ->
             if (level <= 1) HeadingLook(
-                style = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black),
+                style = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ClassicColors.ink),
                 padding = PaddingValues(top = 2.dp, bottom = 2.dp),
                 tagsBelow = true,
             ) else HeadingLook(
-                style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = Color.Black),
+                style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = ClassicColors.ink),
                 padding = PaddingValues(bottom = 6.dp),
                 tagsBelow = false,
-                titleBackground = Color.White,
+                titleBackground = ClassicColors.well,
             )
     }
 }
@@ -305,7 +306,7 @@ internal fun ThemedHeadingTags(tags: List<String>, level: Int, modifier: Modifie
 internal fun PaneChevron(expanded: Boolean, modifier: Modifier = Modifier) {
     Box(modifier.size(PANE_BAND), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(17.dp).background(Color.White, CircleShape).border(1.dp, MillenniumColors.paneEdge, CircleShape).drawBehind {
+            Modifier.size(17.dp).background(MillenniumColors.well, CircleShape).border(1.dp, MillenniumColors.paneEdge, CircleShape).drawBehind {
                 val w = size.width
                 val up = if (expanded) -1f else 1f
                 val mid = size.height / 2
@@ -354,32 +355,32 @@ internal fun tableLook(): TableLook? {
         AppTheme.Glass -> TableLook(
             frame = Modifier,
             columnLine = null,
-            rule = Color(0x2E1C1C1E),
-            rowLine = Color(0x141C1C1E),
+            rule = GlassColors.rule,
+            rowLine = GlassColors.hairline,
             header = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.onSurfaceVariant),
             cell = TextStyle(fontSize = 13.sp, color = colors.onSurface),
             cellPadding = PaddingValues(horizontal = 6.dp, vertical = 7.dp),
         )
         // A list view: column headers as buttons, rows with nothing between them.
-        AppTheme.Millennium -> TextStyle(fontSize = 11.sp, lineHeight = 16.sp, color = Color.Black).let { type ->
+        AppTheme.Millennium -> TextStyle(fontSize = 11.sp, lineHeight = 16.sp, color = MillenniumColors.ink).let { type ->
             TableLook(
-                frame = Modifier.background(Color.White).border(1.dp, Color(0xFF7F9DB9)).padding(1.dp),
+                frame = Modifier.background(MillenniumColors.well).border(1.dp, MillenniumColors.fieldEdge).padding(1.dp),
                 columnLine = null,
-                rule = Color(0xFFD6D2C2),
-                headerBackground = Brush.verticalGradient(listOf(Color.White, Color(0xFFEBEADB))),
+                rule = MillenniumColors.rule,
+                headerBackground = MillenniumColors.columnHeader,
                 headerFrame = Modifier.drawBehind {
-                    drawLine(Color(0xFFD0D0BF), Offset(size.width - 0.5.dp.toPx(), 0f), Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx())
+                    drawLine(MillenniumColors.columnLine, Offset(size.width - 0.5.dp.toPx(), 0f), Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx())
                 },
                 header = type,
                 cell = type,
                 cellPadding = PaddingValues(horizontal = 6.dp, vertical = 3.dp),
             )
         }
-        AppTheme.Classic -> TextStyle(fontSize = 11.sp, lineHeight = 15.sp, color = Color.Black).let { type ->
+        AppTheme.Classic -> TextStyle(fontSize = 11.sp, lineHeight = 15.sp, color = ClassicColors.ink).let { type ->
             TableLook(
-                frame = Modifier.background(Color.White).bevel(Bevel.Field).padding(2.dp),
+                frame = Modifier.background(ClassicColors.well).bevel(Bevel.Field).padding(2.dp),
                 columnLine = null,
-                rule = ClassicColors.shadow,
+                rule = ClassicColors.line,
                 headerBackground = Brush.verticalGradient(listOf(ClassicColors.face, ClassicColors.face)),
                 headerFrame = Modifier.bevel(Bevel.ThinRaised),
                 header = type,
@@ -415,7 +416,7 @@ internal fun blockLook(code: Boolean = true): BlockLook? {
     val theme = LocalAppTheme.current
     if (!code && theme == AppTheme.Glass) {
         return BlockLook(
-            background = Color(0x0F1C1C1E),
+            background = GlassColors.tint,
             content = colors.onSurface,
             shape = RoundedCornerShape(14.dp),
             font = TextStyle(fontFamily = mono, fontSize = 11.sp, lineHeight = 17.6.sp),
@@ -423,10 +424,10 @@ internal fun blockLook(code: Boolean = true): BlockLook? {
     }
     if (!code && theme == AppTheme.Classic) {
         return BlockLook(
-            background = Color.White,
-            content = Color.Black,
+            background = ClassicColors.well,
+            content = ClassicColors.ink,
             shape = RoundedCornerShape(0.dp),
-            border = BorderStroke(1.dp, ClassicColors.shadow),
+            border = BorderStroke(1.dp, ClassicColors.line),
             font = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 16.sp),
         )
     }
@@ -441,22 +442,24 @@ internal fun blockLook(code: Boolean = true): BlockLook? {
             font = TextStyle(fontFamily = mono, fontSize = 12.sp, lineHeight = 18.sp),
         )
         AppTheme.Glass -> BlockLook(
-            background = Color(0xD11C1C1E),
+            background = GlassColors.code,
             content = Color(0xFFE8E8EE),
             shape = RoundedCornerShape(14.dp),
             font = TextStyle(fontFamily = mono, fontSize = 11.sp, lineHeight = 17.6.sp),
         )
         AppTheme.Millennium -> BlockLook(
-            background = Color.White,
-            content = Color.Black,
+            background = MillenniumColors.well,
+            content = MillenniumColors.ink,
             shape = RoundedCornerShape(0.dp),
-            border = BorderStroke(1.dp, Color(0xFF7F9DB9)),
+            border = BorderStroke(1.dp, MillenniumColors.fieldEdge),
             font = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 16.5.sp),
         )
         AppTheme.Classic -> BlockLook(
             background = Color.Black,
             content = Color(0xFFC0C0C0),
             shape = RoundedCornerShape(0.dp),
+            // On a well that is near black itself, the console window needs its edge.
+            border = if (OrgColors.dark) BorderStroke(1.dp, ClassicColors.highlight) else null,
             font = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 16.sp),
         )
     }

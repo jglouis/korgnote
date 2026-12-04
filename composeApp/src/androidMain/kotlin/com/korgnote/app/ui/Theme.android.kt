@@ -3,6 +3,7 @@ package com.korgnote.app.ui
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -22,6 +23,10 @@ internal actual fun wallpaperColorScheme(dark: Boolean): ColorScheme? {
 }
 
 internal actual val wallpaperColorsAvailable: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+/** The system's own mode is what Compose reports here. */
+@Composable
+internal actual fun systemInDarkTheme(): Boolean = isSystemInDarkTheme()
 
 /**
  * Whether Android's colour roles (14 and on: `system_primary_light` and the rest, which Compose's

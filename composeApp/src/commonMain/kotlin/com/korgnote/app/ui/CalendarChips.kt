@@ -215,10 +215,11 @@ internal fun DayNumber(date: LocalDate, isToday: Boolean, dim: Boolean = false) 
         }
         return
     }
+    val (fill, onFill) = accentFill()
     Box(
         Modifier
             .size(sizes.dayNumber)
-            .background(if (isToday) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape),
+            .background(if (isToday) fill else Color.Transparent, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -227,7 +228,7 @@ internal fun DayNumber(date: LocalDate, isToday: Boolean, dim: Boolean = false) 
             fontSize = sizes.dayNumberFont,
             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
             color = when {
-                isToday -> MaterialTheme.colorScheme.onPrimary
+                isToday -> onFill
                 dim -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 else -> MaterialTheme.colorScheme.onSurface
             },

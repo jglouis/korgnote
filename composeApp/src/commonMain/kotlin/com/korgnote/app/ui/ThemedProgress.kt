@@ -101,12 +101,12 @@ private fun MaterialPill(fraction: Float, label: String, complete: Boolean, glas
  */
 @Composable
 private fun ClassicProgress(fraction: Float, label: String, modifier: Modifier) {
-    Row(modifier.background(Color.White).padding(horizontal = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.background(ClassicColors.well).padding(horizontal = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.width(46.dp).height(12.dp).background(ClassicColors.face).bevel(Bevel.ThinSunken)
-                .padding(2.dp).drawBehind { blocks(fraction, ClassicColors.accent, block = 4.dp, gap = 1.dp) },
+                .padding(2.dp).drawBehind { blocks(fraction, ClassicColors.mark, block = 4.dp, gap = 1.dp) },
         )
-        Text(label, style = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, color = Color.Black), modifier = Modifier.padding(start = 5.dp))
+        Text(label, style = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, color = ClassicColors.ink), modifier = Modifier.padding(start = 5.dp))
     }
 }
 
@@ -116,7 +116,7 @@ private fun MillenniumProgress(fraction: Float, label: String, modifier: Modifie
     val shape = RoundedCornerShape(3.dp)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.width(48.dp).height(12.dp).clip(shape).background(Color.White).border(1.dp, MillenniumColors.frame, shape)
+            Modifier.width(48.dp).height(12.dp).clip(shape).background(MillenniumColors.well).border(1.dp, MillenniumColors.frame, shape)
                 .padding(horizontal = 2.dp, vertical = 2.dp)
                 .drawBehind { blocks(fraction, MILLENNIUM_GREEN, block = 5.dp, gap = 1.dp) },
         )

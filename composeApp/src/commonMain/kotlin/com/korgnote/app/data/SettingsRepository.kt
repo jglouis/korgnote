@@ -127,6 +127,14 @@ interface SettingsRepository {
     fun getTheme(): String? = null
 
     fun setTheme(name: String?) {}
+
+    /**
+     * Whether the app is light, dark or as the system is, by name; null where none was ever chosen,
+     * which is for the theme to say. Kept per device, with the theme.
+     */
+    fun getThemeMode(): String? = null
+
+    fun setThemeMode(name: String?) {}
 }
 
 /** Pinned notes as one stored string, a path per line: a note path never holds a line break. */
