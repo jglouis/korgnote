@@ -188,7 +188,7 @@ class CalendarLayoutTest {
             :END:
         """.trimIndent()
         val index = index(text)
-        val day = layoutDay(index.on(today), index.clocks.on(today, now = kotlinx.datetime.LocalDateTime(today, kotlinx.datetime.LocalTime(18, 0))))
+        val day = layoutDay(index.on(today), index.clocks.on(today, now = LocalDateTime(today, kotlinx.datetime.LocalTime(18, 0))))
         // The meeting keeps the first column; the work overlapping it takes the second.
         assertEquals(0 to 2, day.events.single().let { it.column to it.columns })
         val (early, late) = day.clocked.sortedBy { it.startMinute }

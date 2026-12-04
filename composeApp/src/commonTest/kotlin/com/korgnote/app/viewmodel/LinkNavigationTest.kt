@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.test.*
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /** Following links and coming back (T21), through the view model; the rules are in `OrgLinksTest`. */
@@ -63,7 +64,7 @@ class LinkNavigationTest {
 
     /** The message line once something is on it: a link's message is looked up in the app's language first. */
     private suspend fun shownMessage(): String = withContext(Dispatchers.Default) {
-        withTimeout(5.seconds) { while (viewModel.lastErrorMessage.isEmpty()) delay(5) }
+        withTimeout(5.seconds) { while (viewModel.lastErrorMessage.isEmpty()) delay(5.milliseconds) }
         viewModel.lastErrorMessage
     }
 

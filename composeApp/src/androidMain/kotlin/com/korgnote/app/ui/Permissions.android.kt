@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.edit
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.korgnote.app.capture.hiddenCalendarAccounts
 import korgnote.composeapp.generated.resources.Res
@@ -108,7 +109,7 @@ actual fun rememberCalendarAccountAccess(): CalendarAccountAccess? {
             override val askedBefore: Boolean get() = prefs.getBoolean(KEY_ACCOUNTS_ASKED, false)
 
             override fun request(onDone: () -> Unit) {
-                prefs.edit().putBoolean(KEY_ACCOUNTS_ASKED, true).apply()
+                prefs.edit { putBoolean(KEY_ACCOUNTS_ASKED, true) }
                 waiting = onDone
                 // Read here, on the main thread, from a table of a few rows, as the chooser opens on a tap.
                 val hidden = hiddenCalendarAccounts(context)

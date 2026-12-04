@@ -22,7 +22,7 @@ enum class DraftInsert {
     TABLE,
 }
 
-/** Whether [what] has somewhere to go in [text]: the heading's own things need a heading. */
+/** Whether this insert has somewhere to go in [text]: the heading's own things need a heading. */
 fun DraftInsert.fitsIn(text: String): Boolean = when (this) {
     DraftInsert.LINK, DraftInsert.CHECKBOX, DraftInsert.TABLE -> true
     DraftInsert.TAG, DraftInsert.SCHEDULE, DraftInsert.LOCATION -> OrgSyntax.heading.containsMatchIn(firstLine(text))

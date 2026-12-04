@@ -621,7 +621,7 @@ fun TagChips(
     maxLines: Int = Int.MAX_VALUE,
     /** What a tap on a chip does, when it does something of its own; nothing, and the tap goes to what holds them. */
     onTag: ((String) -> Unit)? = null,
-    /** What a screen reader says a tap on [tag] does. */
+    /** What a screen reader says a tap on `tag` does. */
     tagClickLabel: @Composable (tag: String) -> String? = { null },
 ) {
     if (LocalAppTheme.current != AppTheme.Standard) {

@@ -111,8 +111,8 @@ class NoteChanges(
     }
 
     private suspend fun save(path: String, base: String?, text: String, keywords: OrgTodoConfig): Boolean {
-        var saved = text
-        var broughtBack = false
+        val saved: String
+        val broughtBack: Boolean
         val written = try {
             // A heading's `[2/5]` counts what is under it, which the edit may have changed — and only
             // those over the edit: the rest of the note is saved as it was.
@@ -255,13 +255,6 @@ class NoteChanges(
     }
 
     /**
-     * [change] made to the note at [path], on the text the person was looking at — the open one as it
-     * stands on screen, or another as the library has it — then saved and pushed as a keyword change is.
-     *
-     * @param byOffset whether [change] goes by an offset from what the calendar shows, which is refused if
-     * the note has moved on. One that makes sure of its place some other way, by a title or a stamp, is not.
-     */
-    /**
      * The note at [path] to make a change on, when what the change is about still holds in it. Its text
      * may have had to be read and have moved on since it was shown, leaving the place to change
      * somewhere else, or another heading in its place: it is refused then, with nothing lost, and what
@@ -290,6 +283,13 @@ class NoteChanges(
         return true
     }
 
+    /**
+     * [change] made to the note at [path], on the text the person was looking at — the open one as it
+     * stands on screen, or another as the library has it — then saved and pushed as a keyword change is.
+     *
+     * @param byOffset whether [change] goes by an offset from what the calendar shows, which is refused if
+     * the note has moved on. One that makes sure of its place some other way, by a title or a stamp, is not.
+     */
     suspend fun changeNote(path: String, byOffset: Boolean = true, change: (OrgDocument) -> OrgDocument) {
         val made = if (path == note.path) {
             if (byOffset && note.replicaText != null && hasMoved(path, note.content)) return

@@ -162,7 +162,7 @@ fun OrgDocument.cancelClock(heading: OrgSection): OrgDocument {
     val lineEnd = (clock.line.last + 1).let { if (it < text.length) it else it - 1 }
     val removed = replace(clock.line.first..lineEnd, "")
     val after = removed.nodeAt<OrgSection>(start)?.takeIf { it.range.first == start } ?: return removed
-    val drawer = removed.logbookOf(after) ?: return removed
+    val drawer = logbookOf(after) ?: return removed
     if (drawer.lines.any { it.isNotBlank() }) return removed
     val drawerEnd = (drawer.range.last).coerceAtMost(removed.text.length - 1)
     return removed.replace(drawer.range.first..drawerEnd, "")
@@ -266,7 +266,7 @@ private fun String.containsBetween(word: String, from: Int, to: Int): Boolean =
     substring(from, minOf(to + word.length - 1, length)).contains(word)
 
 /** [heading]'s own `:LOGBOOK:` drawer, wherever it is in its entry, when it is terminated. */
-private fun OrgDocument.logbookOf(heading: OrgSection): OrgDrawer? =
+private fun logbookOf(heading: OrgSection): OrgDrawer? =
     heading.children.filterIsInstance<OrgDrawer>()
         .firstOrNull { it.name.equals("LOGBOOK", ignoreCase = true) && !it.unterminated && !it.range.isEmpty() }
 

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.data_or
 import korgnote.composeapp.generated.resources.files_internal_storage
@@ -38,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 class AndroidFileOpener(private val context: Context) : FileOpener {
 
     override suspend fun open(folder: String, below: List<String>): FileOpenResult {
-        val tree = Uri.parse(folder)
+        val tree = folder.toUri()
         if (tree.scheme != "content") return FileOpenResult.NeedsMapping
         val found = try {
             withContext(Dispatchers.IO) { find(tree, below) }
@@ -125,7 +126,7 @@ actual fun folderLabel(folder: String): String = folderLabel(folder, stringResou
 
 /** [folderLabel], away from composition: [internalStorage] is what the device's own storage is called. */
 private fun folderLabel(folder: String, internalStorage: String): String {
-    val uri = Uri.parse(folder)
+    val uri = folder.toUri()
     val id = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull() ?: return folder
     if (uri.authority != "com.android.externalstorage.documents") return id
     val volume = id.substringBefore(':')
@@ -149,7 +150,7 @@ actual fun rememberFilePicker(mappings: List<FileLinkMapping>, onPicked: (Picked
         if (document != null) scope.launch { currentOnPicked(pickedFile(context, document, currentMappings)) }
     }
     return {
-        val tree = currentMappings.map { Uri.parse(it.to) }.firstOrNull { it.scheme == "content" }
+        val tree = currentMappings.map { it.to.toUri() }.firstOrNull { it.scheme == "content" }
         val start = tree?.let {
             runCatching { DocumentsContract.buildDocumentUriUsingTree(it, DocumentsContract.getTreeDocumentId(it)) }.getOrNull()
         }
@@ -158,11 +159,11 @@ actual fun rememberFilePicker(mappings: List<FileLinkMapping>, onPicked: (Picked
 }
 
 private suspend fun pickedFile(context: Context, document: Uri, mappings: List<FileLinkMapping>): PickedFile {
-    val trees = mappings.filter { Uri.parse(it.to).scheme == "content" }
+    val trees = mappings.filter { it.to.toUri().scheme == "content" }
     if (trees.isEmpty()) {
         return PickedFile.NotLinkable(getString(Res.string.files_pick_needs_mapping))
     }
-    val path = trees.linkPathFor { mapping -> runCatching { below(context, Uri.parse(mapping.to), document) }.getOrNull() }
+    val path = trees.linkPathFor { mapping -> runCatching { below(context, mapping.to.toUri(), document) }.getOrNull() }
     return if (path != null) {
         PickedFile.Linkable(path)
     } else {

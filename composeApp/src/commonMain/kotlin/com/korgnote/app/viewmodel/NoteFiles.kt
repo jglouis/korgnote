@@ -196,9 +196,8 @@ class NoteFiles(
         val original = conflictOriginalOf(copy) ?: return null
         val (note, copied) = try {
             (library.text(original) ?: return null) to (library.text(copy) ?: return null)
-        } catch (e: CancellationException) {
-            throw e
         } catch (t: Throwable) {
+            if (t is CancellationException) throw t
             println("[DEBUG_LOG][NoteFiles] Reading $copy to compare failed: $t")
             return null
         }

@@ -63,10 +63,10 @@ fun SearchScreen(
     query: String,
     results: List<SearchHit>,
     onQueryChange: (String) -> Unit,
-    /** Whether more results may still come, from notes being read. */
-    searching: Boolean = false,
     onOpen: (SearchHit) -> Unit,
     modifier: Modifier = Modifier,
+    /** Whether more results may still come, from notes being read. */
+    searching: Boolean = false,
     /** Whether [query] is one of the saved searches, which the field's bookmark shows. */
     saved: Boolean = false,
     /** Saves [query], or forgets it when [saved]; null hides the bookmark. */

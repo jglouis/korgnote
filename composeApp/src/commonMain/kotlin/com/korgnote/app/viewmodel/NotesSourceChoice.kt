@@ -21,7 +21,7 @@ class NotesSourceChoice(
     private val settings: SettingsRepository,
     /** The server's replica, which holds notes on a device synced before there was a choice. */
     private val replica: DocumentStore,
-    private val offersFolder: Boolean = offersNotesFolder,
+    offersFolder: Boolean = offersNotesFolder,
 ) {
     var current by mutableStateOf(settings.chosenNotesSource(offersFolder))
         private set

@@ -62,7 +62,7 @@ class AppConflictTest {
         onNodeWithText("Compare versions").assertExists()
 
         // As another device settling it would: the copy goes, and the comparison has no two sides left.
-        runBlocking { viewModel.noteFiles.discardConflictCopy(copy) }
+        viewModel.noteFiles.discardConflictCopy(copy)
 
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Compare versions").fetchSemanticsNodes().isEmpty() }
         onNodeWithText("Compare").assertDoesNotExist()

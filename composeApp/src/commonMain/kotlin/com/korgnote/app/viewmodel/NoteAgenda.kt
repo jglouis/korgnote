@@ -95,9 +95,8 @@ class NoteAgenda(
             try {
                 reminderWords = reminderWords()
                 refreshReminders()
-            } catch (e: CancellationException) {
-                throw e
             } catch (t: Throwable) {
+                if (t is CancellationException) throw t
                 println("[DEBUG_LOG][NoteAgenda] Loading the reminders' words failed: ${t.message}")
             }
         }
@@ -134,9 +133,8 @@ class NoteAgenda(
             reminderLock.withLock {
                 try {
                     notifications.replaceAll(plan)
-                } catch (e: CancellationException) {
-                    throw e
                 } catch (t: Throwable) {
+                    if (t is CancellationException) throw t
                     println("[DEBUG_LOG][NoteAgenda] Scheduling reminders failed: ${t.message}")
                 }
             }

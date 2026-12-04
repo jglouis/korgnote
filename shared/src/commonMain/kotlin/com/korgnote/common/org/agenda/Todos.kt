@@ -101,9 +101,9 @@ fun openTodos(path: String, text: String, fallback: OrgTodoConfig = DEFAULT_TODO
 data class TodoGroup(val keyword: String, val todos: List<TodoEntry>)
 
 /**
- * [todos] grouped by keyword, the groups in the order the notes declare their keywords and then by
- * name, and each group most important first, then soonest due, then by file and position: Org's
- * `todo-state-up priority-down`, with the due date to break ties.
+ * These entries grouped by keyword, the groups in the order the notes declare their keywords and
+ * then by name, and each group most important first, then soonest due, then by file and position:
+ * Org's `todo-state-up priority-down`, with the due date to break ties.
  */
 fun List<TodoEntry>.grouped(): List<TodoGroup> =
     groupBy { it.todo }

@@ -255,9 +255,8 @@ class NoteIndex(
         read: suspend (List<String>) -> Map<String, String>,
     ): Map<String, String> = try {
         read(paths)
-    } catch (e: CancellationException) {
-        throw e
     } catch (t: Throwable) {
+        if (t is CancellationException) throw t
         if (paths.size > 1) {
             paths.flatMap { readSafely(listOf(it), stamps, read).entries }.associate { it.key to it.value }
         } else {
@@ -269,9 +268,8 @@ class NoteIndex(
 
     private fun scanned(path: String, text: String): NoteFacts = try {
         factsOf(path, text)
-    } catch (e: CancellationException) {
-        throw e
     } catch (t: Throwable) {
+        if (t is CancellationException) throw t
         println("[DEBUG_LOG][NoteIndex] Scanning $path failed: $t")
         NoteFacts(leftOut = LeftOut.Unreadable)
     }

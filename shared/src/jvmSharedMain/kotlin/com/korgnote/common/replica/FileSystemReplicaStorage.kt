@@ -45,7 +45,7 @@ class FileSystemReplicaStorage(root: File) : ReplicaStorage {
             .toList()
     }
 
-    override suspend fun stamps(): Map<String, FileStamp>? = withContext(Dispatchers.IO) {
+    override suspend fun stamps(): Map<String, FileStamp> = withContext(Dispatchers.IO) {
         if (!notesDir.isDirectory) return@withContext emptyMap()
         notesDir.walkTopDown()
             .filter { it.isFile && it.extension == "org" }

@@ -1,5 +1,6 @@
 package com.korgnote.app.notifications
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -47,7 +48,9 @@ class AndroidClockNotifier(
         scope.launch { post(clocks) }
     }
 
+    // Posted only once notifications are found enabled, and a permission withdrawn since is caught.
     /** [show], returning once the notification is up, or gone. */
+    @SuppressLint("MissingPermission")
     suspend fun post(clocks: List<ClockRunning>) = order.withLock {
         val notifications = NotificationManagerCompat.from(app)
         val newest = clocks.firstOrNull()

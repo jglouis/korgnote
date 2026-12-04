@@ -215,7 +215,7 @@ private fun LocalDateTime.minusMinutes(minutes: Int): LocalDateTime =
 /**
  * Holds the device's pending reminders.
  *
- * [replaceAll] is the whole contract: afterwards the device holds exactly [reminders]. Everything
+ * [replaceAll] is the whole contract: afterwards the device holds exactly `reminders`. Everything
  * else — asking for permission, surviving a reboot, the iOS limit — is each platform's business.
  */
 interface NotificationScheduler {

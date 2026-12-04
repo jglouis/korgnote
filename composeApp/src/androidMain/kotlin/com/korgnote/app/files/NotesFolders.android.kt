@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import com.korgnote.common.replica.FileStamp
 import com.korgnote.common.replica.FolderEntry
 import com.korgnote.common.replica.NoteFolder
@@ -46,7 +47,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
  */
 class SafNoteFolder(private val context: Context, location: String) : NoteFolder {
 
-    private val tree = Uri.parse(location)
+    private val tree = location.toUri()
     private val resolver get() = context.contentResolver
     private val rootId: String = DocumentsContract.getTreeDocumentId(tree)
 

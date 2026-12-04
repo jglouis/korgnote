@@ -113,9 +113,8 @@ class LinkNavigator(
             scope.launch {
                 val text = try {
                     library.text(searched)
-                } catch (e: CancellationException) {
-                    throw e
                 } catch (t: Throwable) {
+                    if (t is CancellationException) throw t
                     println("[DEBUG_LOG][LinkNavigator] Reading $searched failed: $t")
                     null
                 }

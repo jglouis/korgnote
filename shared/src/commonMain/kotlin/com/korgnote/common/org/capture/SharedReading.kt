@@ -111,7 +111,7 @@ private fun placeFrom(link: String, subject: String?, around: List<String>, expa
 
     var name: String? = null
     var address: String? = null
-    var coordinates: String? = null
+    val coordinates: String?
     when {
         geoUri -> {
             coordinates = link.removePrefix("geo:").substringBefore('?').substringBefore(';')

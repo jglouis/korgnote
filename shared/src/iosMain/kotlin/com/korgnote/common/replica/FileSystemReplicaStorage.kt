@@ -80,7 +80,7 @@ class FileSystemReplicaStorage(root: String) : ReplicaStorage {
     }
 
     /** From each file's attributes, as [list] finds the files: no note is read. */
-    override suspend fun stamps(): Map<String, FileStamp>? = withContext(Dispatchers.IO) {
+    override suspend fun stamps(): Map<String, FileStamp> = withContext(Dispatchers.IO) {
         val enumerator = manager.enumeratorAtPath(notesDir) ?: return@withContext emptyMap()
         val recorded = readMeta().files.keys.groupBy(::accentsTogether)
         val found = mutableMapOf<String, FileStamp>()

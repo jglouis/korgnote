@@ -1,6 +1,5 @@
 package com.korgnote.app.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
@@ -46,7 +45,7 @@ class CalendarActions(
     val clockOut: (file: String, headingOffset: Int) -> Unit,
     /** Opens the note at a clocked heading, as a tap on an entry opens its note. */
     val open: (file: String, headingOffset: Int) -> Unit,
-    /** The keywords of the note at [file]: its own `#+TODO:`, or Org's own when it declares none. */
+    /** The keywords of the note at `file`: its own `#+TODO:`, or Org's own when it declares none. */
     val keywords: (file: String) -> OrgTodoConfig,
     /** Sets the heading's keyword, or clears it for null, as the note's keyword menu does. */
     val setTodo: (file: String, headingOffset: Int, keyword: String?) -> Unit,

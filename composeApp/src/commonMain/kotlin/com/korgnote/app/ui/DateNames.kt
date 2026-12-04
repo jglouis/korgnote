@@ -50,11 +50,7 @@ private fun Enum<*>.englishName(): String = name.lowercase().capitalised()
 /** The same names, away from composition: for a notification, say. */
 suspend fun monthNames(): List<String> = getStringArray(Res.array.month_names)
 
-suspend fun monthShortNames(): List<String> = getStringArray(Res.array.month_short_names)
-
 suspend fun weekdayNames(): List<String> = getStringArray(Res.array.weekday_names)
-
-suspend fun weekdayShortNames(): List<String> = getStringArray(Res.array.weekday_short_names)
 
 /** `octobre 2026` as a title: `Octobre 2026`. */
 fun String.capitalised(): String = replaceFirstChar { it.titlecase() }

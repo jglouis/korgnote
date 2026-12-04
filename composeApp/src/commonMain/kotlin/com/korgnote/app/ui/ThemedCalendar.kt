@@ -6,11 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -529,7 +527,7 @@ internal fun ThemedAgendaRow(
 
 /** The column an entry's time stands in; a status — a deadline's warning, a range's day — under or instead of it. */
 @Composable
-private fun RowScope.WhenColumn(time: String?, status: AgendaStatus?, width: Dp, plain: TextStyle, warned: TextStyle, warning: Boolean) {
+private fun WhenColumn(time: String?, status: AgendaStatus?, width: Dp, plain: TextStyle, warned: TextStyle, warning: Boolean) {
     Column(Modifier.width(width)) {
         if (time != null) Text(time, style = plain, maxLines = 1, softWrap = false)
         if (status != null) Text(status.label(), style = if (warning) warned else plain)

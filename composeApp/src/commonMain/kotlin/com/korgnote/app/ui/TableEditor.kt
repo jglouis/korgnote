@@ -108,6 +108,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A table edited cell by cell, over the whole screen.
@@ -456,7 +457,7 @@ private fun TableGridEditor(
                                         // Focused by Tab, say, rather than by a tap that placed the caret.
                                         if (edited == null) onCellChange(row, column, value)
                                         scope.launch {
-                                            delay(KEYBOARD_SETTLES)
+                                            delay(KEYBOARD_SETTLES.milliseconds)
                                             requester.bringIntoView()
                                         }
                                     }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class MapLinksTest {
 
@@ -25,7 +26,7 @@ class MapLinksTest {
     private fun links(location: String? = place, wait: Long = 0, fail: Boolean = false, timeout: Long = 3_000) = MapLinks(
         HttpClient(MockEngine { request ->
             asked += request.url.toString()
-            delay(wait)
+            delay(wait.milliseconds)
             if (fail) error("offline")
             respond("", HttpStatusCode.Found, location?.let { headersOf(HttpHeaders.Location, it) } ?: headersOf())
         }) { followRedirects = false },

@@ -12,6 +12,7 @@ import com.korgnote.common.replica.RemoteManifest
 import com.korgnote.common.replica.SyncApi
 import com.korgnote.common.replica.SyncEngine
 import com.korgnote.common.sync.conflictCopyOriginal
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -170,6 +171,7 @@ class SyncEngineRandomTests {
                 device.engine.pull(path)
                 "pull $path"
             } catch (e: RuntimeException) {
+                if (e is CancellationException) throw e
                 "pull $path: ${e.message}"
             }
         }
@@ -178,6 +180,7 @@ class SyncEngineRandomTests {
             val report = device.engine.sync()
             "sync: pushed ${report.pushed}, pulled ${report.pulled}, conflicted ${report.conflicted}"
         } catch (e: RuntimeException) {
+            if (e is CancellationException) throw e
             "sync: ${e.message}"
         }
 
@@ -273,7 +276,7 @@ class SyncEngineRandomTests {
             return FetchResult.Fetched(RemoteFile(path, etag, text))
         }
 
-        override suspend fun bundle(since: Long?): List<RemoteFile>? {
+        override suspend fun bundle(since: Long?): List<RemoteFile> {
             beforeActing()
             val moved = since?.let { s -> journal.filter { it.first > s }.map { it.second }.toSet() }
             return files.filterKeys { moved == null || it in moved }.map { (path, v) -> RemoteFile(path, v.first, v.second) }

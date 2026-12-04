@@ -79,6 +79,8 @@ class PreviewRenderTest {
                         }
                         dispose()
                     }
+                    // A test, with nothing else to run while the file is written.
+                    @Suppress("BlockingMethodInNonBlockingContext")
                     ImageIO.write(image, "png", File(outDir, "$name.png"))
                 }
             } catch (e: Throwable) {

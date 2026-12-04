@@ -82,7 +82,7 @@ class WidgetSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
  * Returns which of [WidgetStore]'s problems stopped the sync, or null; the widgets say it too.
  */
 suspend fun syncInBackground(context: Context): String? {
-    val synced = syncNotes(context)
+    val synced = syncNotes()
     WidgetStore.setProblem(context, synced.problem)
     synced.store?.let { store ->
         val entries = agendaOf(store, synced.index ?: NoteIndex())
@@ -133,7 +133,7 @@ private suspend fun planReminders(entries: List<AgendaEntry>) {
  * What has been read is kept either way: offline, the replica still holds the notes as last synced,
  * which is what the widget showed already, and what reminders are planned from.
  */
-private suspend fun syncNotes(context: Context): SyncedNotes {
+private suspend fun syncNotes(): SyncedNotes {
     val koin = KoinPlatform.getKoin()
     val source = koin.get<SettingsRepository>().chosenNotesSource()
         ?: return SyncedNotes(store = null, at = null, problem = WidgetStore.PROBLEM_SETUP)

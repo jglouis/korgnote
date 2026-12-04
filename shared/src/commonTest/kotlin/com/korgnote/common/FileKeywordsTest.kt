@@ -87,7 +87,7 @@ class FileKeywordsTest {
     fun aNewKeywordGoesAfterAnIndentedOne() {
         assertEquals(
             "  #+STARTUP: logdone\n#+TITLE: Garden\n* H\n",
-            withFileKeywords("  #+STARTUP: logdone\n* H\n", com.korgnote.common.org.edit.FileKeywords(title = "Garden")),
+            withFileKeywords("  #+STARTUP: logdone\n* H\n", FileKeywords(title = "Garden")),
         )
     }
 

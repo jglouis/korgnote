@@ -52,7 +52,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
@@ -83,7 +82,7 @@ class NotesViewModel(
     /** Where reminders go: the device's own notifications, or nowhere on desktop and web. */
     notifications: NotificationScheduler = NoopNotificationScheduler,
     /** Sends an edit made offline once the network is back, with the app closed if need be. */
-    private val backgroundSync: BackgroundSync = NoBackgroundSync,
+    backgroundSync: BackgroundSync = NoBackgroundSync,
     /** Read each time reminders are planned, so a change in Settings applies on the next plan. */
     reminderSettings: () -> ReminderSettings = { ReminderSettings() },
     /** The home-screen widgets showing the agenda: Android's, or none. */
@@ -95,8 +94,8 @@ class NotesViewModel(
     now: () -> LocalDateTime = {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
     },
-    /** Where [createNote] puts a note; read each time, so a change in Settings applies at once. */
-    private val newNotesFolder: () -> String = { "" },
+    /** Where [NoteFiles.createNote] puts a note; read each time, so a change in Settings applies at once. */
+    newNotesFolder: () -> String = { "" },
     /** The author, daily folder and extra header new notes are written with; read each time too. */
     private val noteTemplate: () -> NoteTemplateSettings = { NoteTemplateSettings() },
     /** A new note's `:ID:`; a parameter so a test can know what it will be. */
@@ -243,7 +242,7 @@ class NotesViewModel(
     )
 
     /** The table being edited as a grid. */
-    val tables: TableEditing = TableEditing(viewModelScope, library, note, editor, changes, showMessage = ::showMessage)
+    val tables: TableEditing = TableEditing(viewModelScope, note, editor, changes, showMessage = ::showMessage)
 
     /** Keywords, and the notes a keyword's `@` asks for. */
     val stateNotes: StateNotes = StateNotes(
@@ -369,9 +368,8 @@ class NotesViewModel(
         val shown = note.content
         val raw = try {
             library.read(path)
-        } catch (e: CancellationException) {
-            throw e
         } catch (t: Throwable) {
+            if (t is CancellationException) throw t
             // Bigger than there is room for right now, most likely: not worth losing the app for.
             println("[DEBUG_LOG][NotesViewModel] Opening $path failed: $t")
             refuseToOpen(path, Res.string.vm_note_too_large)
@@ -401,9 +399,8 @@ class NotesViewModel(
         // for what edits it. Until then what is known about it says which keywords it has.
         try {
             library.document(path)
-        } catch (e: CancellationException) {
-            throw e
         } catch (t: Throwable) {
+            if (t is CancellationException) throw t
             println("[DEBUG_LOG][NotesViewModel] Parsing $path failed: $t")
         }
         if (note.path == path) completion.onNoteOpened()
@@ -524,9 +521,8 @@ class NotesViewModel(
                     toldNoRoomFor = left
                     showMessage(getPluralString(Res.plurals.vm_notes_no_room, left, left))
                 }
-            } catch (e: CancellationException) {
-                throw e
             } catch (t: Throwable) {
+                if (t is CancellationException) throw t
                 // Out of memory on the way, or a file that went: none of it is worth losing the app for,
                 // and what is not known yet is looked for again the next time.
                 println("[DEBUG_LOG][NotesViewModel] Scanning the notes failed: $t")

@@ -60,6 +60,8 @@ class WriteRaceTest {
         advanceUntilIdle()
     }
 
+    // Each test says what it types, though they type the same so far.
+    @Suppress("SameParameterValue")
     private fun editFirstElement(text: String) {
         viewModel.editor.beginEdit(0)
         viewModel.editor.onDraftChanged(TextFieldValue(text))

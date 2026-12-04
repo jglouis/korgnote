@@ -260,7 +260,7 @@ fun Modifier.themeBackdrop(theme: AppTheme): Modifier =
  * The frame around a screen's content: a white well in the window's face for the desktop themes, a
  * frosted pane for glass, and nothing for the others, whose content is on the background itself.
  *
- * A [note] is framed element by element where the design has that (see [elementFrame]): each on
+ * A [note] is framed element by element where the design has that (see [elementFrames]): each on
  * a pane of its own, over the backdrop for glass and over a blue desktop for Millennium.
  */
 fun Modifier.contentWell(theme: AppTheme, note: Boolean = false): Modifier = when (theme) {
@@ -413,6 +413,8 @@ internal fun ThemedTray(actions: @Composable RowScope.() -> Unit) {
  * showed as a sliver at the bar's end.
  */
 @Composable
+// Not the tray's own modifier, which lint would have it called: what draws the well inside it.
+@Suppress("ModifierParameter")
 private fun Tray(well: Modifier, actions: @Composable RowScope.() -> Unit) {
     Layout(
         content = {

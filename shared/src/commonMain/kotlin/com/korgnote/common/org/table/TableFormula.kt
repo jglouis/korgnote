@@ -276,6 +276,8 @@ internal class FormulaParser(private val text: String) {
 
     private fun Regex.matchAt(index: Int): MatchResult? = find(text, index)?.takeIf { it.range.first == index }
 
+    // A closing parenthesis is all that is expected so far; the caller still says which character.
+    @Suppress("SameParameterValue")
     private fun expect(c: Char) {
         skipSpaces()
         if (text.getOrNull(pos) != c) fail("Expected “$c”.")

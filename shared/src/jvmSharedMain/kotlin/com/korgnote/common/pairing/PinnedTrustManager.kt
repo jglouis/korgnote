@@ -16,7 +16,11 @@ import javax.net.ssl.X509ExtendedTrustManager
  * It does not check the server's name, since an address on a home network is not one a certificate
  * could name; the fingerprint is the stronger check, and the only one. Being an extended trust
  * manager matters for that: it is the trust manager the JDK leaves the name check to.
+ *
+ * Android's lint warns against any trust manager written by hand, for those that end up trusting
+ * everything; this one is the pinning itself, and trusts less than the system's would.
  */
+@Suppress("CustomX509TrustManager")
 class PinnedTrustManager(private val accepted: () -> Set<String>) : X509ExtendedTrustManager() {
 
     override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = check(chain)

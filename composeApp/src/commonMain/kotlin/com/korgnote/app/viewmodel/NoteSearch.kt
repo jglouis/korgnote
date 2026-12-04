@@ -178,9 +178,8 @@ class NoteSearch(
                                 searchOrgFile(path, texts.getValue(path), parsed, DEFAULT_SEARCH_LIMIT, DEFAULT_TODO_KEYWORDS)
                             }
                         }
-                    } catch (e: CancellationException) {
-                        throw e
                     } catch (t: Throwable) {
+                        if (t is CancellationException) throw t
                         // Too much for this device together, say: the others can still be gone through.
                         println("[DEBUG_LOG][NoteSearch] Going through $group failed: $t")
                         continue

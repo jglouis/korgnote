@@ -375,9 +375,8 @@ private fun FolderStep(initial: String?, folders: NoteFolderAccess?, onUse: (Str
         check = FolderCheck.Checking
         check = try {
             FolderCheck.Notes(folders?.open(location)?.list()?.size ?: 0)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             FolderCheck.Unusable(e.message ?: getString(Res.string.notes_onboarding_folder_unreadable))
         }
     }

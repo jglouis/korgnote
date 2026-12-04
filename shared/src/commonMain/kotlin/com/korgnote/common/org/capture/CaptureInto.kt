@@ -68,7 +68,7 @@ data class HeadingAdditions(
     }
 }
 
-/** What [additions] can take from [captured]: the boxes with something behind them. */
+/** What [HeadingAdditions] can take from [captured]: the boxes with something behind them. */
 fun HeadingAdditions.Companion.available(captured: Captured) = HeadingAdditions(
     location = captured.location != null || isMapLink(captured.link),
     link = captured.link != null,
@@ -115,7 +115,7 @@ fun captureInto(file: String, heading: HeadingRef, captured: Captured, additions
     return insertBeforeChildren(text, section, lines.joinToString("\n") + "\n")
 }
 
-/** [heading] in [text], with where its own content ends: before its first sub-heading. */
+/** A heading found in a text, with where its own content ends: before its first sub-heading. */
 private class Found(val section: OrgSection, val ownEnd: Int)
 
 private fun document(text: String): OrgDocument = text.toOrgDocument()

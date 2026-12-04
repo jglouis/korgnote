@@ -8,6 +8,7 @@ import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Looks up where a Google Maps short link leads, for the place's address: Google Maps shares only
@@ -26,10 +27,9 @@ class MapLinks(private val client: HttpClient, private val timeoutMillis: Long =
     suspend fun expanded(shared: SharedContent): SharedContent {
         val link = mapShortLinkIn(shared) ?: return shared
         val target = try {
-            withTimeoutOrNull(timeoutMillis) { client.get(link).headers[HttpHeaders.Location] }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
+            withTimeoutOrNull(timeoutMillis.milliseconds) { client.get(link).headers[HttpHeaders.Location] }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
             // Offline, or Google not answering: the place is its name and link, as without this.
             null
         }

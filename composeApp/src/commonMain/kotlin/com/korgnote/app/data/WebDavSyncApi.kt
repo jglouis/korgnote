@@ -106,7 +106,7 @@ class WebDavSyncApi(
 
     private fun HttpRequestBuilder.signIn(account: WebDavAccount) {
         if (account.username.isNotEmpty() || account.password.isNotEmpty()) {
-            header(HttpHeaders.Authorization, "Basic " + Base64.Default.encode("${account.username}:${account.password}".encodeToByteArray()))
+            header(HttpHeaders.Authorization, "Basic " + Base64.encode("${account.username}:${account.password}".encodeToByteArray()))
         }
     }
 
@@ -309,13 +309,12 @@ class WebDavSyncApi(
             if (top == null || !top.folder) return WebDavCheck.Unusable(getString(Res.string.data_webdav_not_a_folder))
             checkConditions()?.let { return WebDavCheck.Unusable(it) }
             WebDavCheck.Usable(manifest().entries.size)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: WebDavRefusedException) {
             WebDavCheck.Unusable(e.message.orEmpty())
         } catch (e: WebDavException) {
             WebDavCheck.Unusable(e.message.orEmpty())
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             WebDavCheck.Unusable(getString(Res.string.data_webdav_unreachable, e.message ?: e::class.simpleName.orEmpty()))
         }
     }

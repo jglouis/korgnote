@@ -15,6 +15,7 @@ import korgnote.composeapp.generated.resources.vm_server_unreachable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -178,7 +179,7 @@ class ServerSync(
         val changed = mutableSetOf<String>()
         val arrived = Channel<Unit>(Channel.CONFLATED)
         launch {
-            for (signal in arrived) {
+            arrived.consumeEach {
                 val paths = changed.toSet()
                 changed.clear()
                 onNotesChanged(paths)

@@ -1,5 +1,6 @@
 package com.korgnote.app.notifications
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -127,6 +128,8 @@ object ReminderAlarms {
         )
     }
 
+    // Posted only once notifications are found enabled, and a permission withdrawn since is caught.
+    @SuppressLint("MissingPermission")
     internal suspend fun post(context: Context, intent: Intent) {
         val notifications = NotificationManagerCompat.from(context)
         // Without the permission (Android 13+) or with notifications turned off, there is nothing

@@ -24,6 +24,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The reconciliation table from `docs/05-sync-protocol.md`, one case per row.
@@ -137,7 +138,7 @@ class SyncEngineTests {
 
         override suspend fun delete(path: String, ifMatch: String): DeleteResult {
             deleteRequests++
-            if (deleteLatency > 0) delay(deleteLatency)
+            if (deleteLatency > 0) delay(deleteLatency.milliseconds)
             val current = files[path] ?: return DeleteResult.Gone
             if (current.first != ifMatch) return DeleteResult.Conflict(current.first)
             deleted.add(path)
@@ -935,7 +936,7 @@ class SyncEngineTests {
     }
 
     /**
-     * Found by [SyncEngineRandomTests]: the note made here is deleted before the server's of that name
+     * Found by `SyncEngineRandomTests`: the note made here is deleted before the server's of that name
      * could be fetched. Nothing is left here to push, so only a delta that still lists the server's
      * would ever bring it.
      */
@@ -1397,7 +1398,7 @@ class SyncEngineTests {
         assertFalse(store.isDirty("plan.org"))
     }
 
-    /** Found by [SyncEngineRandomTests]: the new note took over the old one's version, but had no base. */
+    /** Found by `SyncEngineRandomTests`: the new note took over the old one's version, but had no base. */
     @Test
     fun aNoteMadeOverTheNameOfOneRenamedAwayIsNeverSplicedIntoItsEditedOriginal() = runTest {
         val (server, store, engine) = setUp()

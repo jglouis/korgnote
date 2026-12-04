@@ -99,6 +99,9 @@ class OrgLinkIndex(
     /** The anchors last looked in: a note with many links would otherwise be gone through for each. */
     private var lastAnchors: Pair<String, Anchors>? = null
 
+    // The same string, not an equal one: a note's text is handed in again for each of its links,
+    // and telling it by identity reads none of it.
+    @Suppress("StringReferentialEquality")
     private fun anchorsIn(text: String): Anchors =
         lastAnchors?.takeIf { it.first === text }?.second ?: Anchors(text).also { lastAnchors = text to it }
 

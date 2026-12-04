@@ -11,7 +11,6 @@ import com.korgnote.common.org.link.fileLinkPath
 import com.korgnote.common.org.link.isNoteLink
 import com.korgnote.common.org.link.relativeNotePath
 import com.korgnote.common.org.OrgSyntax
-import com.korgnote.common.org.link.OrgLinkResolution
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -203,11 +202,11 @@ class OrgLinksTest {
     fun aHeadingSearchLandsOnTheFirstHeadingThatAnswers() {
         val text = "* Other\n* TODO Plan [1/2]\n* COMMENT Plan\n* Plan\n* comment later\n"
         val index = OrgLinkIndex(mapOf("a.org" to text))
-        val first = OrgLinkResolution.Note("a.org", text.indexOf("* TODO Plan"))
+        val first = Note("a.org", text.indexOf("* TODO Plan"))
         assertEquals(first, index.resolve("*Plan", "a.org"))
         assertEquals(first, index.resolve("Plan", "a.org"))
         assertEquals(first, index.resolve("*todo   PLAN", "a.org"))
-        assertEquals(OrgLinkResolution.Note("a.org", text.indexOf("* COMMENT Plan")), index.resolve("*COMMENT Plan", "a.org"))
+        assertEquals(Note("a.org", text.indexOf("* COMMENT Plan")), index.resolve("*COMMENT Plan", "a.org"))
     }
 
     /** A target comes before a name, and a name before a heading, wherever each is in the note. */
@@ -215,10 +214,10 @@ class OrgLinksTest {
     fun aPlainLinkPrefersATargetThenANameThenAHeading() {
         val text = "* Spot\n#+NAME: Spot\n| a |\nThe <<spot>> and <<Spot>>.\n#+NAME: Only named\n* Only named\n"
         val index = OrgLinkIndex(mapOf("a.org" to text))
-        assertEquals(OrgLinkResolution.Note("a.org", text.indexOf("<<spot>>")), index.resolve("Spot", "a.org"))
-        assertEquals(OrgLinkResolution.Note("a.org", text.indexOf("#+NAME: Only")), index.resolve("Only named", "a.org"))
-        assertEquals(OrgLinkResolution.Note("a.org", 0), index.resolve("*Spot", "a.org"))
-        assertEquals(OrgLinkResolution.NotFound("Nowhere"), index.resolve("Nowhere", "a.org"))
+        assertEquals(Note("a.org", text.indexOf("<<spot>>")), index.resolve("Spot", "a.org"))
+        assertEquals(Note("a.org", text.indexOf("#+NAME: Only")), index.resolve("Only named", "a.org"))
+        assertEquals(Note("a.org", 0), index.resolve("*Spot", "a.org"))
+        assertEquals(NotFound("Nowhere"), index.resolve("Nowhere", "a.org"))
     }
 
     /** Above the first heading is what the splitter says it is: a star in a block does not end it. */

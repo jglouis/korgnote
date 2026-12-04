@@ -328,9 +328,8 @@ class FolderNoteStorage(
      */
     private suspend fun <T> reach(block: suspend () -> T): T? = try {
         block().also { problem = null }
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: Exception) {
+        if (e is CancellationException) throw e
         problem = e.message ?: e::class.simpleName ?: "The folder cannot be reached."
         null
     }

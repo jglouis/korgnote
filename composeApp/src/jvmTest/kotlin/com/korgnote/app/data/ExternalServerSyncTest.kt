@@ -14,6 +14,7 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,6 +44,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -165,7 +167,7 @@ class ExternalServerSyncTest {
                     Json.parseToJsonElement(listed).jsonArray.map { it.jsonObject }
                         .firstOrNull { it["name"]?.jsonPrimitive?.content == name }
                         ?.let { local("POST", "/devices/requests/${it["id"]!!.jsonPrimitive.content}/allow") }
-                    delay(50)
+                    delay(50.milliseconds)
                 }
                 asking.await()
             }
@@ -187,8 +189,13 @@ class ExternalServerSyncTest {
         fun watch() {
             watching = scope.launch {
                 while (true) {
-                    runCatching { engine.watch { applied.send(it) } }
-                    delay(500)
+                    try {
+                        engine.watch { applied.send(it) }
+                    } catch (e: Exception) {
+                        // A stream that ends or is lost is opened again; the test ending is not.
+                        if (e is CancellationException) throw e
+                    }
+                    delay(500.milliseconds)
                 }
             }
         }
@@ -276,7 +283,7 @@ class ExternalServerSyncTest {
         val (a, b) = twoDevices()
         settle(a, b)
         b.watch()
-        delay(1_000)
+        delay(1.seconds)
 
         a.store.save("inbox.org", "* DONE Buy made-up milk\n")
         val report = a.sync()
@@ -294,7 +301,7 @@ class ExternalServerSyncTest {
         settle(a, b)
         a.watch()
         b.watch()
-        delay(1_000)
+        delay(1.seconds)
 
         write("inbox.org", "* TODO one\n* TODO two, typed in an editor\n")
         a.awaitApplied("inbox.org")

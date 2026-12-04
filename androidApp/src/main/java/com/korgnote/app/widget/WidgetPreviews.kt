@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.core.content.edit
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.korgnote.app.ui.WallpaperColors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,12 +32,16 @@ object WidgetPreviews {
         if (prefs.getString(KEY_PUBLISHED, null) == published) return
         CoroutineScope(Dispatchers.Default).launch {
             val manager = GlanceAppWidgetManager(app)
-            val results = runCatching {
+            val results = try {
                 listOf(
                     manager.setWidgetPreviews(AgendaWidgetReceiver::class),
                     manager.setWidgetPreviews(CalendarWidgetReceiver::class),
                 )
-            }.onFailure { println("[DEBUG_LOG][WidgetPreviews] Failed: ${it.message}") }.getOrNull()
+            } catch (t: Throwable) {
+                if (t is CancellationException) throw t
+                println("[DEBUG_LOG][WidgetPreviews] Failed: ${t.message}")
+                null
+            }
             // Rate limited, or failed: tried again the next time the app starts.
             if (results?.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS } == true) {
                 prefs.edit { putString(KEY_PUBLISHED, published) }

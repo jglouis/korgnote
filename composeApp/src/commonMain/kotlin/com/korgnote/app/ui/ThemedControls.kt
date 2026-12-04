@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -107,7 +106,7 @@ private fun DeskCheckBox(state: ToggleableState, enabled: Boolean, modifier: Mod
 
 /** What a terminal writes for a box: `[x]`, `[ ]`, `[-]`. */
 @Composable
-private fun TerminalBox(state: ToggleableState, enabled: Boolean, round: Boolean = false, modifier: Modifier = Modifier) {
+private fun TerminalBox(state: ToggleableState, enabled: Boolean, modifier: Modifier = Modifier, round: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val mark = when (state) {
         ToggleableState.On -> if (round) "*" else "x"

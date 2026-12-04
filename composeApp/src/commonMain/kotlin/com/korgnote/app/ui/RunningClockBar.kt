@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.stringResource
 /** How long a clock runs before the bar asks whether it was left on: a working day. */
 const val CLOCK_LEFT_RUNNING_MINUTES = 8 * 60
 
-/** Minutes [clock] has run at [now]; none for one that starts later, on a device whose clock runs ahead. */
+/** Minutes this clock has run at [now]; none for one that starts later, on a device whose clock runs ahead. */
 fun ClockRunning.minutesAt(now: LocalDateTime): Int =
     ((now.toInstant(TimeZone.UTC) - start.toInstant(TimeZone.UTC)).inWholeMinutes).toInt().coerceAtLeast(0)
 

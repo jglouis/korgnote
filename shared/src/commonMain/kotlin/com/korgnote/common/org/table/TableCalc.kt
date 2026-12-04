@@ -221,7 +221,7 @@ private class Evaluation(
             "+" -> Value.Number(a + b)
             "-" -> Value.Number(a - b)
             "*" -> Value.Number(a * b)
-            "/" -> Value.Number(a / b ?: divisionByZero())
+            "/" -> Value.Number((a / b) ?: divisionByZero())
             "%" -> Value.Number(a.mod(b) ?: divisionByZero())
             "\\" -> Value.Number(a.intDiv(b) ?: divisionByZero())
             "^" -> Value.Number(a.pow(b) ?: throw FormulaError("${a}^$b is not a real number."))
@@ -517,7 +517,7 @@ private fun plan(layout: TableLayout, formulas: List<String>, problems: MutableL
 private fun targetCells(layout: TableLayout, target: String): List<Pair<Int, Int>> {
     val expr = try {
         FormulaParser(target).parse()
-    } catch (e: FormulaError) {
+    } catch (_: FormulaError) {
         throw FormulaError("“$target” is not a cell or a range a formula can fill.")
     }
     // Rows and columns counted from the cell being computed mean nothing for what a formula fills.

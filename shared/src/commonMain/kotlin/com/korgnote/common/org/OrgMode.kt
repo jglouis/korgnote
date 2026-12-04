@@ -467,8 +467,8 @@ fun String.toOrgDocument(fallback: OrgTodoConfig = DEFAULT_TODO_KEYWORDS): OrgDo
     }
 
     /**
-     * [parseList], which an item's contents use for the lists nested in them, before it is declared:
-     * the two call each other, so this is filled in once [parseList] exists.
+     * `parseList`, which an item's contents use for the lists nested in them, before it is declared:
+     * the two call each other, so this is filled in once `parseList` exists.
      */
     lateinit var nestedList: (start: Int) -> Pair<OrgNode, Int>
 

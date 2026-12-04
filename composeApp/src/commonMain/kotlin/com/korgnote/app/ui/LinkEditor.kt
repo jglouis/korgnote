@@ -55,7 +55,7 @@ import com.korgnote.common.org.edit.DraftLink
 @Composable
 fun LinkEditorDialog(
     edit: LinkEdit,
-    /** What a note link's target is called, for showing it; see [com.korgnote.app.viewmodel.NotesViewModel.noteLinkTitle]. */
+    /** What a note link's target is called, for showing it; see [com.korgnote.app.viewmodel.LinkForm.noteLinkTitle]. */
     noteTitle: (String) -> String,
     linkTargets: () -> List<LinkTarget>,
     currentPath: String,

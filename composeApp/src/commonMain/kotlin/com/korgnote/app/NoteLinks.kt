@@ -28,7 +28,7 @@ internal fun NotesAppState.rememberNoteLinkHandler(): UriHandler {
                         if (web != null) {
                             try {
                                 platformUriHandler.openUri(web)
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 vm.links.onExternalLinkFailed(web)
                             }
                         } else if (vm.links.follow(target)) {
@@ -40,7 +40,7 @@ internal fun NotesAppState.rememberNoteLinkHandler(): UriHandler {
                     // Android throws when no app takes the link, and the tap would do nothing.
                     else -> try {
                         platformUriHandler.openUri(uri)
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         vm.links.onExternalLinkFailed(uri)
                     }
                 }

@@ -108,6 +108,6 @@ private fun String.toLogKind(): LogKind? = when (this) {
  * `WAIT(w@/!)`: the keyword (group 1), its key (matched, not kept), its entering setting (group 2)
  * and, after `/`, its leaving one (group 3).
  */
-private val KEYWORD_SETTING = Regex("^(${OrgSyntax.TODO_WORD})\\((?:[^!@/)])?([!@])?(?:/([!@]))?\\)$")
+private val KEYWORD_SETTING = Regex("^(${OrgSyntax.TODO_WORD})\\([^!@/)]?([!@])?(?:/([!@]))?\\)$")
 
 private val STARTUP_LINE = Regex("^[ \\t]*#\\+STARTUP:(.*)$", RegexOption.IGNORE_CASE)

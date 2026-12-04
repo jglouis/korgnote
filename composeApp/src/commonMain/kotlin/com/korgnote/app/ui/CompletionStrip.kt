@@ -342,7 +342,7 @@ private fun CompletionStripSuggestionsPreview(dark: Boolean) = PreviewTheme(dark
     // Keywords offered at the start of a heading, the first one picked: Tab would accept it.
     CompletionStrip(
         items = listOf("TODO", "NEXT", "WAIT", "DONE", "CANCELED").map {
-            CompletionItem(label = it, insert = "$it ", replace = 2..1, kind = CompletionItem.Kind.TODO_KEYWORD)
+            CompletionItem(label = it, insert = "$it ", replace = IntRange.EMPTY, kind = CompletionItem.Kind.TODO_KEYWORD)
         },
         selectedIndex = 0,
         onAccept = {},

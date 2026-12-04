@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,7 +52,7 @@ internal fun ThemedTags(
     maxLines: Int = Int.MAX_VALUE,
     /** What a tap on a tag does, when it does something of its own. */
     onTag: ((String) -> Unit)? = null,
-    /** What a screen reader says a tap on [tag] does. */
+    /** What a screen reader says a tap on `tag` does. */
     tagClickLabel: @Composable (tag: String) -> String? = { null },
 ) {
     val theme = LocalAppTheme.current

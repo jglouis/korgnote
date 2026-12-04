@@ -29,7 +29,7 @@ fun List<FileLinkMapping>.covering(path: String): Pair<FileLinkMapping, List<Str
 /**
  * The path a link writes for a file chosen on this device: [covering] the other way round. [below]
  * says, for a mapping, the folders and file name of the file inside its [FileLinkMapping.to], or
- * null when the file is not in that folder. The closest folder wins, as the longest [from] does
+ * null when the file is not in that folder. The closest folder wins, as the longest [FileLinkMapping.from] does
  * the other way, so `~/Sync/photos/a.jpg` is written through a mapping for `photos` itself.
  */
 fun List<FileLinkMapping>.linkPathFor(below: (FileLinkMapping) -> List<String>?): String? =

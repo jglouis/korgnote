@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.*
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Where each note was left: kept as the reader scrolls, gone back to when the note opens again
@@ -150,7 +151,7 @@ class ReadingPlacesTest {
         vm.places.onReadingPlaceChanged(long, 3, 7)
         assertEquals(ReadingPlace(long, 0), saved.first(), "not on every frame of the scroll")
 
-        advanceTimeBy(ReadingPlaces.PLACE_SAVE_PAUSE.inWholeMilliseconds + 1)
+        advanceTimeBy(ReadingPlaces.PLACE_SAVE_PAUSE + 1.milliseconds)
         assertEquals(ReadingPlace(long, startOf(3), 7), saved.first())
     }
 

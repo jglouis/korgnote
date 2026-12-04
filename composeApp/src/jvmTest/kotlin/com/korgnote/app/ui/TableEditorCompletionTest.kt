@@ -13,7 +13,6 @@ import com.korgnote.common.org.edit.TableGrid
 import com.korgnote.common.replica.DocumentStore
 import com.korgnote.common.replica.InMemoryReplicaStorage
 import com.korgnote.common.replica.SyncEngine
-import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,7 +25,7 @@ class TableEditorCompletionTest {
     fun aLinkIsCompletedInACell() = runComposeUiTest {
         val store = DocumentStore(InMemoryReplicaStorage())
         val viewModel = NotesViewModel(SyncEngine(store, FakeSyncApi(mutableMapOf(path to "* Garden\n"))), store)
-        runBlocking { viewModel.server.load() }
+        viewModel.server.load()
         viewModel.onFileSelected(path)
         var saved: TableGrid? = null
         setContent {

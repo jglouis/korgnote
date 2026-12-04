@@ -219,7 +219,8 @@ class ThemeGalleryTest {
                             mainClock.autoAdvance = false
                             onAllNodesWithText("Sand the hull", substring = true)[0].performClick()
                             // "Scrape the hull" is in the note and not in the agenda: the note is up when it shows.
-                            for (frame in 1..400) {
+                            var frames = 0
+                            while (frames++ < 400) {
                                 mainClock.advanceTimeByFrame()
                                 if (onAllNodesWithText("Scrape the hull", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) break
                                 Thread.sleep(10)

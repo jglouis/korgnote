@@ -25,7 +25,6 @@ data class TableEdit(val path: String, val range: IntRange, val original: String
 /** Editing a table of the open note in its own editor, cell by cell. */
 class TableEditing(
     private val scope: CoroutineScope,
-    private val library: NoteLibrary,
     private val note: OpenNote,
     private val editor: ElementEditor,
     private val changes: NoteChanges,
