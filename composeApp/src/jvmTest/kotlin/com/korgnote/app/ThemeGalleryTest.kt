@@ -120,6 +120,15 @@ class ThemeGalleryTest {
             "progress" to LastScreen(tab = "FILE"),
             // Settings' own say on the looks: light or dark, and the themes with their pictures.
             "appearance" to LastScreen(tab = "SETTINGS"),
+            // The views the README has no picture of, and what opens over a note: a heading's menu, a
+            // dialog and a list from it, and a heading being written. Not the capture sheet, which
+            // needs a place to file what is captured.
+            "day" to LastScreen("CALENDAR", "Day", today.toString(), today.toString()),
+            "todos" to LastScreen("CALENDAR", "Agenda", today.toString(), today.toString()),
+            "menu" to LastScreen(tab = "FILE"),
+            "delete" to LastScreen(tab = "FILE"),
+            "priority" to LastScreen(tab = "FILE"),
+            "editing" to LastScreen(tab = "FILE"),
         )
         val onlyScreens = System.getenv("THEME_GALLERY_SCREENS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
         for (theme in AppTheme.entries) {
@@ -235,6 +244,21 @@ class ThemeGalleryTest {
                             onAllNodesWithText("Level the ground", substring = true)[0].performTouchInput { longClick() }
                             waitForIdle()
                             onNodeWithText("Progress…").performScrollTo().performClick()
+                            waitForIdle()
+                        }
+                        if (name == "todos") {
+                            onAllNodesWithText("TODOs", substring = true)[0].performClick()
+                            waitForIdle()
+                        }
+                        if (name == "menu" || name == "delete" || name == "priority") {
+                            onAllNodesWithText("Level the ground", substring = true)[0].performTouchInput { longClick() }
+                            waitForIdle()
+                            if (name == "delete") onNodeWithText("Delete heading").performScrollTo().performClick()
+                            if (name == "priority") onNodeWithText("Priority…").performScrollTo().performClick()
+                            waitForIdle()
+                        }
+                        if (name == "editing") {
+                            onAllNodesWithText("Level the ground", substring = true)[0].performClick()
                             waitForIdle()
                         }
                         if (name == "landing") {
