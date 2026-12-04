@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -54,6 +56,12 @@ import com.korgnote.common.org.subtreeEnd
 
 /** The band across the top of a Millennium task pane, where its heading is. */
 internal val PANE_BAND = 28.dp
+
+/**
+ * Told where a heading's title line is laid out, for its Millennium pane's band to reach down past
+ * it: a title that wraps onto more lines than one used to hang out under a band of one line's height.
+ */
+internal val LocalHeadingBand = staticCompositionLocalOf<((LayoutCoordinates) -> Unit)?> { null }
 
 /** Which part of a heading's frame an element of the note draws: all of it, or its top, its sides, or its sides and foot. */
 internal enum class FramePart { Whole, Top, Middle, Bottom }
@@ -100,8 +108,19 @@ internal fun elementFrames(elements: List<OrgElement>, hidden: BooleanArray): Li
  * [glow] lights the element's own frame, while a jump has just landed on it: for the themes that
  * fill their frames ([fillsFrames]), where a light behind the element would be under its frame and
  * not seen. Read while drawing, so that its fading redraws the frame and no more.
+ *
+ * [band] is where the element's heading ends, in pixels from its top, for the band of a Millennium
+ * pane to take it all in ([LocalHeadingBand]); a band is never less than [PANE_BAND]. Read while
+ * drawing, as [glow] is.
  */
-internal fun Modifier.nestedFrames(theme: AppTheme, segments: List<FrameSegment>, depth: Int, guide: Color, glow: (() -> Color)? = null): Modifier {
+internal fun Modifier.nestedFrames(
+    theme: AppTheme,
+    segments: List<FrameSegment>,
+    depth: Int,
+    guide: Color,
+    glow: (() -> Color)? = null,
+    band: (() -> Float)? = null,
+): Modifier {
     if (theme == AppTheme.Standard) return nestingGuides(depth, guide)
     if (theme == AppTheme.Terminal) return nestingGuides(depth, guide).padding(bottom = 10.dp)
     val framed = segments.filter { theme != AppTheme.Classic || it.level >= 2 }
@@ -111,7 +130,8 @@ internal fun Modifier.nestedFrames(theme: AppTheme, segments: List<FrameSegment>
         val closes = segment.part == FramePart.Whole || segment.part == FramePart.Bottom
         // The room under a frame that ends here is its parent's to leave, unless the parent ends here too.
         val gapBelow = closes && (nesting == 0 || framed[nesting - 1].part != FramePart.Bottom)
-        modifier = modifier.frameSegment(theme, segment, nesting, opens, closes, gapBelow, glow.takeIf { nesting == framed.lastIndex })
+        val own = nesting == framed.lastIndex
+        modifier = modifier.frameSegment(theme, segment, nesting, opens, closes, gapBelow, glow.takeIf { own }, band.takeIf { own })
     }
     // A top heading of Classic's stands free: only room under it.
     if (theme == AppTheme.Classic && segments.last().level < 2) modifier = modifier.padding(bottom = 8.dp)
@@ -129,6 +149,7 @@ private fun Modifier.frameSegment(
     closes: Boolean,
     gapBelow: Boolean,
     glow: (() -> Color)?,
+    band: (() -> Float)?,
 ): Modifier = when (theme) {
     AppTheme.Standard, AppTheme.Terminal -> this
     AppTheme.Glass -> {
@@ -170,7 +191,7 @@ private fun Modifier.frameSegment(
         // White, then the pane's tint, and so on down: a pane always differs from the one it is in.
         val body = if (nesting % 2 == 0) Color.White else MillenniumColors.paneBody
         val edge = if (nesting % 2 == 0) MillenniumColors.paneEdge else Color.White
-        val band = opens && segment.level > 0
+        val hasBand = opens && segment.level > 0
         val bandEnd = MillenniumColors.paneEdge
         padding(bottom = if (gapBelow) 12.dp else 0.dp)
             .drawBehind {
@@ -181,7 +202,10 @@ private fun Modifier.frameSegment(
                 }
                 clipPath(outline) {
                     drawRect(body)
-                    if (band) drawRect(Brush.horizontalGradient(listOf(Color.White, bandEnd)), size = Size(size.width, PANE_BAND.toPx()))
+                    if (hasBand) {
+                        val height = maxOf(PANE_BAND.toPx(), band?.invoke() ?: 0f)
+                        drawRect(Brush.horizontalGradient(listOf(Color.White, bandEnd)), size = Size(size.width, height))
+                    }
                     if (glow != null) drawRect(glow())
                 }
                 drawLine(edge, Offset(px / 2, round), Offset(px / 2, size.height), px)

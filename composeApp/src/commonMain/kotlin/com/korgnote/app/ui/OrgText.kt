@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -402,7 +403,9 @@ private fun OrgHeading(node: OrgSection, todoConfig: OrgTodoConfig, onSetTodo: (
         Column(Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(look?.padding ?: PaddingValues(top = if (node.level == 1) 12.dp else 6.dp, bottom = 2.dp)),
+            modifier = Modifier.fillMaxWidth()
+                .then(LocalHeadingBand.current?.let { Modifier.onGloballyPositioned(it) } ?: Modifier)
+                .padding(look?.padding ?: PaddingValues(top = if (node.level == 1) 12.dp else 6.dp, bottom = 2.dp)),
         ) {
             val heading = buildAnnotatedString {
                 look?.prefix?.let { append(it) }

@@ -34,6 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -384,8 +387,26 @@ private fun ElementRow(
         return
     }
 
+    // Where the heading's title line ends, from the top of the element: a Millennium pane's band
+    // reaches down past it however many lines the title wraps onto. Held outside the state the
+    // element is composed from, so that a measure only redraws the band.
+    val placed = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val bandBottom = remember { mutableFloatStateOf(0f) }
+    val reportBand = remember(theme) {
+        if (theme != AppTheme.Millennium) {
+            null
+        } else {
+            { title: LayoutCoordinates ->
+                placed[0]?.takeIf { it.isAttached && title.isAttached }?.let { element ->
+                    bandBottom.floatValue = element.localPositionOf(title, Offset.Zero).y + title.size.height
+                }
+                Unit
+            }
+        }
+    }
+    CompositionLocalProvider(LocalHeadingBand provides reportBand) {
     Column(
-        modifier = Modifier.fillMaxWidth().then(
+        modifier = Modifier.onPlaced { placed[0] = it }.fillMaxWidth().then(
             // Behind the element; a theme that fills its frames lights the frame, which would hide it.
             if (lit && !theme.fillsFrames()) {
                 // Read while drawing, so the fade redraws the element without recomposing it.
@@ -402,6 +423,7 @@ private fun ElementRow(
         ).nestedFrames(
             theme, frames, depth, guideColor,
             glow = if (lit && theme.fillsFrames()) ({ glowColor.copy(alpha = glowColor.alpha * glow.value) }) else null,
+            band = reportBand?.let { { bandBottom.floatValue } },
         ),
         horizontalAlignment = Alignment.Start,
     ) {
@@ -577,6 +599,7 @@ private fun ElementRow(
                 }
             }
         }
+    }
     }
 }
 
