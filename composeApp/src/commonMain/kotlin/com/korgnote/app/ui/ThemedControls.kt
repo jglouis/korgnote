@@ -77,7 +77,7 @@ import androidx.compose.ui.window.DialogProperties
  * reader.
  */
 
-private val AppTheme.isDesktop: Boolean get() = this == AppTheme.Millennium || this == AppTheme.Classic
+internal val AppTheme.isDesktop: Boolean get() = this == AppTheme.Millennium || this == AppTheme.Classic
 
 // --- On and off, one of several -----------------------------------------------------------------
 

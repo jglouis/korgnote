@@ -13,6 +13,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
@@ -256,13 +258,17 @@ private enum class SyncState { SYNCING, OFFLINE, SYNCED, NEVER }
  */
 @Composable
 private fun TrayStatus(state: SyncState, description: String, lastSynced: Instant?, now: Instant, onRetry: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
     Row(
         Modifier
             .fillMaxHeight()
             .widthIn(min = TRAY_HEIGHT)
-            .clickable(role = Role.Button, onClick = onRetry)
+            .trayPress(pressed)
+            .clickable(source, indication = null, role = Role.Button, onClick = onRetry)
             .semantics(mergeDescendants = true) { contentDescription = description }
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 8.dp)
+            .pressedShift(pressed),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {

@@ -2,7 +2,10 @@ package com.korgnote.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.core.Spring
@@ -73,6 +76,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -157,6 +161,9 @@ internal object MillenniumColors {
         get() = wallpaper?.let { base -> Brush.horizontalGradient(listOf(base, base.mixed(Color.White, 0.3f), base.mixed(Color.Black, 0.3f))) }
             ?: Brush.horizontalGradient(listOf(Color(0xFF245EDB), Color(0xFF3F8CF3), Color(0xFF1941A5)))
     val button = Brush.verticalGradient(0f to Color.White, 0.85f to Color(0xFFECEBE6), 1f to Color(0xFFD6D0C5))
+
+    /** A button held down: shaded, darkest at the top, where the lit one is brightest. */
+    val buttonPressed = Brush.verticalGradient(0f to Color(0xFFCDCAC3), 0.15f to Color(0xFFDDDAD2), 0.85f to Color(0xFFE3E2DA), 1f to Color(0xFFEAE8E1))
     val tab = Brush.verticalGradient(listOf(Color.White, Color(0xFFECEBE6)))
     val buttonBorder = Color(0xFF003C74)
     val frame = Color(0xFF919B9C)
@@ -431,6 +438,17 @@ private fun Tray(well: Modifier, actions: @Composable RowScope.() -> Unit) {
     }
 }
 
+/**
+ * Something in the tray held down: shaded in Millennium's light well, and in Classic's grey one
+ * sunk in, with its bevel, as a 90s button is. Nothing while not [pressed].
+ */
+@Composable
+internal fun Modifier.trayPress(pressed: Boolean): Modifier = if (!pressed) this else when (LocalAppTheme.current) {
+    AppTheme.Millennium -> background(MillenniumColors.taskDark.copy(alpha = 0.18f))
+    AppTheme.Classic -> bevel(Bevel.ThinSunken)
+    else -> this
+}
+
 /** One of the app's tabs, for [ThemedNavigationBar]. */
 class NavigationTab(val label: String, val icon: ImageVector)
 
@@ -514,29 +532,13 @@ fun ThemedNavigationBar(tabs: List<NavigationTab>, selected: Int, onSelect: (Int
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 tabs.forEachIndexed { index, tab ->
-                    val on = index == selected
-                    TaskButton(
-                        tab,
-                        on,
-                        Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(if (on) MillenniumColors.taskPressed else MillenniumColors.task)
-                            .drawWithContent {
-                                drawContent()
-                                val px = 1.dp.toPx()
-                                if (on) edges(0f, 1.5f * px, Color.Black.copy(alpha = 0.45f), Color.Transparent)
-                                else edges(0f, px, MillenniumColors.taskLight, MillenniumColors.taskDark)
-                            }
-                            .tab(index),
-                        Color.White,
-                    )
+                    TaskButton(tab, index == selected, Modifier.weight(1f).height(40.dp)) { source ->
+                        selectable(index == selected, source, null, role = Role.Tab, onClick = { onSelect(index) })
+                    }
                 }
             }
         }
         AppTheme.Classic -> {
-            val dither = rememberDither()
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -550,18 +552,9 @@ fun ThemedNavigationBar(tabs: List<NavigationTab>, selected: Int, onSelect: (Int
             ) {
                 Row(Modifier.weight(1f).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     tabs.forEachIndexed { index, tab ->
-                        val on = index == selected
-                        TaskButton(
-                            tab,
-                            on,
-                            Modifier
-                                .weight(1f)
-                                .height(42.dp)
-                                .then(if (on) Modifier.background(dither) else Modifier.background(ClassicColors.face))
-                                .bevel(if (on) Bevel.Pressed else Bevel.Raised)
-                                .tab(index),
-                            Color.Black,
-                        )
+                        TaskButton(tab, index == selected, Modifier.weight(1f).height(42.dp)) { source ->
+                            selectable(index == selected, source, null, role = Role.Tab, onClick = { onSelect(index) })
+                        }
                     }
                 }
             }
@@ -646,30 +639,9 @@ fun ThemedNavigationRail(
                         Icon(tab.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
                         Text(tab.label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    AppTheme.Millennium -> TaskButton(
-                        tab,
-                        on,
-                        cell
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(if (on) MillenniumColors.taskPressed else MillenniumColors.task)
-                            .drawWithContent {
-                                drawContent()
-                                val px = 1.dp.toPx()
-                                if (on) edges(0f, 1.5f * px, Color.Black.copy(alpha = 0.45f), Color.Transparent)
-                                else edges(0f, px, MillenniumColors.taskLight, MillenniumColors.taskDark)
-                            }
-                            .tab(index),
-                        Color.White,
-                    )
-                    AppTheme.Classic -> TaskButton(
-                        tab,
-                        on,
-                        cell
-                            .then(if (on) Modifier.background(rememberDither()) else Modifier.background(ClassicColors.face))
-                            .bevel(if (on) Bevel.Pressed else Bevel.Raised)
-                            .tab(index),
-                        Color.Black,
-                    )
+                    AppTheme.Millennium, AppTheme.Classic -> TaskButton(tab, on, cell) { source ->
+                        selectable(on, source, null, enabled = enabled, role = Role.Tab, onClick = { onSelect(index) })
+                    }
                     AppTheme.Standard -> Unit
                 }
             }
@@ -710,15 +682,43 @@ private fun SlidingPill(
 private fun String.terminalName(): String = lowercase().let { if (it.length > 6) it.take(3) else it }
 
 /**
- * A taskbar button's face: the tab's label, bold while [on]. No icon, as in the designs: four tabs'
- * labels are what fits a phone's width.
+ * A taskbar button, for the desktop themes: the tab's label, bold while [on]. No icon, as in the
+ * designs: four tabs' labels are what fits a phone's width. It is down while [on] and while held:
+ * Millennium's in a darker blue, sunk in at the top; Classic's with its bevel turned inside out, the
+ * chosen one's face dithered as the taskbar's active button was. [select] makes it a tab, with the
+ * source its press is followed through.
  */
 @Composable
-private fun TaskButton(tab: NavigationTab, on: Boolean, modifier: Modifier, color: Color) {
-    Box(modifier.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+private fun TaskButton(tab: NavigationTab, on: Boolean, modifier: Modifier, select: Modifier.(MutableInteractionSource) -> Modifier) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val down = on || pressed
+    val classic = LocalAppTheme.current == AppTheme.Classic
+    val frame = if (classic) {
+        Modifier
+            .background(if (on) rememberDither() else SolidColor(ClassicColors.face))
+            .bevel(if (down) Bevel.Pressed else Bevel.Raised)
+    } else {
+        Modifier
+            .clip(RoundedCornerShape(3.dp))
+            .background(
+                when {
+                    on && pressed -> MillenniumColors.taskPressed.mixed(Color.Black, 0.15f)
+                    down -> MillenniumColors.taskPressed
+                    else -> MillenniumColors.task
+                },
+            )
+            .drawWithContent {
+                drawContent()
+                val px = 1.dp.toPx()
+                if (down) edges(0f, 1.5f * px, Color.Black.copy(alpha = 0.45f), Color.Transparent)
+                else edges(0f, px, MillenniumColors.taskLight, MillenniumColors.taskDark)
+            }
+    }
+    Box(modifier.then(frame).select(source).padding(horizontal = 4.dp).pressedShift(pressed), contentAlignment = Alignment.Center) {
         Text(
             tab.label,
-            color = color,
+            color = if (classic) Color.Black else Color.White,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
@@ -818,6 +818,8 @@ fun ChromeButton(
 ) {
     val colors = MaterialTheme.colorScheme
     val theme = LocalAppTheme.current
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
     val (frame, contentColor) = when (theme) {
         AppTheme.Standard, AppTheme.Terminal ->
             if (prominent) Modifier.background(colors.primary) to colors.onPrimary
@@ -827,11 +829,12 @@ fun ChromeButton(
             if (prominent) Modifier.clip(shape).background(colors.primary) to colors.onPrimary
             else Modifier.glass(shape, alpha = 0.7f) to colors.primary
         }
+        // Pressed, the face goes from lit to shaded, darkest at the top, as if pushed in.
         AppTheme.Millennium -> {
             val shape = RoundedCornerShape(3.dp)
             Modifier
                 .clip(shape)
-                .background(MillenniumColors.button)
+                .background(if (pressed) MillenniumColors.buttonPressed else MillenniumColors.button)
                 .border(1.dp, MillenniumColors.buttonBorder, shape)
                 .then(
                     if (!prominent) Modifier else Modifier.drawBehind {
@@ -840,14 +843,20 @@ fun ChromeButton(
                     },
                 ) to Color.Black
         }
+        // Pressed, the bevel is turned inside out and the face sinks into the screen.
         AppTheme.Classic ->
             (if (prominent) Modifier.border(1.dp, Color.Black) else Modifier)
                 .background(ClassicColors.face)
-                .bevel(Bevel.Raised) to Color.Black
+                .bevel(if (pressed) Bevel.Pressed else Bevel.Raised) to Color.Black
     }
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Row(
-            modifier.alpha(if (enabled) 1f else 0.5f).then(frame).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(contentPadding),
+            modifier
+                .alpha(if (enabled) 1f else 0.5f)
+                .then(frame)
+                .clickable(source, if (theme.isDesktop) null else LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
+                .padding(contentPadding)
+                .pressedShift(pressed),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -856,6 +865,14 @@ fun ChromeButton(
         }
     }
 }
+
+/**
+ * What a 90s button's face does when pushed in: it moves a pixel down and to the right, with its
+ * bevel turned inside out. Nothing for the other themes, or while not [pressed].
+ */
+@Composable
+internal fun Modifier.pressedShift(pressed: Boolean): Modifier =
+    if (pressed && LocalAppTheme.current == AppTheme.Classic) offset(1.dp, 1.dp) else this
 
 /**
  * Choosing one of a few views, as the calendar's modes: chips for the standard theme, and for the

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.korgnote.app.data.InMemorySettingsRepository
@@ -47,7 +49,7 @@ import kotlin.test.Test
 /**
  * Every theme's screens — the note, the calendar's agenda, week and month, the settings, and the side
  * panel of the note and of the search, a heading just jumped to from the agenda, still lit, and the
- * tags of Settings and of a search's results — drawn
+ * tags of Settings and of a search's results, and buttons held down — drawn
  * by the app itself at a phone's size, and saved as PNGs: to set beside the themes' designs
  * ("Korgnote Terminal Theme"), and for the README's pictures of them (`scripts/theme-screenshots.sh`).
  *
@@ -94,6 +96,8 @@ class ThemeGalleryTest {
             // Tags where they are met out of a note: to be given a colour in Settings, and on a search's results.
             "tags" to LastScreen(tab = "SETTINGS"),
             "hits" to LastScreen(tab = "SEARCH"),
+            // Buttons held down — a toolbar's, a taskbar's, the tray's — for how each theme draws a press.
+            "pressed" to LastScreen("CALENDAR", "Agenda", today.toString(), today.toString()),
         )
         for (theme in AppTheme.entries) {
             if (only != null && only.none { it.equals(theme.name, ignoreCase = true) }) continue
@@ -206,6 +210,17 @@ class ThemeGalleryTest {
                                 Thread.sleep(10)
                             }
                             mainClock.advanceTimeBy(300)
+                        }
+                        if (name == "pressed") {
+                            // Each with a finger of its own, all down at once, and none let go.
+                            // Whichever of them the theme has: a terminal's are keys, not buttons.
+                            val held = listOf(
+                                hasText("Today", ignoreCase = true),
+                                hasText("Search"),
+                                hasContentDescription("now", substring = true),
+                            ).mapNotNull { onAllNodes(it and hasClickAction()).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.center }
+                            onAllNodes(isRoot())[0].performTouchInput { held.forEachIndexed { finger, at -> down(finger, at) } }
+                            waitForIdle()
                         }
                         val image = onAllNodes(isRoot())[0].captureToImage().toAwtImage()
                         ImageIO.write(image, "png", File(out, "${theme.name}-$name.png"))

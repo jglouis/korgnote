@@ -2,6 +2,8 @@ package com.korgnote.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +39,8 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -208,18 +212,22 @@ private fun ClassicChip(
     label: @Composable () -> Unit,
     toggles: Boolean,
 ) {
+    // Held down, it is pushed in as a chosen one is, its face a pixel further down and right.
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
     Row(
         modifier
             // The room Material's chips keep around themselves, which the rows of them count on.
             .padding(vertical = 4.dp)
             .heightIn(min = 30.dp)
             .background(if (selected) Color.White else ClassicColors.face)
-            .bevel(if (selected) Bevel.Pressed else Bevel.Raised)
+            .bevel(if (selected || pressed) Bevel.Pressed else Bevel.Raised)
             .then(
-                if (toggles) Modifier.toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
-                else Modifier.clickable(role = Role.Button, onClick = onClick),
+                if (toggles) Modifier.toggleable(value = selected, interactionSource = source, indication = null, role = Role.Checkbox, onValueChange = { onClick() })
+                else Modifier.clickable(source, indication = null, role = Role.Button, onClick = onClick),
             )
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 10.dp)
+            .pressedShift(pressed),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
