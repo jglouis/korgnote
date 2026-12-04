@@ -23,6 +23,8 @@ import kotlin.time.Duration.Companion.minutes
  */
 class WidgetClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Only what it is here for: the system's two, which no app can send, and its own alarm.
+        if (intent.action !in ACTIONS) return
         val done = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
@@ -35,6 +37,9 @@ class WidgetClockReceiver : BroadcastReceiver() {
 
     companion object {
         private const val ACTION_MIDNIGHT = "com.korgnote.app.widget.MIDNIGHT"
+
+        /** The clock or the zone being set, as the manifest asks to hear of, and the midnight alarm. */
+        private val ACTIONS = setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, ACTION_MIDNIGHT)
 
         /**
          * Sets the redraw for the coming midnight, replacing the one already set. Each widget sets it

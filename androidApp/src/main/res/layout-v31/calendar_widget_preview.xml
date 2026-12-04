@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The calendar widget in the widget picker, on Android 12 to 14: a still picture of it, made-up entries and all.
      From 15 the widget draws its own preview (WidgetPreviews).
-     The launcher inflates it, not the app: AppCompat's app:tint means nothing there, android:tint does. -->
+     The launcher inflates it, not the app: AppCompat's app:tint means nothing there, android:tint does.
+     A picture of the widget keeps the widget's sizes and structure, its small type and its month of
+     weighted rows and columns, a view for each day, included, where lint would have them otherwise.
+     The text written here is not language: the days' numbers, and the dots under them. Nobody can
+     press or focus anything in a picture, so its icons are kept out of accessibility. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="UseAppTint"
+    tools:ignore="UseAppTint,HardcodedText,SmallSp,NestedWeights,TooManyViews"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_card"
@@ -21,6 +25,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:padding="8dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_previous"
             android:tint="@color/widget_preview_muted" />
         <TextView
@@ -35,12 +40,14 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:padding="8dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_next"
             android:tint="@color/widget_preview_muted" />
         <ImageView
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:padding="8dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_sync"
             android:tint="@color/widget_preview_muted" />
     </LinearLayout>
@@ -57,6 +64,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
@@ -218,6 +226,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
@@ -379,6 +388,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
@@ -542,6 +552,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
@@ -703,6 +714,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"

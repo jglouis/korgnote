@@ -39,6 +39,8 @@ class CaptureActivity : ComponentActivity() {
             finish()
             return
         }
+        // Once per launch, not again when the sheet is rebuilt after a rotation.
+        if (savedInstanceState == null) CaptureShortcut.reportUsed(this, intent.action)
         val store = koin.notesStore(source)
         val filer = koin.get<CaptureFiler>()
         val queue = koin.get<CaptureQueue>()

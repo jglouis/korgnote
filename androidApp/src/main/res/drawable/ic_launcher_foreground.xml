@@ -1,4 +1,8 @@
+<!-- The unicorn's shapes are long paths, longer than lint likes: the drawing is what it is, and
+     shortening them would mean drawing the logo again. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorPath"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="347"

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The agenda widget: a list, so narrow and tall is fine. Glance draws it; the loading layout is
      its own, shown until the first draw. It redraws itself when the agenda or the day changes, so
-     Android need not ask it to (updatePeriodMillis 0). -->
+     Android need not ask it to (updatePeriodMillis 0). The picker's preview and the size in cells
+     are read from Android 12 only; before it, the picker shows the app's icon and the minimum sizes
+     decide. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:targetApi="31"
     android:description="@string/agenda_widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:previewLayout="@layout/agenda_widget_preview"

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lint is told here rather than in the file it is about, since that file cannot say it. -->
+<lint>
+    <!-- The launcher icon's round name holds the same picture as its square one, at every density:
+         the logo has no round drawing of its own, and the manifest's roundIcon still needs a name
+         to point at. An image cannot carry a tools:ignore, so it is said here, for these files only. -->
+    <issue id="IconDuplicates">
+        <ignore path="**/res/mipmap-*/ic_launcher*.webp" />
+    </issue>
+    <!-- With a minSdk of 26 the adaptive icons' folder need not say -v26. It says it all the same:
+         renaming it gains nothing, and a build not made from scratch then leaves the adaptive icon
+         out of the package without a word. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="**/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

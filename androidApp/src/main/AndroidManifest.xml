@@ -18,6 +18,7 @@
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
+    <!-- localeConfig is read from Android 13 only: before it, the phone has no per-app language to offer. -->
     <application
         android:name="com.korgnote.app.KorgNoteApplication"
         android:allowBackup="true"
@@ -29,7 +30,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.KorgNote"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false"
+        tools:targetApi="33">
         <activity
             android:name="com.korgnote.app.MainActivity"
             android:exported="true"
@@ -107,11 +109,12 @@
         </activity>
 
         <!-- The pairing QR code scanner, upright like the rest of the app rather than ZXing's landscape.
-             The class is ZXing's, which comes with composeApp: lint, looking at this module alone, does not find it. -->
+             The class is ZXing's, which comes with composeApp: lint, looking at this module alone, does not find it.
+             The orientation named here is what frees the scanner from ZXing's fixed one, where lint sees one being fixed. -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="fullSensor"
-            tools:ignore="MissingClass"
+            tools:ignore="MissingClass,DiscouragedApi"
             tools:replace="screenOrientation" />
 
         <receiver

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The launcher icon for themed icons (Android 13 and on), which the launcher tints in the
      wallpaper's colours: the black of ic_launcher_foreground, the unicorn's outline and eye, with
-     the white head left as a hole for the background to show through. -->
+     the white head left as a hole for the background to show through. The outline is one long
+     path, as in ic_launcher_foreground: the drawing is what it is. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorPath"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="347"

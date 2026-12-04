@@ -4,11 +4,12 @@
      inside it, the black eye inside that — make one even-odd path, so the head comes out as a hole
      and the icon keeps the logo's black-and-white look. Centred in a square, with the margin the
      status bar expects. -->
-<!-- Looked up by name from composeApp, which lint cannot see. -->
+<!-- Looked up by name from composeApp, which lint cannot see. The outline is one long path, as in
+     ic_launcher_foreground: the drawing is what it is. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:keep="@drawable/ic_notification"
-    tools:ignore="UnusedResources"
+    tools:ignore="UnusedResources,VectorPath"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="480"

@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The agenda widget in the widget picker, on Android 12 to 14: a still picture of it, made-up entries and all.
      From 15 the widget draws its own preview (WidgetPreviews).
-     The launcher inflates it, not the app: AppCompat's app:tint means nothing there, android:tint does. -->
+     The launcher inflates it, not the app: AppCompat's app:tint means nothing there, android:tint does.
+     A picture of the widget keeps the widget's sizes and structure, its small type and the icon beside
+     its title included, where lint would have them otherwise. The text written here is not language:
+     times, and Org keywords, which the widget shows as the notes spell them. Nobody can press or focus
+     anything in a picture, so its icon is kept out of accessibility. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="UseAppTint"
+    tools:ignore="UseAppTint,HardcodedText,SmallSp,UseCompoundDrawables"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_card"
@@ -29,6 +33,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:padding="8dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_sync"
             android:tint="@color/widget_preview_muted" />
     </LinearLayout>
@@ -54,6 +59,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingVertical="3dp">
@@ -135,6 +141,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingVertical="3dp">
