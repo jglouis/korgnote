@@ -3,7 +3,6 @@ package com.korgnote.app.ui
 import korgnote.composeapp.generated.resources.cal_go_to_date
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -233,6 +232,11 @@ fun CalendarScreen(
         ) { page ->
             val calendarMode = mode
             val aDate = dateOf(page)
+            // What a page remembers — how far its days and its hours are scrolled — goes with the
+            // period it shows. Today from far away, or a date picked, puts another period on the
+            // page that is already there: it starts afresh, on today if that is one of its days,
+            // rather than where the period before it was left.
+            key(aDate) {
             BoxWithConstraints(Modifier.fillMaxSize().nestedScroll(turn)) {
                 val open = { occurrence: AgendaOccurrence -> onOpenEntry(occurrence.entry) }
                 // Larger where there is room: a tablet, a browser window.
@@ -290,6 +294,7 @@ fun CalendarScreen(
                         )
                     }
                 }
+            }
             }
         }
     }
@@ -495,7 +500,6 @@ private fun CalendarHeader(
 }
 
 /** The date picker the header's title opens: the calendar goes to the day picked, in the same view. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GoToDateDialog(initial: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
     val state = rememberDatePickerState(

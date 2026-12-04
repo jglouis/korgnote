@@ -435,6 +435,34 @@ class CalendarScreenTest {
         onNodeWithTag("weekDay-2026-09-23").assertIsDisplayed()
     }
 
+    /**
+     * Today pressed in a week far from it jumps there rather than sliding, and the days open on
+     * today all the same: they used to stay where the far week's had been left.
+     */
+    @Test
+    fun todayFromAWeekFarAwayOpensOnToday() = runComposeUiTest {
+        setContent {
+            MaterialTheme {
+                CalendarScreen(
+                    Modifier.size(390.dp, 800.dp),
+                    agenda = agenda,
+                    onOpenEntry = { opened += it },
+                    initialMode = CalendarMode.Week,
+                    initialAnchorDate = LocalDate(2026, 8, 5),
+                    now = now,
+                )
+            }
+        }
+        assertShown("3–9 Aug 2026")
+        onRoot().performTouchInput { swipeLeft(startX = 380f, endX = 60f) }
+        onNodeWithTag("weekDay-2026-08-09").assertIsDisplayed()
+
+        onNodeWithText("Today").performClick()
+        assertShown("21–27 Sep 2026")
+        onNodeWithTag("weekDay-2026-09-23").assertIsDisplayed()
+        onNodeWithTag("weekDay-2026-09-21").assertIsNotDisplayed()
+    }
+
     /** One long drag goes through the rest of the days and on into the next week, turning it once past halfway. */
     @Test
     fun aLongDragGoesOnPastTheDaysIntoTheNextWeek() = runComposeUiTest {
