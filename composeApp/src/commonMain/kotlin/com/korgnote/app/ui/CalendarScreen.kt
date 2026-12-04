@@ -282,6 +282,7 @@ fun CalendarScreen(
                             agenda = agendaToday,
                             today = today,
                             showDone = showDone,
+                            onOpen = open,
                             onDayClick = { show(CalendarMode.Day, it) },
                         )
                     }

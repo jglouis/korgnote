@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.geometry.Offset
@@ -168,9 +169,24 @@ class CalendarScreenTest {
         assertShown("Submit the grant proposal")
         assertShown("Conference in Lyon")
 
-        onNodeWithTag("monthDay-2026-09-23").performClick()
+        // Its number, clear of the entries under it.
+        onNodeWithTag("monthDay-2026-09-23").performTouchInput { click(Offset(centerX, 6f)) }
         assertShown("Wed 23 Sep 2026")
         assertShown("all day")
+    }
+
+    /** An entry tapped in the month opens it, as in the other views, rather than its day. */
+    @Test
+    fun theMonthViewOpensTheEntryTapped() = runComposeUiTest {
+        show(CalendarMode.Month)
+        onNodeWithText("Submit the grant proposal", substring = true).performClick()
+        assertEquals(listOf("Submit the grant proposal"), opened.map { it.title })
+        assertShown("September 2026")
+
+        // A range's bar too.
+        onNodeWithText("Conference in Lyon").performClick()
+        assertEquals("Conference in Lyon", opened.last().title)
+        assertShown("September 2026")
     }
 
     @Test

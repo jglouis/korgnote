@@ -30,7 +30,9 @@ import kotlinx.datetime.Month
 
 /**
  * The month grid, with a chip per entry on each day — coloured by kind, done ones faded — as many
- * as [MONTH_MAX_ENTRIES] allows and a count of the rest. Tapping a day opens it in the day view.
+ * as [MONTH_MAX_ENTRIES] allows and a count of the rest. Tapping an entry opens it, at its heading,
+ * as it does in the other views; tapping anywhere else in a day, its number or the count of the
+ * rest, opens the day in the day view.
  *
  * Each week is as tall as its busiest day needs, and the weeks share out what is left of the
  * screen, so a quiet week does not take the room a busy one would cut its titles short for. When
@@ -44,6 +46,7 @@ fun MonthView(
     showDone: Boolean,
     onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (AgendaOccurrence) -> Unit = {},
 ) {
     val weeks = remember(anchorDate.year, anchorDate.month) { monthWeeks(anchorDate) }
     val keywordColors = rememberKeywordColors(agenda)
@@ -68,6 +71,7 @@ fun MonthView(
                         month = anchorDate.month,
                         today = today,
                         keywordColors = keywordColors,
+                        onOpen = onOpen,
                         onDayClick = onDayClick,
                     )
                 }
@@ -84,6 +88,7 @@ private fun MonthWeek(
     month: Month,
     today: LocalDate,
     keywordColors: KeywordColors,
+    onOpen: (AgendaOccurrence) -> Unit,
     onDayClick: (LocalDate) -> Unit,
 ) {
     // Each range as one bar across its days in the week, its title as wide as the bar.
@@ -124,7 +129,7 @@ private fun MonthWeek(
                     shown.forEach {
                         key(it.entry.file, it.entry.stamp.range.first, it.time) {
                             Spacer(Modifier.height(1.dp))
-                            EventChip(it, today, keywordColors.of(it.entry), onOpen = { onDayClick(date) }, compact = true, maxLines = lines)
+                            EventChip(it, today, keywordColors.of(it.entry), onOpen = { onOpen(it) }, compact = true, maxLines = lines)
                         }
                     }
                     val hidden = rest - shown.size
@@ -143,7 +148,7 @@ private fun MonthWeek(
                         bar,
                         keywordColors.of(bar.occurrence.entry),
                         maxLines = 1,
-                        onOpen = { onDayClick(dates[bar.first]) },
+                        onOpen = { onOpen(bar.occurrence) },
                         modifier = Modifier.fillMaxHeight(),
                     )
                 }
