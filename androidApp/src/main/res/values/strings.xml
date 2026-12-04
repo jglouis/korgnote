@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KorgNote</string>
+    <string name="app_name" translatable="false">KorgNote</string>
     <!-- The home-screen widgets, as the launcher's widget picker names and describes them. -->
     <string name="agenda_widget_label">Agenda</string>
     <string name="agenda_widget_description">What is overdue and the week ahead, from your notes</string>

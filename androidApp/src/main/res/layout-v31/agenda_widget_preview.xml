@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The agenda widget in the widget picker, on Android 12 to 14: a still picture of it, made-up entries and all.
-     From 15 the widget draws its own preview (WidgetPreviews). -->
+     From 15 the widget draws its own preview (WidgetPreviews).
+     The launcher inflates it, not the app: AppCompat's app:tint means nothing there, android:tint does. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UseAppTint"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_card"

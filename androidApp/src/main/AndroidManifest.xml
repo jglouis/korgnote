@@ -106,10 +106,12 @@
             </intent-filter>
         </activity>
 
-        <!-- The pairing QR code scanner, upright like the rest of the app rather than ZXing's landscape. -->
+        <!-- The pairing QR code scanner, upright like the rest of the app rather than ZXing's landscape.
+             The class is ZXing's, which comes with composeApp: lint, looking at this module alone, does not find it. -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="fullSensor"
+            tools:ignore="MissingClass"
             tools:replace="screenOrientation" />
 
         <receiver
