@@ -20,8 +20,8 @@ extensions.configure<ApplicationExtension> {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
 
         // Raise versionCode on every release: Android refuses a lower one over a higher one.
-        versionCode = 26
-        versionName = "1.11.2"
+        versionCode = 27
+        versionName = "1.11.3"
     }
 
     // The release key lives in KeePassXC, and scripts/release.sh hands it over as these properties;
