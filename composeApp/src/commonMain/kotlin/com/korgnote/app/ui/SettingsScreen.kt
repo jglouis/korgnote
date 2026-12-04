@@ -1,6 +1,16 @@
 package com.korgnote.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.flow.first
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -235,11 +245,16 @@ fun SettingsScreen(
         }
     }
 
+    val scroll = rememberScrollState()
+    val viewport = remember(scroll) { SettingsViewport(scroll) }
     Box(modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalSettingsViewport provides viewport) {
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                // Before the scroll, so these are the window the sections scroll through.
+                .onPlaced { viewport.coordinates = it }
+                .verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // A column of cards reads badly when stretched across a desktop window.
@@ -288,6 +303,7 @@ fun SettingsScreen(
                 // Room to scroll the last field out from under the button.
                 Spacer(Modifier.height(80.dp))
             }
+        }
         }
         Column(
             modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
@@ -798,10 +814,29 @@ private fun SettingsSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val theme = LocalAppTheme.current
-    Column(Modifier.fillMaxWidth().themedPanel(theme, MaterialTheme.colorScheme, MaterialTheme.shapes.large)) {
+    val viewport = LocalSettingsViewport.current
+    val placed = remember { SectionPlacement() }
+    val shown = remember { MutableTransitionState(folded != true) }
+    shown.targetState = folded != true
+    // Opened by a tap, not by a mistake in a field: brought into view once it has finished opening,
+    // when its height is what it will be.
+    LaunchedEffect(folded) {
+        if (folded != false || !placed.opening) return@LaunchedEffect
+        placed.opening = false
+        snapshotFlow { shown.isIdle }.first { it }
+        withFrameNanos {}
+        placed.coordinates?.let { viewport?.reveal(it) }
+    }
+    Column(
+        Modifier.fillMaxWidth()
+            .onPlaced { placed.coordinates = it }
+            .testTag("$SETTINGS_SECTION_TAG$title")
+            .themedPanel(theme, MaterialTheme.colorScheme, MaterialTheme.shapes.large),
+    ) {
         val header = Modifier.fillMaxWidth().themedPanelHeader(theme)
+        val fold = { placed.opening = folded == true; onFold() }
         Row(
-            (if (folded == null) header else header.clickable(onClickLabel = title, role = Role.Button, onClick = onFold))
+            (if (folded == null) header else header.clickable(onClickLabel = title, role = Role.Button, onClick = fold))
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (folded == true) 16.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -836,7 +871,7 @@ private fun SettingsSection(
                 )
             }
         }
-        AnimatedVisibility(visible = folded != true) {
+        AnimatedVisibility(visibleState = shown) {
             // Held off the header where it is a band of colour: a button at the top touched it.
             Column(
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = if (theme.hasPanelBand) 12.dp else 0.dp),
@@ -847,6 +882,48 @@ private fun SettingsSection(
         }
     }
 }
+
+/**
+ * The scrolling window Settings' sections sit in, for one that is opened to bring itself into view:
+ * [coordinates] are the window's, not the scrolled content's.
+ */
+private class SettingsViewport(val scroll: ScrollState) {
+    var coordinates: LayoutCoordinates? = null
+
+    /**
+     * Scrolls, smoothly, so that [section] is on screen as best it can be: all of it when it fits,
+     * by as little as shows its bottom (or its top, if that is above); its header at the top when it
+     * is taller than the window. Nothing when it is all on screen already.
+     */
+    suspend fun reveal(section: LayoutCoordinates) {
+        val window = coordinates?.takeIf { it.isAttached } ?: return
+        if (!section.isAttached) return
+        val top = window.localPositionOf(section, Offset.Zero).y
+        val height = section.size.height
+        val bottom = top + height
+        val windowHeight = window.size.height
+        val by = when {
+            top >= 0f && bottom <= windowHeight -> return
+            height > windowHeight || top < 0f -> top
+            else -> bottom - windowHeight
+        }
+        scroll.animateScrollBy(by, tween(REVEAL_MILLIS, easing = FastOutSlowInEasing))
+    }
+}
+
+/** Where a section is, and whether a tap has just asked it to open. */
+private class SectionPlacement {
+    var coordinates: LayoutCoordinates? = null
+    var opening = false
+}
+
+/** A section's tag, before its title: for tests to find all of it. */
+internal const val SETTINGS_SECTION_TAG = "settings-section:"
+
+private val LocalSettingsViewport = staticCompositionLocalOf<SettingsViewport?> { null }
+
+/** How long bringing an opened section into view takes. */
+private const val REVEAL_MILLIS = 350
 
 /** A setting turned on and off: the whole row toggles it, not only the switch. */
 @Composable
