@@ -175,8 +175,8 @@ fun cookieText(style: CookieStyle, progress: Progress): String = when (style) {
  *
  * A new cookie goes where one is typed by convention: at the end of the title, before the tags,
  * `* TODO [#A] Title [1/3]   :tag:`. One already there is rewritten in place, in the other style if
- * asked. Tags aligned with a run of spaces keep ending in the same column, as far as the title
- * leaves room; tags one space away stay one space away. Nothing else in the line changes.
+ * asked. Tags aligned with a run of spaces, or with tabs, keep ending in the same column, as far as
+ * the title leaves room; tags one space away stay one space away. Nothing else in the line changes.
  */
 fun OrgDocument.setStatisticsCookie(heading: OrgSection, style: CookieStyle?, keywords: OrgTodoConfig = todoKeywords): OrgDocument {
     val parts = headingPartsOf(heading) ?: return this
@@ -214,6 +214,19 @@ fun OrgDocument.setStatisticsCookie(heading: OrgSection, style: CookieStyle?, ke
     if (updated == segment) return this
     if (tags == null) return replace(segmentStart until titleEnd, updated)
     val gap = tags.value.length - tags.value.trimStart().length
-    val newGap = if (gap > 1) (gap - (updated.length - segment.length)).coerceAtLeast(1) else 1
+    // Where the tags start, as a column: Emacs lines them up with tabs when it indents with tabs,
+    // and a tab is as wide as where it stands makes it.
+    val lineStart = text.lastIndexOf('\n', segmentStart - 1) + 1
+    val tagsAt = columnsOf(text.substring(lineStart, titleEnd + gap))
+    val aligned = gap > 1 || text[titleEnd] == '\t'
+    val titleEnds = columnsOf(text.substring(lineStart, segmentStart) + updated)
+    val newGap = if (aligned) (tagsAt - titleEnds).coerceAtLeast(1) else 1
     return replace(segmentStart until (titleEnd + gap), updated + " ".repeat(newGap))
+}
+
+/** The column [text] ends at, from the start of its line: a tab stops at the next multiple of 8, as in Emacs. */
+private fun columnsOf(text: String): Int {
+    var column = 0
+    for (ch in text) column = if (ch == '\t') (column / 8 + 1) * 8 else column + 1
+    return column
 }

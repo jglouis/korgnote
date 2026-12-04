@@ -71,6 +71,16 @@ class SetStatisticsCookieTest {
     }
 
     @Test
+    fun tagsAlignedWithTabsKeepTheirColumn() {
+        // As Emacs aligns them when it indents with tabs: here the tags start at column 24.
+        val after = set("* Project\t\t:work:\n$children", CookieStyle.Fraction)
+        assertEquals("* Project [2/3]" + " ".repeat(9) + ":work:\n$children", after)
+        // A single tab is alignment too: it reached column 16, and the tags are still there.
+        assertEquals("* Project [66%] :work:\n$children", set("* Project\t:work:\n$children", CookieStyle.Percent))
+        assertEquals("* Project [2/3]  :work:\n$children", set("* Project\t :work:\n$children", CookieStyle.Fraction))
+    }
+
+    @Test
     fun tagsOneSpaceAwayStayOneSpaceAway() {
         assertEquals("* Project [2/3] :work:\n$children", set("* Project :work:\n$children", CookieStyle.Fraction))
         assertEquals("* Project :work:\n$children", set("* Project [2/3] :work:\n$children", null))
