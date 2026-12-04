@@ -52,6 +52,11 @@
     <string name="editor_priority">Priorité…</string>
     <string name="editor_current_priority">Priorité actuelle</string>
     <string name="editor_no_priority">Aucune priorité</string>
+    <string name="editor_progress">Avancement…</string>
+    <string name="editor_progress_fraction">Faits sur le total</string>
+    <string name="editor_progress_percent">Pourcentage fait</string>
+    <string name="editor_progress_none">Pas d’avancement</string>
+    <string name="editor_progress_current">Avancement actuel</string>
     <string name="editor_state_note_title">Note pour %1$s</string>
     <string name="editor_state_note_closing">Note de clôture</string>
     <string name="editor_state_note_field">Note</string>

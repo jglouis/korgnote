@@ -14,6 +14,8 @@ import com.korgnote.common.org.edit.changeTodoState
 import com.korgnote.common.org.edit.nodeAt
 import com.korgnote.common.org.edit.replace
 import com.korgnote.common.org.edit.setPriority
+import com.korgnote.common.org.edit.CookieStyle
+import com.korgnote.common.org.edit.setStatisticsCookie
 import com.korgnote.common.org.edit.tickAsOrgDoes
 import com.korgnote.common.org.cutOrgSubtree
 import com.korgnote.common.org.edit.FileKeywords
@@ -191,6 +193,15 @@ class NoteChanges(
      */
     fun setPriorityAt(offsetInDocument: Int, priority: OrgPriority?) = changeOpenNote { document ->
         document.nodeAt<OrgSection>(offsetInDocument)?.let { document.setPriority(it, priority) }
+    }
+
+    /**
+     * Gives the heading at [offsetInDocument] a statistics cookie — `[2/5]` or `[40%]` — counted at
+     * once, switches the one it has to the other style, or removes it when [style] is null; saved and
+     * pushed as a priority is.
+     */
+    fun setStatisticsCookieAt(offsetInDocument: Int, style: CookieStyle?) = changeOpenNote { document ->
+        document.nodeAt<OrgSection>(offsetInDocument)?.let { document.setStatisticsCookie(it, style, todoKeywords()) }
     }
 
     /**

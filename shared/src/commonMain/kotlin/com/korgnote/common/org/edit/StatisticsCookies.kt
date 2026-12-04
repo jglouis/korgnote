@@ -155,3 +155,65 @@ private fun OrgDocument.firstLineOf(node: OrgNode): IntRange? {
     val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
     return start until end
 }
+
+/** The two ways a statistics cookie says how far along a heading is: `[2/5]` or `[40%]`. */
+enum class CookieStyle { Fraction, Percent }
+
+/** How [line]'s statistics cookie is written, or null when it has none: the one Org keeps up to date. */
+fun cookieStyleOf(line: String): CookieStyle? =
+    STATISTICS_COOKIE.find(line)?.let { if (it.value.endsWith("%]")) CookieStyle.Percent else CookieStyle.Fraction }
+
+/** [progress] written as a cookie of [style]. */
+fun cookieText(style: CookieStyle, progress: Progress): String = when (style) {
+    CookieStyle.Fraction -> "[${progress.done}/${progress.total}]"
+    CookieStyle.Percent -> "[${progress.percent}%]"
+}
+
+/**
+ * Gives [heading] a statistics cookie of [style], counting at once what is under it by [keywords]
+ * (see [headingProgress]) — or takes its cookie away when [style] is null.
+ *
+ * A new cookie goes where one is typed by convention: at the end of the title, before the tags,
+ * `* TODO [#A] Title [1/3]   :tag:`. One already there is rewritten in place, in the other style if
+ * asked. Tags aligned with a run of spaces keep ending in the same column, as far as the title
+ * leaves room; tags one space away stay one space away. Nothing else in the line changes.
+ */
+fun OrgDocument.setStatisticsCookie(heading: OrgSection, style: CookieStyle?, keywords: OrgTodoConfig = todoKeywords): OrgDocument {
+    val parts = headingPartsOf(heading) ?: return this
+    // The title begins after the keyword and its spaces; those spaces belong to the segment edited,
+    // so taking away a cookie that was the whole title does not leave `* TODO ` behind.
+    val segmentStart = parts.todo?.let { it.last + 1 } ?: parts.afterStars
+    var titleStart = segmentStart
+    while (titleStart < parts.lineEnd && text[titleStart].isWhitespace()) titleStart++
+    // Read as the parser reads it, so a cookie never lands inside what it takes for tags.
+    val rest = text.substring(titleStart, parts.lineEnd)
+    val tags = OrgSyntax.tags.find(rest)
+    val titleEnd = titleStart + (tags?.range?.first ?: rest.trimEnd().length)
+    val segment = text.substring(segmentStart, titleEnd)
+    val existing = STATISTICS_COOKIE.find(segment)
+    val cookie = style?.let { cookieText(it, headingProgress(heading, keywords)) }
+
+    val updated = when {
+        existing != null && cookie != null -> segment.replaceRange(existing.range, cookie)
+        existing != null -> {
+            val a = existing.range.first
+            val b = existing.range.last + 1
+            when {
+                // Mid-title or first in it: the space after it goes with it.
+                b < segment.length && segment[b] == ' ' && (a == 0 || segment[a - 1] == ' ') -> segment.removeRange(a, b + 1)
+                a > 0 && segment[a - 1] == ' ' -> segment.removeRange(a - 1, b)
+                else -> segment.removeRange(a, b)
+            }
+        }
+        cookie != null -> {
+            val space = if (segment.isNotEmpty() && !segment.last().isWhitespace() || segment.isEmpty() && parts.todo != null) " " else ""
+            segment + space + cookie
+        }
+        else -> return this
+    }
+    if (updated == segment) return this
+    if (tags == null) return replace(segmentStart until titleEnd, updated)
+    val gap = tags.value.length - tags.value.trimStart().length
+    val newGap = if (gap > 1) (gap - (updated.length - segment.length)).coerceAtLeast(1) else 1
+    return replace(segmentStart until (titleEnd + gap), updated + " ".repeat(newGap))
+}

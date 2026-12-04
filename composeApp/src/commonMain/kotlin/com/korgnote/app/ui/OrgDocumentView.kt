@@ -55,6 +55,12 @@ import com.korgnote.common.org.OrgElement
 import com.korgnote.common.org.OrgSyntax
 import com.korgnote.common.org.OrgTodoConfig
 import com.korgnote.common.org.edit.OrgClock
+import com.korgnote.common.org.edit.CookieStyle
+import com.korgnote.common.org.edit.Progress
+import com.korgnote.common.org.edit.cookieStyleOf
+import com.korgnote.common.org.edit.headingProgress
+import com.korgnote.common.org.edit.nodeAt
+import com.korgnote.common.org.OrgSection
 import com.korgnote.common.org.edit.clocksInText
 import com.korgnote.common.org.edit.effortIn
 import com.korgnote.common.org.edit.effortMinutes
@@ -129,6 +135,8 @@ class ElementActions(
     val onCancelClock: ((offsetInDocument: Int) -> Unit)? = null,
     /** From the long-press menu: the heading at this offset given an effort, in minutes, or none. */
     val onSetEffort: ((offsetInDocument: Int, minutes: Int?) -> Unit)? = null,
+    /** From the long-press menu: the heading at this offset given a `[2/5]` or `[40%]` cookie, or none. */
+    val onSetStatisticsCookie: ((offsetInDocument: Int, style: CookieStyle?) -> Unit)? = null,
 )
 
 /**
@@ -429,6 +437,7 @@ private fun ElementRow(
             var menuOpen by remember(heading) { mutableStateOf(false) }
             var choosingPriority by remember(heading) { mutableStateOf(false) }
             var choosingEffort by remember(heading) { mutableStateOf(false) }
+            var choosingProgress by remember(heading) { mutableStateOf(false) }
             val clocks = remember(text, elements, index) { elementClocks(text, elements, index) }
             Row(
                 modifier = Modifier
@@ -507,7 +516,23 @@ private fun ElementRow(
                         onClockOut = actions.onClockOut?.takeIf { clocks?.running == true }?.let { clock -> { clock(element.start) } },
                         onCancelClock = actions.onCancelClock?.takeIf { clocks?.running == true }?.let { cancel -> { cancel(element.start) } },
                         onEffort = actions.onSetEffort?.let { { choosingEffort = true } },
+                        onProgress = actions.onSetStatisticsCookie?.let { { choosingProgress = true } },
                     )
+                    if (choosingProgress && actions.onSetStatisticsCookie != null) {
+                        // What a cookie would say now: the heading's sub-headings live in other
+                        // elements, so it is counted in the whole note, once, as the menu opens.
+                        val progress = remember(text, element.start, todoKeywords) {
+                            text.toOrgDocument(todoKeywords).nodeAt<OrgSection>(element.start)
+                                ?.let { headingProgress(it, todoKeywords) } ?: Progress(0, 0)
+                        }
+                        ProgressMenu(
+                            expanded = true,
+                            current = remember(slice) { cookieStyleOf(orgHeadingOf(slice.substringBefore('\n'), todoKeywords).title) },
+                            progress = progress,
+                            onPick = { style -> choosingProgress = false; actions.onSetStatisticsCookie(element.start, style) },
+                            onDismiss = { choosingProgress = false },
+                        )
+                    }
                     if (choosingEffort && actions.onSetEffort != null) {
                         EffortDialog(
                             current = remember(slice) { effortIn(slice) },

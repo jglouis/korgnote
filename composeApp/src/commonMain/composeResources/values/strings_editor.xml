@@ -55,6 +55,13 @@
     <string name="editor_priority">Priority…</string>
     <string name="editor_current_priority">Current priority</string>
     <string name="editor_no_priority">No priority</string>
+    <!-- The long-press menu: a statistics cookie, [2/5] or [40%], counting what is done under the
+         heading. -->
+    <string name="editor_progress">Progress…</string>
+    <string name="editor_progress_fraction">Done out of all</string>
+    <string name="editor_progress_percent">Percentage done</string>
+    <string name="editor_progress_none">No progress</string>
+    <string name="editor_progress_current">Current progress</string>
     <string name="editor_state_note_title">Note for %1$s</string>
     <string name="editor_state_note_closing">Closing note</string>
     <string name="editor_state_note_field">Note</string>

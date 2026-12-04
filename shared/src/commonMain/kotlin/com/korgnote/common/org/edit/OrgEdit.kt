@@ -595,14 +595,14 @@ fun OrgDocument.setPlanning(
 
 // --- Locating the parts of a heading line ---
 
-private class HeadingParts(
+internal class HeadingParts(
     val afterStars: Int,
     val todo: IntRange?,
     val lineEnd: Int,
 )
 
 /** Absolute ranges of the pieces of [heading]'s own line, for edits that touch only one of them. */
-private fun OrgDocument.headingPartsOf(heading: OrgSection): HeadingParts? {
+internal fun OrgDocument.headingPartsOf(heading: OrgSection): HeadingParts? {
     if (heading.range.isEmpty()) return null
     val line = lineRangeAt(heading.range.first) ?: return null
     val source = text.substring(line.first, line.last + 1)

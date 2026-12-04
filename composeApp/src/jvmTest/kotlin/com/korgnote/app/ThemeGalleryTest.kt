@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.korgnote.app.data.InMemorySettingsRepository
@@ -105,6 +106,8 @@ class ThemeGalleryTest {
             "hits" to LastScreen(tab = "SEARCH"),
             // Buttons held down — a toolbar's, a taskbar's, the tray's — for how each theme draws a press.
             "pressed" to LastScreen("CALENDAR", "Agenda", today.toString(), today.toString()),
+            // A heading's long-press menu, on to its progress cookie's choices.
+            "progress" to LastScreen(tab = "FILE"),
         )
         for (theme in AppTheme.entries) {
             if (only != null && only.none { it.equals(theme.name, ignoreCase = true) }) continue
@@ -204,6 +207,12 @@ class ThemeGalleryTest {
                                     onAllNodesWithText("home.org", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                                 }
                             }
+                            waitForIdle()
+                        }
+                        if (name == "progress") {
+                            onAllNodesWithText("Level the ground", substring = true)[0].performTouchInput { longClick() }
+                            waitForIdle()
+                            onNodeWithText("Progress…").performScrollTo().performClick()
                             waitForIdle()
                         }
                         if (name == "landing") {

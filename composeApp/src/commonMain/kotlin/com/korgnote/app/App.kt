@@ -363,6 +363,7 @@ private fun NotesAppState.NotesShell(
                                                 onClockOut = { vm.clockActions.clockOutAt(it) },
                                                 onCancelClock = { vm.clockActions.cancelClockAt(it) },
                                                 onSetEffort = { offset, minutes -> vm.clockActions.setEffortAt(offset, minutes) },
+                                                onSetStatisticsCookie = { offset, style -> vm.changes.setStatisticsCookieAt(offset, style) },
                                                 onToggleFold = { vm.folds.toggle(it) },
                                                 onToggleCheckbox = { offset -> vm.changes.toggleCheckboxAt(offset) },
                                                 onToggleTimestamp = { offset -> vm.changes.toggleTimestampAt(offset) },

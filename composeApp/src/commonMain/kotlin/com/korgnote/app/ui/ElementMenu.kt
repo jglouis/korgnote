@@ -27,6 +27,7 @@ import korgnote.composeapp.generated.resources.editor_this_heading
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import korgnote.composeapp.generated.resources.editor_priority
+import korgnote.composeapp.generated.resources.editor_progress
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.Modifier
@@ -69,6 +70,7 @@ internal fun ElementMenu(
     onClockOut: (() -> Unit)? = null,
     onCancelClock: (() -> Unit)? = null,
     onEffort: (() -> Unit)? = null,
+    onProgress: (() -> Unit)? = null,
 ) {
     @Composable
     fun Item(label: String, action: (() -> Unit)?) = ThemedDropdownMenuItem(
@@ -116,6 +118,8 @@ internal fun ElementMenu(
             // Out of this place entirely, `C-c C-w`: under a heading here or in another note.
             if (onRefile != null) Item(stringResource(Res.string.editor_refile), onRefile)
             if (onPriority != null) Item(stringResource(Res.string.editor_priority), onPriority)
+            // A `[2/5]` or `[40%]` after the title, counting what is done under it.
+            if (onProgress != null) Item(stringResource(Res.string.editor_progress), onProgress)
         }
         if (onDelete != null && !isPreamble) {
             HorizontalDivider()
@@ -186,6 +190,7 @@ private fun ElementMenuPreview(dark: Boolean) = PreviewTheme(dark) {
                     onPriority = {},
                     onClockIn = {},
                     onEffort = {},
+                    onProgress = {},
                 )
             }
         }
