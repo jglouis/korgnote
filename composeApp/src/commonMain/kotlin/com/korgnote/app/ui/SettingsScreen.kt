@@ -837,7 +837,11 @@ private fun SettingsSection(
             }
         }
         AnimatedVisibility(visible = folded != true) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Held off the header where it is a band of colour: a button at the top touched it.
+            Column(
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = if (theme.hasPanelBand) 12.dp else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 content()
             }
         }

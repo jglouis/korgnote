@@ -298,7 +298,12 @@ fun PairingSettings(
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
             trailingIcon = {
-                ThemedTextButton(onClick = { pairWith(pasted) }, enabled = pasted.isNotBlank() && !busy && pairing != null) { Text(stringResource(Res.string.settings_pair)) }
+                // Held off the field's edge where the theme draws the button with one of its own.
+                ThemedTextButton(
+                    onClick = { pairWith(pasted) },
+                    modifier = Modifier.padding(end = if (LocalAppTheme.current.isDesktop) 8.dp else 0.dp),
+                    enabled = pasted.isNotBlank() && !busy && pairing != null,
+                ) { Text(stringResource(Res.string.settings_pair)) }
             },
             modifier = Modifier.fillMaxWidth(),
         )

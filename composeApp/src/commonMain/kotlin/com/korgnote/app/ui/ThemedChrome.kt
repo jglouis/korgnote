@@ -1008,7 +1008,10 @@ fun Modifier.themedPanel(theme: AppTheme, colors: androidx.compose.material3.Col
 
 /** The header of a [themedPanel], where the design gives it one: a task pane's band of colour. */
 fun Modifier.themedPanelHeader(theme: AppTheme): Modifier =
-    if (theme == AppTheme.Millennium) background(MillenniumColors.paneHeader) else this
+    if (theme.hasPanelBand) background(MillenniumColors.paneHeader) else this
+
+/** Whether a [themedPanelHeader] is a band of colour, which what is under it must be held off. */
+internal val AppTheme.hasPanelBand: Boolean get() = this == AppTheme.Millennium
 
 /** The colour of a panel's title, where the theme has one of its own. */
 @Composable

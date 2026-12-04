@@ -1,5 +1,12 @@
 package com.korgnote.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import com.korgnote.app.data.NotesSource
+import com.korgnote.app.ui.KorgNoteTheme
+import com.korgnote.app.ui.SettingsScreen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -230,6 +237,37 @@ class ThemeGalleryTest {
                     stopKoin()
                     AppThemes.chosen = AppTheme.Standard
                 }
+            }
+        }
+    }
+
+    /**
+     * Settings for notes kept in a folder, with the way to keep them elsewhere at the top: the app on
+     * a desktop offers no folder, so the screen is drawn by itself, in each theme, as `<theme>-source.png`.
+     */
+    @Test
+    fun everyThemesSettingsForAFolder() {
+        val out = System.getenv("THEME_GALLERY")?.takeIf { it.isNotBlank() }?.let(::File) ?: return
+        out.mkdirs()
+        val only = System.getenv("THEME_GALLERY_ONLY")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        for (theme in AppTheme.entries) {
+            if (only != null && only.none { it.equals(theme.name, ignoreCase = true) }) continue
+            runDesktopComposeUiTest(width = 390 * SCALE, height = 844 * SCALE) {
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(SCALE.toFloat())) {
+                        KorgNoteTheme(theme, systemDark = false) {
+                            SettingsScreen(
+                                InMemorySettingsRepository(),
+                                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+                                notesSource = NotesSource.Folder("Notes"),
+                                onChangeNotesSource = {},
+                            )
+                        }
+                    }
+                }
+                waitForIdle()
+                val image = onAllNodes(isRoot())[0].captureToImage().toAwtImage()
+                ImageIO.write(image, "png", File(out, "${theme.name}-source.png"))
             }
         }
     }
