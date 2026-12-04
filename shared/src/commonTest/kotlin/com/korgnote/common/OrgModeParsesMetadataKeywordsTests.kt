@@ -2,7 +2,6 @@ package com.korgnote.common
 
 import com.korgnote.common.org.*
 import com.korgnote.common.org.OrgFootnoteDefinition
-import com.korgnote.common.org.OrgList
 import com.korgnote.common.org.OrgRaw
 import com.korgnote.common.org.OrgSection
 import kotlin.test.Test

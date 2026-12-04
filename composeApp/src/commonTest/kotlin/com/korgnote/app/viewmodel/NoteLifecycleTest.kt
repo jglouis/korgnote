@@ -59,7 +59,6 @@ class NoteLifecycleTest {
     private fun Node.paths(): List<String> = when (this) {
         is Folder -> children.flatMap { it.paths() }
         is File -> listOf(path)
-        else -> emptyList()
     }
 
     @Test

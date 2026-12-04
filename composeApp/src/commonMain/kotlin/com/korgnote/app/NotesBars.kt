@@ -19,7 +19,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.korgnote.app.data.NotesSource
 import com.korgnote.app.ui.RunningClockBar
@@ -74,7 +73,6 @@ internal fun NotesAppState.NotesRail(safeInsets: WindowInsets) {
 }
 
 /** Over the note: its name, and the way to the drawer. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NotesAppState.NotesTopBar(rail: Boolean, safeInsets: WindowInsets, statusIcons: @Composable () -> Unit) {
     ThemedTopBar(

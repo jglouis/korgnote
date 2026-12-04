@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,18 +27,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +93,6 @@ internal val AgendaFilterSaver = Saver<AgendaFilter, List<String>>(
  * What the calendar is narrowed to, a chip for each keyword and tag, whose × takes it away. Nothing
  * at all while nothing is filtered: this is the only thing a filter adds to the screen.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ActiveFilter(filter: AgendaFilter, onChange: (AgendaFilter) -> Unit, modifier: Modifier = Modifier) {
     if (filter.isEmpty) return
@@ -133,7 +126,6 @@ private fun RemovableChip(label: String, onRemove: () -> Unit) {
  * agenda and the TODO list, to pick which to show. A pick applies at once, behind the dialog; *Clear*
  * puts everything back as it starts.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AgendaFilterDialog(
     agenda: AgendaIndex,

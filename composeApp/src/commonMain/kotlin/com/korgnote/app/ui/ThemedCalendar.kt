@@ -24,17 +24,15 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowLeft
-import androidx.compose.material.icons.filled.ArrowRight
+import androidx.compose.material.icons.automirrored.filled.ArrowLeft
+import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -219,10 +216,10 @@ internal fun ThemedCalendarHeader(
             ) {
                 ChromeButton(onClick = onToday, modifier = Modifier.height(32.dp)) { Text(today, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 ChromeButton(onClick = onPrevious, modifier = Modifier.size(width = 36.dp, height = 32.dp), contentPadding = PaddingValues(0.dp)) {
-                    Icon(Icons.Filled.ArrowLeft, contentDescription = previous)
+                    Icon(Icons.AutoMirrored.Filled.ArrowLeft, contentDescription = previous)
                 }
                 ChromeButton(onClick = onNext, modifier = Modifier.size(width = 36.dp, height = 32.dp), contentPadding = PaddingValues(0.dp)) {
-                    Icon(Icons.Filled.ArrowRight, contentDescription = next)
+                    Icon(Icons.AutoMirrored.Filled.ArrowRight, contentDescription = next)
                 }
                 Spacer(Modifier.weight(1f))
                 ChromeButton(onClick = onFilter, modifier = Modifier.size(width = 36.dp, height = 32.dp), prominent = filterActive, contentPadding = PaddingValues(0.dp)) {
@@ -398,7 +395,6 @@ internal val AppTheme.ownsAgendaRows: Boolean get() = this != AppTheme.Standard
  * keyword, the title and the tags. A deadline's warning stands where the time would, in the
  * colour of one.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ThemedAgendaRow(
     occurrence: AgendaOccurrence,

@@ -2,9 +2,6 @@ package com.korgnote.app
 
 import androidx.compose.runtime.produceState
 import com.korgnote.app.viewmodel.ConflictComparison
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.korgnote.app.ui.*
 import com.korgnote.app.capture.CaptureLinks
@@ -21,7 +18,6 @@ import androidx.lifecycle.viewModelScope
 import com.korgnote.common.org.edit.TableGrid
 import korgnote.composeapp.generated.resources.Res
 import korgnote.composeapp.generated.resources.app_new_table
-import korgnote.composeapp.generated.resources.calendar
 import korgnote.composeapp.generated.resources.notes_conflict_moved
 import org.jetbrains.compose.resources.stringResource
 import com.korgnote.app.ui.StateNoteDialog

@@ -3,7 +3,6 @@ package com.korgnote.app
 import com.korgnote.common.org.agenda.AgendaFilter
 import com.korgnote.app.ui.AgendaFilterSaver
 import com.korgnote.common.org.link.LinkTarget
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -14,9 +13,6 @@ import com.korgnote.app.data.NotesSource
 import com.korgnote.app.data.SavedSearch
 import com.korgnote.app.data.LastScreen
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 import com.korgnote.app.data.SettingsRepository
 import com.korgnote.app.ui.*
 import com.korgnote.app.viewmodel.LinkEdit

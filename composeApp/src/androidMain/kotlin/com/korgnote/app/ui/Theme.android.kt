@@ -127,6 +127,7 @@ private fun paletteColorScheme(context: Context, dark: Boolean): ColorScheme {
  * names them, `_0` to `_1000`. A tone Android has is read as it is; one it has not is the palette's
  * tone 50 at that lightness.
  */
+@RequiresApi(Build.VERSION_CODES.S)
 private class TonalPalette(private val context: Context, private val shades: IntArray) {
     fun tone(tone: Int): Color {
         val index = SHADES.indexOf(1000 - tone * 10)

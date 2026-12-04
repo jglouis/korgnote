@@ -23,10 +23,7 @@ import com.korgnote.common.org.template.newNoteText
 import com.korgnote.common.replica.DocumentStore
 import com.korgnote.common.org.link.LinkTarget
 import com.korgnote.common.org.link.linkTargetsFrom
-import com.korgnote.common.org.toOrgDocument
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -51,7 +48,7 @@ class CaptureFiler(
     private val noteTemplate: () -> NoteTemplateSettings,
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val now: () -> Instant = { Clock.System.now() },
-    private val newId: () -> String = { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() },
+    private val newId: () -> String = { Uuid.random().toString() },
     /** [SharedContent] with what can still be looked up about it: where a map's short link leads ([MapLinks]). */
     private val expand: suspend (SharedContent) -> SharedContent = { it },
 ) {

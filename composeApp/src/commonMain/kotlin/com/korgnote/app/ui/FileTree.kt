@@ -107,8 +107,6 @@ fun FileTree(
                     onTogglePin = onTogglePin,
                     modifier = Modifier.animateItem(),
                 )
-
-                else -> Unit
             }
         }
     }
@@ -158,7 +156,6 @@ private fun TreeFolderItem(
 /** A file's part in a conflict: the note that has copies, or one of those copies. */
 private enum class FileConflict { NOTE, COPY }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TreeFileItem(
     file: File,
@@ -287,7 +284,6 @@ fun Folder.visibleRows(
                         rows += TreeRow(node, depth + 2, expanded = false, copyOf = child.path)
                     }
                 }
-                else -> Unit
             }
         }
     }

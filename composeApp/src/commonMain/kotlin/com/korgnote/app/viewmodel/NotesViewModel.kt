@@ -100,7 +100,7 @@ class NotesViewModel(
     /** The author, daily folder and extra header new notes are written with; read each time too. */
     private val noteTemplate: () -> NoteTemplateSettings = { NoteTemplateSettings() },
     /** A new note's `:ID:`; a parameter so a test can know what it will be. */
-    newId: () -> String = { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() },
+    newId: () -> String = { Uuid.random().toString() },
     /** The notes pinned on this device, read once; and where a change to them is kept. */
     pinnedNotes: () -> List<String> = { emptyList() },
     savePinnedNotes: (List<String>) -> Unit = {},

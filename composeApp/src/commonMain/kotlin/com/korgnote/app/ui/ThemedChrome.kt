@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
@@ -770,7 +768,7 @@ fun ThemedFab(onClick: () -> Unit, small: Boolean = false, adds: String? = null,
             else -> null
         }
     }
-    if (face != null && adds != null) {
+    if (face != null) {
         ChromeButton(
             onClick = onClick,
             modifier = (if (theme == AppTheme.Terminal) Modifier.size(width = 56.dp, height = 48.dp) else Modifier.height(44.dp))

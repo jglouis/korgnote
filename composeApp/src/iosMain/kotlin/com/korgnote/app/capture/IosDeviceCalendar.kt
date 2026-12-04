@@ -103,7 +103,6 @@ class IosDeviceCalendar : DeviceCalendar {
             EKRecurrenceFrequency.EKRecurrenceFrequencyWeekly -> "w"
             EKRecurrenceFrequency.EKRecurrenceFrequencyMonthly -> "m"
             EKRecurrenceFrequency.EKRecurrenceFrequencyYearly -> "y"
-            else -> return null
         }
         return "+${rule.interval}$unit"
     }

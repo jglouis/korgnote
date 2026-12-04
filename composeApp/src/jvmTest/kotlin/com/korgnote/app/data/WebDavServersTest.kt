@@ -8,7 +8,7 @@ import io.ktor.client.engine.java.Java
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.http.HttpMethod
-import io.ktor.util.encodeBase64
+import kotlin.io.encoding.Base64
 import kotlinx.coroutines.runBlocking
 import kotlin.random.Random
 import kotlin.test.Test
@@ -41,7 +41,7 @@ class WebDavServersTest {
         val folder = "$url/run-${Random.nextLong().toULong().toString(16)}"
         client.request("$folder/") {
             method = HttpMethod("MKCOL")
-            header("Authorization", "Basic " + "korg:korgnote-test".encodeBase64())
+            header("Authorization", "Basic " + Base64.encode("korg:korgnote-test".encodeToByteArray()))
         }
         return WebDavAccount(folder, "korg", "korgnote-test")
     }

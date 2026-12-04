@@ -44,7 +44,6 @@ internal enum class TagPlace { Heading, Row, Pick }
  * [labelled] is for the tags that stand on a line of their own under a note's or a top heading's
  * title, which Classic writes as `Tags: a, b` and not in brackets.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ThemedTags(
     tags: List<String>,

@@ -1,6 +1,5 @@
 package com.korgnote.app.capture
 
-import com.korgnote.app.capture.noteIndexFor
 import android.content.Intent
 import android.net.Uri
 import android.os.Build

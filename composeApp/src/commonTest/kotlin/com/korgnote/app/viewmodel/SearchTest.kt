@@ -226,7 +226,6 @@ class SearchTest {
         fun paths(node: Node): List<String> = when (node) {
             is File -> listOf(node.path)
             is Folder -> node.children.flatMap { paths(it) }
-            else -> emptyList()
         }
         return paths(this)
     }

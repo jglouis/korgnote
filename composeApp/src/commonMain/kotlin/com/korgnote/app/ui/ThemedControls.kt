@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -48,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -297,7 +293,6 @@ fun ThemedDatePickerDialog(
 }
 
 /** Several buttons where a dialog has its one to dismiss it: side by side, and wrapped when they do not fit. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DismissButtons(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
@@ -308,7 +303,6 @@ fun DismissButtons(content: @Composable () -> Unit) {
  * dialog lays them: in a row, the last — the one that confirms — was squeezed to a sliver, or to
  * nothing, by three before it in a language of long words.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DialogButtons(dismissButton: @Composable (() -> Unit)?, confirmButton: @Composable () -> Unit) {
     FlowRow(

@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +35,6 @@ import org.jetbrains.compose.resources.stringResource
  * The most used come first and only so many are shown until asked: a corpus has a long tail of tags
  * used once, and nobody wants to scroll past it to the server settings.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagColorSettings(knownTags: List<String>, chosen: Map<String, Int>, onChange: (Map<String, Int>) -> Unit) {
     var picking by remember { mutableStateOf<String?>(null) }

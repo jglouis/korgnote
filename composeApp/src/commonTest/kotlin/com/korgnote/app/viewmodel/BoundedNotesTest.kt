@@ -1016,6 +1016,6 @@ class BoundedNotesTest {
     @Test
     fun whatHasNoFilesToLookAtGoesByItsText() = runTest {
         val storage = InMemoryReplicaStorage(mapOf("a.org" to "* A\n"))
-        assertEquals(FileStamp(contentHash("* A\n"), 4), storage.stamps()?.getValue("a.org"))
+        assertEquals(FileStamp(contentHash("* A\n"), 4), storage.stamps().getValue("a.org"))
     }
 }

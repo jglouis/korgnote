@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.agenda.AgendaIndex
 import com.korgnote.common.org.agenda.AgendaOptions
 import com.korgnote.common.org.agenda.TodoEntry
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals

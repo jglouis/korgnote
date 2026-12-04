@@ -79,7 +79,6 @@ fun App() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NotesApp(
     source: NotesSource,
@@ -96,7 +95,6 @@ private fun NotesApp(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NotesAppState.NotesShell(
     choice: NotesSourceChoice,

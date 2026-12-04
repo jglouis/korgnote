@@ -13,13 +13,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -122,7 +119,6 @@ fun NewNoteDialog(
  * for the word being typed — or, before anything is typed, the most used — so a tag is picked rather
  * than spelt again a little differently.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagsField(value: TextFieldValue, knownTags: List<String>, onValueChange: (TextFieldValue) -> Unit) {
     val typedTags = parseTypedTags(value.text)

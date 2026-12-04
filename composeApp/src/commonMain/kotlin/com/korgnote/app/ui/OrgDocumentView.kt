@@ -51,7 +51,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastForEach
-import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.OrgElement
@@ -76,7 +75,6 @@ import com.korgnote.common.org.sliceOf
 import com.korgnote.common.org.subtreeEnd
 import com.korgnote.common.org.toOrgDocument
 import korgnote.composeapp.generated.resources.Res
-import korgnote.composeapp.generated.resources.cancel
 import korgnote.composeapp.generated.resources.editor_clocked
 import korgnote.composeapp.generated.resources.editor_clocked_over_effort
 import korgnote.composeapp.generated.resources.editor_collapse_heading
@@ -350,7 +348,6 @@ fun OrgDocumentView(
  * One element of the note: as it reads, with its long-press menu and its fold, or the editor when it
  * is the one being edited, lit while a jump has just landed on it.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ElementRow(
     index: Int,

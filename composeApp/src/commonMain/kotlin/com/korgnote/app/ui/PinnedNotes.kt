@@ -48,7 +48,6 @@ fun PinnedNotes(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PinnedNoteRow(
     path: String,
