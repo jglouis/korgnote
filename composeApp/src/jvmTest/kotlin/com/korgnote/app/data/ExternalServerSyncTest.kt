@@ -195,7 +195,7 @@ class ExternalServerSyncTest {
 
         suspend fun awaitApplied(path: String) {
             val heard = withTimeoutOrNull(60.seconds) {
-                while (applied.receive() != path) Unit
+                while (applied.receive() != path) { /* another note */ }
             }
             assertNotNull(heard, "$name never heard of a change to $path")
         }
@@ -440,8 +440,10 @@ class ExternalServerSyncTest {
         val id = assertNotNull(a.deviceId)
         assertEquals(302, runCatching { localNoRedirect("/devices/$id/revoke") }.getOrDefault(-1))
 
-        val refused = runCatching { a.sync() }.exceptionOrNull()
-        assertTrue(refused is NotPairedException, "was $refused")
+        // The server hangs up on a revoked device at once. A sync sent before this end has noticed
+        // goes out on the dead connection and is lost rather than refused; the one after is told.
+        val answers = (1..3).map { runCatching { a.sync() }.exceptionOrNull() }
+        assertTrue(answers.any { it is NotPairedException }, "was $answers")
 
         a.pair()
         assertTrue(a.deviceId != id)
