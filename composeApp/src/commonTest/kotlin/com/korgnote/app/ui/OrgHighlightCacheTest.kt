@@ -1,7 +1,6 @@
 package com.korgnote.app.ui
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,8 +21,8 @@ class OrgHighlightCacheTest {
     private fun assertMatchesFreshBuild(vararg texts: String) {
         val subject = transformation()
         for (text in texts) {
-            val cached = subject.filter(AnnotatedString(text)).text
-            val fresh = transformation().filter(AnnotatedString(text)).text
+            val cached = subject.highlight(text)
+            val fresh = transformation().highlight(text)
             assertEquals(fresh.text, cached.text, "text mismatch for:\n$text")
             assertEquals(fresh.spanStyles, cached.spanStyles, "span mismatch for:\n$text")
         }

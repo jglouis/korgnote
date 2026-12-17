@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -93,15 +94,14 @@ private fun OrgTextThemesPreview(@PreviewParameter(DesignedThemes::class) theme:
 
 @Composable
 private fun OrgEditorPreview(dark: Boolean) = PreviewSurface(dark) {
-    var text by remember { mutableStateOf(OrgSampleDocument) }
-    val headingColor = MaterialTheme.colorScheme.primary
-    val transformation = remember(headingColor) { OrgSyntaxHighlightTransformation(headingColor) }
-    ThemedTextField(
+    var text by remember { mutableStateOf(TextFieldValue(OrgSampleDocument)) }
+    OrgElementEditor(
+        elementKey = 0,
         value = text,
         onValueChange = { text = it },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text("Content") },
-        visualTransformation = transformation
+        onCompletionKey = { false },
+        todoKeywords = DefaultOrgTodoConfig,
+        label = "Content",
     )
 }
 

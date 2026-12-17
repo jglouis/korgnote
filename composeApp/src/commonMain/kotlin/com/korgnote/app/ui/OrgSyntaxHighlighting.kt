@@ -11,9 +11,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
@@ -1042,30 +1041,38 @@ private fun AnnotatedString.withSpans(project: (SpanStyle) -> SpanStyle): Annota
  *
  * Nothing is cached: a cell is a few words, and only the one being typed in changes.
  */
-object OrgCellHighlightTransformation : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText = TransformedText(
-        buildAnnotatedString { appendInline(text.text, viewMode = false) }.withSpans(::editorSpanStyle),
-        OffsetMapping.Identity,
-    )
+object OrgCellHighlightTransformation : OutputTransformation {
+    /** [text] as a cell shows it while it is typed in: every character kept, and coloured. */
+    fun highlight(text: String): AnnotatedString =
+        buildAnnotatedString { appendInline(text, viewMode = false) }.withSpans(::editorSpanStyle)
+
+    override fun TextFieldBuffer.transformOutput() = addSpansOf(highlight(toString()))
 }
 
-class OrgSyntaxHighlightTransformation(headingColor: Color) : VisualTransformation {
+class OrgSyntaxHighlightTransformation(headingColor: Color) : OutputTransformation {
     private val cache = OrgHighlightCache(headingColor)
 
     /**
      * Keywords for text that declares none of its own — the file's, when the text being edited is
      * one heading of it.
      *
-     * A plain property rather than Compose state on purpose: [filter] is not a composable and could
-     * not observe state anyway. The editor writes it during recomposition, which is exactly when
-     * the field is about to re-run [filter].
+     * A plain property rather than Compose state on purpose: the editor writes it during
+     * recomposition, before the field next works out what to show.
      */
     var fallbackKeywords: OrgTodoConfig = DefaultOrgTodoConfig
 
-    override fun filter(text: AnnotatedString): TransformedText {
-        val highlighted = cache.highlight(text.text, fallbackKeywords).withSpans(::editorSpanStyle)
-        return TransformedText(highlighted, OffsetMapping.Identity)
-    }
+    /** [text] as the editor shows it: every character kept, and coloured. */
+    fun highlight(text: String): AnnotatedString = cache.highlight(text, fallbackKeywords).withSpans(::editorSpanStyle)
+
+    override fun TextFieldBuffer.transformOutput() = addSpansOf(highlight(toString()))
+}
+
+/**
+ * Colours this buffer as [highlighted], which is its own text. Nothing is added to the text or
+ * taken from it, so a caret's offset in the field is its offset in the note.
+ */
+private fun TextFieldBuffer.addSpansOf(highlighted: AnnotatedString) {
+    for (span in highlighted.spanStyles) addStyle(span.item, span.start, span.end)
 }
 
 // Previews

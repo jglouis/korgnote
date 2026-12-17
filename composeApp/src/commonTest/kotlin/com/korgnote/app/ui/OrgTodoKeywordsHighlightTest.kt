@@ -1,7 +1,6 @@
 package com.korgnote.app.ui
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
 import com.korgnote.common.org.OrgTodoConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,7 +16,7 @@ class OrgTodoKeywordsHighlightTest {
     private fun colorOf(word: String, text: String, fallback: OrgTodoConfig? = null): Color? {
         val transformation = OrgSyntaxHighlightTransformation(Color.Red)
         if (fallback != null) transformation.fallbackKeywords = fallback
-        val styled = transformation.filter(AnnotatedString(text)).text
+        val styled = transformation.highlight(text)
         val at = text.indexOf(word)
         return styled.spanStyles.lastOrNull { at >= it.start && at < it.end && it.item.color != Color.Unspecified }?.item?.color
     }
@@ -45,10 +44,10 @@ class OrgTodoKeywordsHighlightTest {
     @Test
     fun changingTheFallbackRestylesTheSameText() {
         val transformation = OrgSyntaxHighlightTransformation(Color.Red)
-        val text = AnnotatedString("* FINISHED Dentist\n")
-        val before = transformation.filter(text).text.spanStyles
+        val text = "* FINISHED Dentist\n"
+        val before = transformation.highlight(text).spanStyles
         transformation.fallbackKeywords = fileKeywords
-        val after = transformation.filter(text).text.spanStyles
+        val after = transformation.highlight(text).spanStyles
         assertEquals(true, before != after, "the cache must not serve the result styled with the old keywords")
     }
 }

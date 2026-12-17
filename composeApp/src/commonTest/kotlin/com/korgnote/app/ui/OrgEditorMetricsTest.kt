@@ -1,7 +1,6 @@
 package com.korgnote.app.ui
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.TextUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,7 +40,7 @@ class OrgEditorMetricsTest {
     )
 
     private fun edited(text: String) =
-        OrgSyntaxHighlightTransformation(heading).filter(AnnotatedString(text)).text
+        OrgSyntaxHighlightTransformation(heading).highlight(text)
 
     @Test
     fun editorStylingNeverChangesTextMetrics() {

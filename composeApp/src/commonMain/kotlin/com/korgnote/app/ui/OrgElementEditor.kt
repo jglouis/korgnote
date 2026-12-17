@@ -3,6 +3,7 @@ package com.korgnote.app.ui
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,7 +12,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.korgnote.common.org.OrgTodoConfig
 import korgnote.composeapp.generated.resources.Res
@@ -50,28 +50,26 @@ internal fun OrgElementEditor(
     // A fully controlled field: the text *and the caret* come from above. The caret has to live
     // there because the suggestions computed from it are shown on a strip pinned to the screen,
     // which is nowhere near this composable — and because accepting one moves the caret.
+    val field = rememberControlledTextField(value, elementKey, onValueChange)
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = field.state,
+        inputTransformation = field.input,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).focusRequester(focusRequester)
             .completionKeys(onCompletionKey),
         textStyle = textStyle,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         interactionSource = interactionSource,
-        visualTransformation = highlighting,
-        decorationBox = { innerTextField ->
-            OutlinedTextFieldDefaults.DecorationBox(
-                value = value.text,
-                innerTextField = innerTextField,
-                enabled = true,
-                singleLine = false,
-                // None on purpose: the decoration box would otherwise run the highlighter a second
-                // time on every keystroke, just to decide whether to show a placeholder.
-                visualTransformation = VisualTransformation.None,
-                interactionSource = interactionSource,
-                label = { Text(label ?: stringResource(Res.string.editor_editing_element)) },
-            )
-        },
+        outputTransformation = highlighting,
+        decorator = OutlinedTextFieldDefaults.decorator(
+            state = field.state,
+            enabled = true,
+            lineLimits = TextFieldLineLimits.Default,
+            // None on purpose: the decorator would otherwise run the highlighter a second time on
+            // every keystroke, just to decide whether to show a placeholder.
+            outputTransformation = null,
+            interactionSource = interactionSource,
+            label = { Text(label ?: stringResource(Res.string.editor_editing_element)) },
+        ),
     )
 }
 

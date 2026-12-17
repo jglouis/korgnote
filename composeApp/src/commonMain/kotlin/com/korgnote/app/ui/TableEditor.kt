@@ -22,6 +22,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -436,26 +437,26 @@ private fun TableGridEditor(
                         val requester = remember { BringIntoViewRequester() }
                         val scope = rememberCoroutineScope()
                         val cellDescription = stringResource(Res.string.editor_cell, row + 1, column + 1)
-                        // Always the TextFieldValue form, edited or not: switching forms would make
-                        // it another field, which would lose the focus it was just given.
+                        // The one field, edited or not: another would lose the focus it was just given.
                         val edited = editing?.takeIf { it.row == row && it.column == column && it.value.text == text }
                         val value = edited?.value ?: TextFieldValue(text, TextRange(text.length))
+                        val field = rememberControlledTextField(value) { onCellChange(row, column, it) }
                         BasicTextField(
-                            value = value,
-                            onValueChange = { onCellChange(row, column, it) },
-                            singleLine = true,
+                            state = field.state,
+                            inputTransformation = field.input,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (row in header) FontWeight.Bold else FontWeight.Normal,
                             ),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            visualTransformation = OrgCellHighlightTransformation,
+                            outputTransformation = OrgCellHighlightTransformation,
                             modifier = Modifier
                                 .bringIntoViewRequester(requester)
                                 .onFocusEvent { focus ->
                                     if (focus.isFocused) {
                                         // Focused by Tab, say, rather than by a tap that placed the caret.
-                                        if (edited == null) onCellChange(row, column, value)
+                                        if (edited == null) field.report()
                                         scope.launch {
                                             delay(KEYBOARD_SETTLES.milliseconds)
                                             requester.bringIntoView()

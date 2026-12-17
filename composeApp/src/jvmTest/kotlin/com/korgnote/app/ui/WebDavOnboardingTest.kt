@@ -1,6 +1,12 @@
 package com.korgnote.app.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +34,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The welcome screens' WebDAV step: offered where there is a replica for it, and checked before use. */
 @OptIn(ExperimentalTestApi::class)
@@ -114,6 +121,24 @@ class WebDavOnboardingTest {
 
         assertEquals(listOf<NotesSource>(NotesSource.WebDav), chosen)
         assertEquals(WebDavAccount("https://cloud.example.com/notes", "me", "pw"), settings.getWebDavAccount())
+    }
+
+    /** What is typed as the password is never shown, nor said to a screen reader. */
+    @Test
+    fun thePasswordIsHidden() = runComposeUiTest {
+        setContent { Onboarding(current = null, onChosen = {}, onCancel = null) }
+
+        onNodeWithText("A WebDAV server (experimental)").performClick()
+        onNodeWithText("Password").performTextInput("hunter2")
+        waitForIdle()
+
+        val field = onNodeWithText("Password")
+        field.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        val laidOut = mutableListOf<TextLayoutResult>()
+        field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { val _ = it(laidOut) }
+        val drawn = laidOut.single().layoutInput.text.text
+        assertEquals(7, drawn.length)
+        assertTrue(drawn.none { it in "hunter2" }, "drawn as typed: $drawn")
     }
 
     @Test

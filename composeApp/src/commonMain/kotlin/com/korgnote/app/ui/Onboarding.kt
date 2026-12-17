@@ -45,7 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -462,7 +462,8 @@ private fun WebDavStep(repo: SettingsRepository, api: WebDavSyncApi, onDone: () 
     val saved = remember { repo.getWebDavAccount() }
     var url by rememberSaveable { mutableStateOf(saved?.url.orEmpty()) }
     var username by rememberSaveable { mutableStateOf(saved?.username.orEmpty()) }
-    var password by rememberSaveable { mutableStateOf(saved?.password.orEmpty()) }
+    val passwordField = rememberTextFieldState(saved?.password.orEmpty())
+    val password = passwordField.text.toString()
     // What the check found for the account as typed, forgotten as soon as any of it changes.
     var checked by remember { mutableStateOf<Pair<WebDavAccount, WebDavCheck>?>(null) }
     var checking by remember { mutableStateOf(false) }
@@ -490,12 +491,9 @@ private fun WebDavStep(repo: SettingsRepository, api: WebDavSyncApi, onDone: () 
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    ThemedTextField(
-        value = password,
-        onValueChange = { password = it },
+    ThemedSecureTextField(
+        state = passwordField,
         label = { Text(stringResource(Res.string.notes_onboarding_password)) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
     )
     FaintHint(stringResource(Res.string.notes_onboarding_app_password))
