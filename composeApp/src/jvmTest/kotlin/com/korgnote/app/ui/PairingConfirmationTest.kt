@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.korgnote.app.data.DevicePairing
 import com.korgnote.app.data.InMemorySettingsRepository
@@ -142,5 +143,43 @@ class PairingConfirmationTest {
         assertEquals(null, settings.getPairedServer())
         // And another try can start.
         onNode(hasText("Pair") and !inTheDialog).assertIsEnabled()
+    }
+
+    @Test
+    fun aComputerThatMovedGetsItsNewAddressWithoutPairingAgain() = runComposeUiTest {
+        val settings = InMemorySettingsRepository(initialPairedServer = yours)
+        var changed = 0
+        setContent { PairingSettings(settings, pairing(settings), onChanged = { changed++ }) }
+        onNodeWithText("Change address").performClick()
+        waitForIdle()
+
+        onNode(hasText("Where is Desk?") and inTheDialog).assertExists()
+        val addresses = hasSetTextAction() and hasText("192.168.1.20") and inTheDialog
+        onNode(addresses).performTextReplacement("172.20.10.3, 192.168.1.20")
+        onNode(hasText("Save") and inTheDialog).performClick()
+        waitForIdle()
+
+        onNodeWithText("Where is Desk?").assertDoesNotExist()
+        assertEquals(yours.copy(addresses = listOf("172.20.10.3", "192.168.1.20")), settings.getPairedServer(), "the same pairing, elsewhere")
+        assertEquals(1, changed, "syncing starts again, at the new address")
+        assertTrue(requests.isEmpty(), "nothing is paired again")
+        onNodeWithText("Reached at 172.20.10.3, 192.168.1.20, port 8443", substring = true).assertExists()
+    }
+
+    @Test
+    fun anAddressThatCannotBeOneIsNotSaved() = runComposeUiTest {
+        val settings = InMemorySettingsRepository(initialPairedServer = yours)
+        setContent { PairingSettings(settings, pairing(settings), onChanged = {}) }
+        onNodeWithText("Change address").performClick()
+        waitForIdle()
+
+        onNode(hasSetTextAction() and hasText("192.168.1.20") and inTheDialog).performTextReplacement("172.20.10.3:8443")
+        onNode(hasText("Save") and inTheDialog).performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Please enter one or more addresses", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(yours, settings.getPairedServer())
+
+        onNode(hasText("Cancel") and inTheDialog).performClick()
+        waitForIdle()
+        assertEquals(yours, settings.getPairedServer())
     }
 }

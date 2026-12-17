@@ -119,6 +119,12 @@
     <string name="settings_forget">Forget</string>
     <string name="settings_paired_as">Paired with %1$s as %2$s.</string>
     <string name="settings_reached_at">Reached at %1$s, port %2$d. Certificate %3$s…</string>
+    <string name="settings_change_address">Change address</string>
+    <string name="settings_address_title">Where is %1$s?</string>
+    <string name="settings_address_text">The address of the computer on the network you are on, such as 192.168.1.20 or a name. Several, separated by commas, are tried in turn: the one at home can stay beside the one elsewhere. The pairing stays as it is, and this device still trusts only the certificate of %1$s.</string>
+    <string name="settings_addresses">Addresses</string>
+    <string name="settings_error_addresses">Please enter one or more addresses, such as 192.168.1.20 or laptop.local, separated by commas. The port goes in its own box.</string>
+    <string name="settings_error_port">Please enter a port (1-65535).</string>
     <string name="settings_pair_how_to">On the computer the server runs on, open http://localhost:8080/devices, press Show a pairing code, and scan it here.</string>
     <string name="settings_scan_code">Scan the code</string>
     <string name="settings_scan_again">Scan again</string>

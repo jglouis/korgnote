@@ -2,7 +2,7 @@ package com.korgnote.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -31,10 +32,19 @@ import com.korgnote.app.data.PairingConfirmation
 import com.korgnote.app.data.PairingResult
 import com.korgnote.app.data.SettingsRepository
 import com.korgnote.app.data.confirmationFor
+import com.korgnote.app.data.parseServerAddresses
 import com.korgnote.common.pairing.PairingLink
 import com.korgnote.common.pairing.PairingLinkCheck
 import korgnote.composeapp.generated.resources.Res
+import korgnote.composeapp.generated.resources.save
+import korgnote.composeapp.generated.resources.settings_address_text
+import korgnote.composeapp.generated.resources.settings_address_title
+import korgnote.composeapp.generated.resources.settings_addresses
+import korgnote.composeapp.generated.resources.settings_change_address
+import korgnote.composeapp.generated.resources.settings_error_addresses
+import korgnote.composeapp.generated.resources.settings_error_port
 import korgnote.composeapp.generated.resources.settings_forget
+import korgnote.composeapp.generated.resources.settings_port
 import korgnote.composeapp.generated.resources.settings_forget_text
 import korgnote.composeapp.generated.resources.settings_forget_title
 import korgnote.composeapp.generated.resources.settings_pair
@@ -96,6 +106,8 @@ fun PairingSettings(
     /** Why the last try did not pair, with what to do: a dialog, as pairing is not to fail unnoticed. */
     var failure by remember { mutableStateOf<String?>(null) }
     var forgetting by remember { mutableStateOf(false) }
+    /** The paired computer's addresses being typed anew, as when it has moved to another network. */
+    var addressing by remember { mutableStateOf(false) }
     /** A link waiting to be agreed to, with why it must be. */
     var confirming by remember { mutableStateOf<Pair<PairingLink, PairingConfirmation>?>(null) }
     /**
@@ -247,6 +259,20 @@ fun PairingSettings(
         )
     }
 
+    paired?.takeIf { addressing }?.let { server ->
+        AddressDialog(
+            server,
+            onSave = { moved ->
+                repo.setPairedServer(moved)
+                paired = moved
+                addressing = false
+                message = null
+                onChanged()
+            },
+            onDismiss = { addressing = false },
+        )
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showTitle) Text(stringResource(Res.string.settings_pair_title), style = MaterialTheme.typography.titleSmall)
         val current = paired
@@ -275,7 +301,8 @@ fun PairingSettings(
                 color = MaterialTheme.colorScheme.outline,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Wraps: three buttons are wider than a phone.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (scan != null) {
                 ThemedButton(onClick = scan, enabled = !busy && pairing != null) {
                     Icon(Icons.Filled.QrCodeScanner, contentDescription = null)
@@ -283,6 +310,7 @@ fun PairingSettings(
                 }
             }
             if (current != null) {
+                ThemedOutlinedButton(onClick = { addressing = true }, enabled = !busy) { Text(stringResource(Res.string.settings_change_address)) }
                 ThemedOutlinedButton(onClick = { forgetting = true }, enabled = !busy) { Text(stringResource(Res.string.settings_forget)) }
             }
         }
@@ -306,6 +334,61 @@ fun PairingSettings(
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
     }
+}
+
+/**
+ * Where [server] is reached, to type again when the computer has moved: its laptop on another
+ * network, say, with another address there. Only where to look changes: the pairing stays, so no
+ * code is scanned and nothing is allowed again at the computer.
+ */
+@Composable
+private fun AddressDialog(server: PairedServer, onSave: (PairedServer) -> Unit, onDismiss: () -> Unit) {
+    var addresses by remember { mutableStateOf(server.addresses.joinToString(", ")) }
+    var port by remember { mutableStateOf(server.port.toString()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    ThemedAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.settings_address_title, server.serverName)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(Res.string.settings_address_text, server.serverName))
+                ThemedTextField(
+                    value = addresses,
+                    onValueChange = { addresses = it; error = null },
+                    label = { Text(stringResource(Res.string.settings_addresses)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Uri,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ThemedTextField(
+                    value = port,
+                    onValueChange = { port = it; error = null },
+                    label = { Text(stringResource(Res.string.settings_port)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            ThemedTextButton(onClick = {
+                val typed = parseServerAddresses(addresses)
+                val typedPort = port.trim().toIntOrNull()?.takeIf { it in 1..65535 }
+                when {
+                    typed == null -> scope.launch { error = getString(Res.string.settings_error_addresses) }
+                    typedPort == null -> scope.launch { error = getString(Res.string.settings_error_port) }
+                    else -> onSave(server.reachedAt(typed, typedPort))
+                }
+            }) { Text(stringResource(Res.string.save)) }
+        },
+        dismissButton = { CancelButton(onClick = onDismiss) },
+    )
 }
 
 /**

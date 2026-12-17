@@ -118,6 +118,12 @@
     <string name="settings_forget">Oublier</string>
     <string name="settings_paired_as">Associé à %1$s sous le nom %2$s.</string>
     <string name="settings_reached_at">Joignable à %1$s, port %2$d. Certificat %3$s…</string>
+    <string name="settings_change_address">Changer l’adresse</string>
+    <string name="settings_address_title">Où se trouve %1$s ?</string>
+    <string name="settings_address_text">L’adresse de l’ordinateur sur le réseau où vous êtes, comme 192.168.1.20 ou un nom. S’il y en a plusieurs, séparées par des virgules, elles sont essayées tour à tour : celle de la maison peut rester à côté de celle d’ailleurs. L’association reste telle quelle, et cet appareil ne fait toujours confiance qu’au certificat de %1$s.</string>
+    <string name="settings_addresses">Adresses</string>
+    <string name="settings_error_addresses">Veuillez saisir une ou plusieurs adresses, comme 192.168.1.20 ou laptop.local, séparées par des virgules. Le port va dans son propre champ.</string>
+    <string name="settings_error_port">Veuillez saisir un port (1-65535).</string>
     <string name="settings_pair_how_to">Sur l’ordinateur où tourne le serveur, ouvrez http://localhost:8080/devices, appuyez sur « Show a pairing code » et scannez-le ici.</string>
     <string name="settings_scan_code">Scanner le code</string>
     <string name="settings_scan_again">Scanner à nouveau</string>

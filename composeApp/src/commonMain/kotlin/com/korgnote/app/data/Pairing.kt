@@ -50,6 +50,14 @@ data class PairedServer(
     fun encode(): String = Json.encodeToString(this)
 
     /**
+     * This pairing, with the computer somewhere else: on another network, where it has another
+     * address. Nothing of the trust moves with it — the certificate it must show and the token it
+     * is sent are the same, so an address that is not the computer's gets neither an answer it is
+     * believed for nor the token.
+     */
+    fun reachedAt(addresses: List<String>, port: Int): PairedServer = copy(addresses = addresses, port = port)
+
+    /**
      * Whether [link] names this server: the same id and the same certificate. The id alone is no
      * proof — anyone can write it in a link of their own — while a certificate the server made is
      * one only it can show.
@@ -87,6 +95,34 @@ fun buildLocalBaseUrl(host: String, port: Int): String {
     val normalized = if (host.startsWith("http://") || host.startsWith("https://")) host else "http://$host"
     return "$normalized:$port"
 }
+
+/**
+ * The addresses in [text], as typed in Settings for a computer that has moved: separated by commas
+ * or spaces, each an IP address or a name, in the order to try them. Null when one of them cannot
+ * be an address, or there is none. `https://` before one, a slash after it and the brackets of an
+ * IPv6 address are dropped, as a paste from a browser brings them; a port is not, as it is asked
+ * for apart.
+ */
+fun parseServerAddresses(text: String): List<String>? {
+    val addresses = text.split(',', ';', ' ', '\n', '\t').map { it.trim() }.filter { it.isNotEmpty() }.map { typed ->
+        val address = typed.substringAfter("://").trimEnd('/').removePrefix("[").removeSuffix("]")
+        if (!isServerAddress(address)) return null
+        address
+    }
+    return addresses.distinct().takeIf { it.isNotEmpty() }
+}
+
+private fun isServerAddress(address: String): Boolean = when {
+    address.isEmpty() || address.length > 253 -> false
+    // IPv6: hex groups, at least two colons, perhaps an IPv4 tail or a zone. One colon is a port.
+    ':' in address -> address.count { it == ':' } >= 2 &&
+        address.substringBefore('%').all { it.isHexDigit() || it == ':' || it == '.' } &&
+        address.substringAfter('%', "").all { it.isLetterOrDigit() || it in "-._" }
+    else -> address.all { it in 'a'..'z' || it in 'A'..'Z' || it.isDigit() || it in "-._" } &&
+        address.first() !in "-." && address.last() != '-'
+}
+
+private fun Char.isHexDigit() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
 /** An IPv6 address goes in brackets in a URL; anything else as it is. */
 internal fun hostForUrl(address: String): String = if (':' in address && !address.startsWith("[")) "[$address]" else address

@@ -24,6 +24,43 @@ class EndpointsTest {
     }
 
     @Test
+    fun aComputerThatMovedIsReachedAtItsNewAddressWithTheSamePairing() {
+        val moved = paired.reachedAt(listOf("172.20.10.3", "192.168.1.20"), 9443)
+        val settings = InMemorySettingsRepository(initialPairedServer = moved)
+        assertEquals(
+            listOf(Endpoint("https://172.20.10.3:9443", "t0ken"), Endpoint("https://192.168.1.20:9443", "t0ken")),
+            endpointsFor(settings, localServer = false),
+        )
+        // Only where it is: the certificate to trust and who this device is there are as they were.
+        assertEquals(paired, moved.copy(addresses = paired.addresses, port = paired.port))
+    }
+
+    @Test
+    fun addressesAreTypedSeparatedByCommasOrSpaces() {
+        assertEquals(listOf("172.20.10.3"), parseServerAddresses(" 172.20.10.3 "))
+        assertEquals(listOf("172.20.10.3", "laptop.local", "fd00::1"), parseServerAddresses("172.20.10.3, laptop.local fd00::1"))
+        assertEquals(listOf("10.0.0.5"), parseServerAddresses("10.0.0.5, 10.0.0.5"), "one address is tried once")
+    }
+
+    @Test
+    fun whatAPasteFromABrowserBringsAroundAnAddressIsDropped() {
+        assertEquals(listOf("notes.example.com"), parseServerAddresses("https://notes.example.com/"))
+        assertEquals(listOf("fe80::1%wlan0"), parseServerAddresses("[fe80::1%wlan0]"))
+    }
+
+    @Test
+    fun whatCannotBeAnAddressIsRefusedRatherThanSaved() {
+        assertEquals(null, parseServerAddresses(""))
+        assertEquals(null, parseServerAddresses(" , "))
+        // A port has its own box: kept here, it would be read as part of an IPv6 address.
+        assertEquals(null, parseServerAddresses("192.168.1.20:8443"))
+        assertEquals(null, parseServerAddresses("192.168.1.20, lap!top"))
+        assertEquals(null, parseServerAddresses("user@host"))
+        assertEquals(null, parseServerAddresses("host/path"))
+        assertEquals(null, parseServerAddresses("-host"))
+    }
+
+    @Test
     fun theDesktopUnpairedUsesTheServerOnItsOwnComputer() {
         val settings = InMemorySettingsRepository(initialHost = "localhost", initialPort = 8080)
         assertEquals(listOf(Endpoint("http://localhost:8080", null)), endpointsFor(settings, localServer = true))
