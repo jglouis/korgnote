@@ -282,6 +282,8 @@ impl rustls::client::danger::ServerCertVerifier for Pinned {
 }
 
 fn pinning(fingerprint: &str) -> rustls::ClientConfig {
+    // The provider the server itself uses; identity.rs says why it is still ring.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()

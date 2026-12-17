@@ -59,6 +59,10 @@ impl ServerIdentity {
     /// What rustls needs to serve with this identity: TLS 1.2 and 1.3, HTTP/2 and HTTP/1.1.
     pub fn tls_config(&self) -> Result<rustls::ServerConfig, rustls::Error> {
         use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+        // rustls 0.23.48 marked ring's provider deprecated for one reason, that it has no
+        // post-quantum key exchange. Its other provider, aws-lc-rs, is a much larger C library to
+        // cross-compile into the static binary, so ring stays until that is worth it.
+        #[allow(deprecated)]
         let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
         let mut config = rustls::ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()?
