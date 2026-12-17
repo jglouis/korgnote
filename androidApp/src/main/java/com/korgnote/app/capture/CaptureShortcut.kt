@@ -36,7 +36,7 @@ object CaptureShortcut {
             else -> return
         }
         // As for publishing: a launcher that refuses costs the user the ranking, not the capture.
-        runCatching { ShortcutManagerCompat.reportShortcutUsed(context, id) }
+        val _ = runCatching { ShortcutManagerCompat.reportShortcutUsed(context, id) }
     }
 
     fun publish(context: Context) {
@@ -52,6 +52,6 @@ object CaptureShortcut {
             shortcut(ID_EVENT, R.string.capture_event_shortcut_short, R.string.capture_event_shortcut_long, ACTION_EVENT),
         )
         // A launcher that refuses shortcuts costs the user the shortcut, not the app.
-        runCatching { manager.dynamicShortcuts = shortcuts }
+        val _ = runCatching { manager.dynamicShortcuts = shortcuts }
     }
 }

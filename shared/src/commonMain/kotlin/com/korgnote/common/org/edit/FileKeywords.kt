@@ -18,7 +18,8 @@ fun fileKeywordsOf(text: String): FileKeywords {
     val values = mutableMapOf<String, String>()
     for (line in preambleLines(text)) {
         val match = OrgSyntax.fileKeyword.matchEntire(line) ?: continue
-        values.getOrPut(match.groupValues[1].uppercase()) { match.groupValues[2].trim() }
+        val keyword = match.groupValues[1].uppercase()
+        if (keyword !in values) values[keyword] = match.groupValues[2].trim()
     }
     return FileKeywords(
         title = values["TITLE"].orEmpty(),

@@ -219,7 +219,7 @@ private val LINK_KEYWORD = Regex("(?im)^[ \\t]*#\\+LINK:[ \\t]+(\\S+)[ \\t]+(\\S
 private fun abbreviationsIn(text: String): Map<String, String> {
     if (!text.contains("#+LINK:", ignoreCase = true)) return emptyMap()
     val declared = mutableMapOf<String, String>()
-    for (m in LINK_KEYWORD.everyMatch(text)) declared.getOrPut(m.groupValues[1]) { m.groupValues[2] }
+    for (m in LINK_KEYWORD.everyMatch(text)) if (m.groupValues[1] !in declared) declared[m.groupValues[1]] = m.groupValues[2]
     return declared
 }
 

@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.gradle \
 # Built on the machine's own platform too, cross-compiled for the image's: an image for amd64 and
 # arm64 builds without emulating the other CPU. xx sets up the linker and C compiler (ring has C
 # in it) for the target; Alpine's musl makes a binary that needs nothing from the image it runs in.
-FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.6.1 AS xx
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.10.0 AS xx
 FROM --platform=$BUILDPLATFORM rust:1-alpine AS server
 COPY --from=xx / /
 RUN apk add --no-cache clang lld

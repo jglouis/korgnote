@@ -199,10 +199,12 @@ class ThemeGalleryTest {
                         awaitShown()
                         // The note's name in the bar above it comes a moment after its text; the drawer's
                         // list of notes has it too, off the screen's edge.
-                        if (name == "file") runCatching {
-                            waitUntil(timeoutMillis = 5_000) {
-                                onAllNodesWithText("garden-shed.org", substring = true, useUnmergedTree = true).fetchSemanticsNodes()
-                                    .any { it.boundsInRoot.left >= 0f && it.boundsInRoot.top < 70f * SCALE }
+                        if (name == "file") {
+                            val _ = runCatching {
+                                waitUntil(timeoutMillis = 5_000) {
+                                    onAllNodesWithText("garden-shed.org", substring = true, useUnmergedTree = true).fetchSemanticsNodes()
+                                        .any { it.boundsInRoot.left >= 0f && it.boundsInRoot.top < 70f * SCALE }
+                                }
                             }
                         }
                         waitForIdle()
@@ -233,7 +235,7 @@ class ThemeGalleryTest {
                         if (name == "hits") {
                             onNode(hasSetTextAction()).performTextInput("the")
                             waitForIdle()
-                            runCatching {
+                            val _ = runCatching {
                                 waitUntil(timeoutMillis = 5_000) {
                                     onAllNodesWithText("home.org", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                                 }

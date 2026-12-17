@@ -89,9 +89,9 @@ class OrgLinkIndex(
         val named: Map<String, Int> by lazy {
             buildMap {
                 for (m in OrgSyntax.target.everyMatch(text)) {
-                    if (m.groupValues[1].length == m.groupValues[3].length) getOrPut(m.groupValues[2].normalised()) { m.range.first }
+                    if (m.groupValues[1].length == m.groupValues[3].length) putIfNew(m.groupValues[2].normalised(), m.range.first)
                 }
-                for (m in NAME_KEYWORD.everyMatch(text)) getOrPut(m.groupValues[1].normalised()) { m.range.first }
+                for (m in NAME_KEYWORD.everyMatch(text)) putIfNew(m.groupValues[1].normalised(), m.range.first)
             }
         }
     }
@@ -378,4 +378,9 @@ fun relativeNotePath(target: String, from: String): String {
     }
     val up = List(fromFolder.size - common) { ".." }
     return (up + targetParts.drop(common)).joinToString("/")
+}
+
+/** [value] under [key] unless something is there already: the first of a name is the one a link finds. */
+private fun <K, V> MutableMap<K, V>.putIfNew(key: K, value: V) {
+    if (key !in this) this[key] = value
 }

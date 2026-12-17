@@ -45,7 +45,7 @@ class PersistentSettingsRepository : KeyValueSettings() {
     override fun read(key: String): String? = runCatching { localStorage.getItem(PREFIX + key) }.getOrNull()
 
     override fun write(key: String, value: String) {
-        runCatching { localStorage.setItem(PREFIX + key, value) }
+        val _ = runCatching { localStorage.setItem(PREFIX + key, value) }
     }
 
     companion object {

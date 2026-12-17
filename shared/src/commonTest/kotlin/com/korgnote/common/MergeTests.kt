@@ -47,7 +47,7 @@ class MergeTests {
             val matches = alignment(from, to).withIndex().filter { it.value != null }.map { it.index to it.value!! }
 
             matches.forEach { (i, j) -> assertEquals(from[i], to[j], "$from against $to") }
-            matches.zipWithNext { a, b -> assertTrue(a.second < b.second, "out of order: $from against $to") }
+            matches.zipWithNext().forEach { (a, b) -> assertTrue(a.second < b.second, "out of order: $from against $to") }
             assertEquals(longestCommonSubsequence(from, to), matches.size, "$from against $to")
         }
     }

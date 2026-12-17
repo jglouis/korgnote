@@ -48,7 +48,7 @@ internal class DecodedMeta {
         val seen = known.load()
         if (seen?.stamp == stamp) return seen.meta
         val meta = decode() ?: return ReplicaMeta()
-        known.compareAndSet(seen, Known(stamp, meta))
+        val _ = known.compareAndSet(seen, Known(stamp, meta))
         return meta
     }
 

@@ -12,7 +12,11 @@ plugins {
 
 kotlin {
     android {
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
         namespace = "com.korgnote.app"
         // Without it the app's strings, which Compose resources keep, are left out of the APK.

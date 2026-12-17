@@ -228,7 +228,7 @@ class ElementEditor(
         newer?.let { note.replicaText = it }
         note.content = updated
         clear()
-        save()
+        val _ = save()
     }
 
     /**
@@ -378,7 +378,7 @@ class ElementEditor(
         val foldedBefore = folds.folded
         note.content = edit(note.content) ?: return false
         newIndexOf?.let { folds.replaceAll(foldedBefore.map(it).toSet()) }
-        save()
+        val _ = save()
         return true
     }
 }
