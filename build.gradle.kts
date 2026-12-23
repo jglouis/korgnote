@@ -25,7 +25,7 @@ plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin> {
 // both are matched.
 val buildToolPins = listOf(
     "com.google.guava:guava:33.7.2-jre",
-    "org.bouncycastle:bcprov-jdk18on:1.80.2",
+    "org.bouncycastle:bcprov-jdk18on:1.85",
     "org.bouncycastle:bcpkix-jdk18on:1.80.2",
     "org.bouncycastle:bcutil-jdk18on:1.80.2",
     "io.opentelemetry:opentelemetry-api:1.67.0",
@@ -33,7 +33,7 @@ val buildToolPins = listOf(
 buildscript {
     dependencies.constraints {
         classpath("com.google.guava:guava:33.7.2-jre")
-        classpath("org.bouncycastle:bcprov-jdk18on:1.80.2")
+        classpath("org.bouncycastle:bcprov-jdk18on:1.85")
         classpath("org.bouncycastle:bcpkix-jdk18on:1.80.2")
         classpath("org.bouncycastle:bcutil-jdk18on:1.80.2")
     }
